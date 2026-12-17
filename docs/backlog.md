@@ -1,0 +1,22 @@
+# GitHub backlog seed
+
+Use one issue, branch and reviewable PR per independent change. The
+architecture document gives each milestone's completion criteria.
+
+- **Milestone 0 / Foundation:** Bootstrap the project and ship a zero-cost
+  orchestration slice. Accept when separate CLI invocations can submit,
+  produce a single artifact, enforce review by hash, and resume to completion;
+  retry exhaustion and duplicate replay are tested.
+- **Milestone 1 / Core Orchestration:** Add a dependency graph and validate
+  missing/cyclic edges; add a worker lease contract and test expired and
+  duplicate completions before introducing remote workers.
+- **Milestone 2 / Human-in-the-loop:** Add authenticated review, revision
+  lineage, and a charge reservation ledger; fail closed with no limits.
+- **Milestone 3 / Asset Production:** Add artifact storage and registry,
+  then validate a no-cost fixture through a Blender worker.
+- **Milestone 4 / Game Engine Integration:** Verify Unreal editor automation
+  and a separately packaged Windows build through a controlled worker.
+- **Milestone 5 / Control Center:** Surface jobs, artifacts, review, logs and
+  recorded spend after the backend contracts are stable.
+- **Milestone 6 / Project Mansion Prototype:** Review an original playable
+  Windows reference build produced by the pipeline.
