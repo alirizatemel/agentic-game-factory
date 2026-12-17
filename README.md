@@ -1,1 +1,64 @@
-# agentic-game-factory
+# Agentic Game Factory
+
+A reusable, cloud-first game production pipeline. Project Mansion, an original
+Windows PC psychological-horror game, is the first reference project.
+The Foundation slice runs a mock production task through human review; it
+does not contain a game, call an AI API, or provision infrastructure.
+
+## Run the Foundation slice
+
+Python 3.11+; nothing to install. Commands start separate processes and use
+the same SQLite file. Run from the repository root (use `python3` on Unix
+if `python` is unavailable). The example uses an empty database, so the
+first job ID is 1. For other databases use the ID returned by `submit`.
+
+```sh
+python -m game_factory --db mansion-demo.sqlite3 submit --key entrance-001 --brief "Draft a Victorian entrance hall with one unexplained spatial change."
+python -m game_factory --db mansion-demo.sqlite3 run 1
+python -m game_factory --db mansion-demo.sqlite3 show 1
+```
+
+Inspect the JSON artifact and copy its SHA-256 into the review command.
+A second `run` before review leaves the job waiting and produces no new
+artifact. To reject, use `reject` instead of `approve`; a rejection is
+terminal in this slice.
+
+```sh
+python -m game_factory --db mansion-demo.sqlite3 review 1 approve --sha256 REPLACE_WITH_ARTIFACT_HASH --note "It communicates the change through the environment."
+python -m game_factory --db mansion-demo.sqlite3 run 1
+python -m game_factory --db mansion-demo.sqlite3 show 1
+```
+
+Resubmitting the same request key and inputs returns the original job.
+Reusing the key with different inputs fails. To try bounded retries, use
+a new key and `--fixture fail-first` or `--fixture always-fail`; each
+`run` consumes at most one generation attempt. Exhausting three attempts
+returns exit code 1; a validation or state error returns 2.
+
+## Verify
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The suite drives the CLI in separate processes, including concurrent replay,
+restart, reject, wrong-artifact review, retry exhaustion, and rejection of a
+non-mock provider. The GitHub Actions workflow defines Windows/Linux and
+Python 3.11/3.12 checks; remote results must be verified separately.
+
+## Engineering policies
+
+- Public GitHub repo; one issue and branch per independent change, tested PRs,
+  and no merge to main without the product owner's approval.
+- Do not commit secrets, personal records, worker credentials, generated
+  databases or production binaries. Keep future large assets in an approved
+  Git LFS or artifact store with access and cost controls.
+- Use English code and technical docs, stable formats, small reversible
+  changes and tests for new state transitions.
+- The local CLI is single-host and has no authentication. Do not expose it
+  as a service or share its SQLite file over a network.
+- Real providers are unavailable here. Do not add or activate billed
+  adapters, hosted services or paid runner capacity before owner approval.
+  CI uses standard GitHub-hosted runners in the public repository.
+
+Start with the [architecture](docs/architecture.md) and [workflow ADR](docs/adr/0001-mock-first-workflow.md).
