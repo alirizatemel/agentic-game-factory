@@ -43,8 +43,7 @@ python -m unittest discover -s tests -v
 
 The suite drives the CLI in separate processes, including concurrent replay,
 restart, reject, wrong-artifact review, retry exhaustion, and rejection of a
-non-mock provider. The GitHub Actions workflow defines Windows/Linux and
-Python 3.11/3.12 checks; remote results must be verified separately.
+non-mock provider. Run tests locally on Python 3.11+; Windows and Linux results must be recorded separately. GitHub Actions is not used.
 
 ## Engineering policies
 
@@ -59,6 +58,8 @@ Python 3.11/3.12 checks; remote results must be verified separately.
   as a service or share its SQLite file over a network.
 - Real providers are unavailable here. Do not add or activate billed
   adapters, hosted services or paid runner capacity before owner approval.
-  CI uses standard GitHub-hosted runners in the public repository.
+  Future CI uses Jenkins on the owner's computer; no hosted runners.
+
+For the planned repository boundaries, see [repository layout](docs/repository-layout.md). The [approved target architecture](docs/architecture-target.md) supersedes conflicting Foundation plans.
 
 Start with the [architecture](docs/architecture.md) and [workflow ADR](docs/adr/0001-mock-first-workflow.md).

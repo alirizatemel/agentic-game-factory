@@ -1,5 +1,7 @@
 # Foundation architecture
 
+Historical baseline: see [approved target architecture](architecture-target.md) for current decisions. Local verification replaces hosted CI.
+
 ## Boundaries and ownership
 
 Product owner / Game Director reviews artifacts and approves merges. The
@@ -69,7 +71,7 @@ new external capability or hosting/spending decision is a separate review.
 
 | Milestone | Exit check |
 | --- | --- |
-| 0 Foundation | Clean checkout runs CI and a replay-safe zero-cost workflow; repository visibility and security settings verified. |
+| 0 Foundation | Clean checkout runs local tests and a replay-safe zero-cost workflow; repository visibility and security settings verified. |
 | 1 Core orchestration | Durable dependency DAG with bounded retries/timeouts; lease expiry and worker replay fixtures pass. |
 | 2 Human review | Authorized approval/rejection and revision history; changed artifact cannot use old approval; budget enforcement blocks unapproved spend. |
 | 3 Asset production | Validated image/mesh artifact has provenance, checksum and repeatable Blender validation. |
