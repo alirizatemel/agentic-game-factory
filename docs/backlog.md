@@ -1,5 +1,7 @@
 # GitHub backlog seed
 
+The current phase sequence and approval gates are described in [target architecture](architecture-target.md). Local tests replace GitHub Actions.
+
 Use one issue, branch and reviewable PR per independent change. The
 architecture document gives each milestone's completion criteria.
 

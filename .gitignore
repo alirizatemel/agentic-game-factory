@@ -4,3 +4,16 @@ __pycache__/
 *.sqlite3
 *.sqlite3-*
 .env
+
+# Frontend and local tooling
+node_modules/
+dist/
+coverage/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env.*
+!.env.example
+*.log
+/artifacts/
+/local-data/

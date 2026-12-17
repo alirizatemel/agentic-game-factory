@@ -1,6 +1,6 @@
 # Target system architecture — Phase 1 / Step 02
 
-Status: proposed; product owner approval pending. Date: 2026-12-17.
+Status: approved by product owner; implementation pending. Date: 2026-12-17.
 Baseline: ce78867cfb23ab79e7bcad66021cb0b67019cb07.
 This document extends the existing Foundation ADR; it does not claim implementation.
 
@@ -32,7 +32,7 @@ flowchart TD
 ## Technology decisions
 
 - Frontend: Vue 3, TypeScript, Vite; Phaser 4 for the 2D scene; Tiled for fixed map data. Pin compatible versions and verify tilemap, depth sorting, input and pixel scaling in the frontend spike. No React, Unity or Unreal dependency in control center.
-- Backend: recommend Python + FastAPI rather than introducing a second runtime with ASP.NET Core; existing Python workflow can be extracted into a framework-independent domain layer. REST/OpenAPI commands and queries, SSE for one-way live updates. Polling fallback; no WebSocket unless a concrete bidirectional requirement emerges.
+- Backend: use Python + FastAPI rather than introducing a second runtime with ASP.NET Core; existing Python workflow can be extracted into a framework-independent domain layer. REST/OpenAPI commands and queries, SSE for one-way live updates. Polling fallback; no WebSocket unless a concrete bidirectional requirement emerges.
 - Persistence: keep SQLite for existing local prototype; target PostgreSQL for multi-worker deployment, explicit migrations and transactional job leases. Start without RabbitMQ/Redis; use durable DB queue and outbox with bounded polling. Revisit broker only with measured need.
 - Artifact storage: local filesystem adapter for development, S3-compatible adapter later; store only metadata and immutable checksums in database. No new paid infrastructure.
 - Runtime: modular monolith control plane, separate worker processes; provider-neutral agent interfaces. OpenAI Agents SDK and Codex are optional adapters, not the source of job state. Blender and Unreal run in isolated worker environments. No API subscription or paid call enabled by default.
@@ -62,7 +62,7 @@ Design vocabulary: isometric pixel art, 16-bit management game, cutaway studio, 
 
 Mock provider is default. Paid execution denied without explicit provider enablement and a positive approved task/project budget. Reserve estimated maximum before dispatch, record actual or uncertain charges, reconcile before releasing unknown reservations; retry limits and spend caps apply across attempts. No paid resources provisioned by this step.
 Separate director, worker and observer permissions; short-lived worker credentials; allowlisted capabilities and isolated worktrees; no autonomous merge, secret access, shell/network by default. External content and agent output are untrusted. Validate schemas, paths, sizes, hashes, provenance and licenses. Audit review and changes, redact logs. No public deployment before authentication and security tests.
-GitHub PRs require manual owner approval. No GitHub Actions or paid CI. Until Jenkins is installed, run local test commands and record actual evidence in PRs. Existing workflow removal and README reconciliation belong to Step 03. Do not open a PR while its existing pull_request trigger remains active unless owner explicitly approves or workflow is disabled.
+GitHub PRs require manual owner approval. No GitHub Actions or paid CI. Until Jenkins is installed, run local test commands and record actual evidence in PRs. Existing workflow removal and README reconciliation belong to Step 03. Do not request hosted Actions execution. Remove the obsolete workflow; confirm repository Actions is disabled before opening PRs if needed.
 
 ## Delivery gates
 
@@ -71,4 +71,4 @@ Preserve existing seven CLI tests and mock semantics during refactor. New gates:
 
 ## Open decisions
 
-Owner review: Python/FastAPI single backend versus mixed .NET/Python; PostgreSQL-only queue initially; REST + SSE; modular monolith and separate workers. Exact package versions, identity provider, weather provider, hosting, storage vendor, office count and Jenkins configuration remain deferred. The public repo remains unchanged in visibility. Branch protection settings are not modified.
+Approved: Python/FastAPI single backend; PostgreSQL-only queue initially; REST + SSE; modular monolith and separate workers. Exact package versions, identity provider, weather provider, hosting, storage vendor, office count and Jenkins configuration remain deferred. The public repo remains unchanged in visibility. Branch protection settings are not modified.
