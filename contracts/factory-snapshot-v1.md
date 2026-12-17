@@ -1,0 +1,3 @@
+# Mock snapshot v1 — Step 07
+
+The TypeScript definition in apps/control-center/src/domain/snapshot.ts is provisional. Snapshot schemaVersion is 1; mode is explicitly mock, cursor 0 is the fixture cursor, recordedCostUsd null means unknown (not zero). Agent IDs match the approved floor-plan room IDs of kind agent. Status labels describe fixture states only. Director Review and Infrastructure are not agent instances. This slice is read-only, offline and has no execution or review actions. Versioned live events and server validation will be developed later; no backend contract implementation is claimed.

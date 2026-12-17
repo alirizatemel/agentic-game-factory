@@ -1,0 +1,3 @@
+# Concept review — Step 06
+
+Owner approved the art direction with a caveat: the initial night concept has too many rooms and missing corridor doors. It is an aesthetic reference only, not a geometry source. Do not use it as a runtime map or trace its incorrect walls. Authoritative planning geometry is assets/factory/factory-floor-plan.json (H-shaped layout, exactly eight offices/support rooms per wing, sixteen doors and two gardens). Preserve every door connection, window, fixed corridor and garden. Art reference image has not been committed; production sprites are deferred. Step 06 is accepted with this caveat.
