@@ -1,23 +1,54 @@
 {
-  "schemaVersion": 1,
-  "status": "proposed",
-  "coordinateSystem": "logical tile cells; x right, y down; zero based",
+  "schemaVersion": 2,
+  "status": "owner-approved-layout; geometry implementation pending",
+  "coordinateSystem": "logical tile cells, x right, y down",
   "tile": {
     "width": 64,
     "height": 32
   },
-  "width": 40,
-  "height": 13,
-  "hallway": {
-    "x": 0,
-    "y": 5,
-    "width": 40,
-    "height": 3
-  },
+  "width": 35,
+  "height": 23,
+  "corridors": [
+    {
+      "x": 5,
+      "y": 0,
+      "width": 3,
+      "height": 23
+    },
+    {
+      "x": 27,
+      "y": 0,
+      "width": 3,
+      "height": 23
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "width": 19,
+      "height": 3
+    }
+  ],
+  "gardens": [
+    {
+      "id": "zen-garden",
+      "x": 13,
+      "y": 0,
+      "width": 9,
+      "height": 10,
+      "theme": "stone, Japanese maple, small ornamental pool, bench, amber lamps"
+    },
+    {
+      "id": "green-garden",
+      "x": 13,
+      "y": 13,
+      "width": 9,
+      "height": 10,
+      "theme": "grass, stone path, trees, shrubs, bench, amber lamps"
+    }
+  ],
   "rooms": [
     {
       "id": "orchestrator",
-      "name": "Orchestrator",
       "kind": "agent",
       "bounds": {
         "x": 0,
@@ -27,15 +58,15 @@
       },
       "door": {
         "id": "door-orchestrator",
-        "edge": "south",
         "inside": [
-          2,
-          4
+          4,
+          2
         ],
         "outside": [
-          2,
-          5
-        ]
+          5,
+          2
+        ],
+        "edge": "east"
       },
       "window": {
         "edge": "north",
@@ -43,503 +74,524 @@
         "end": 3
       },
       "walkAnchor": [
-        2,
-        3
+        3,
+        2
       ],
       "deskAnchor": [
-        1,
+        2,
         1
       ]
     },
     {
       "id": "game-designer",
-      "name": "Game Designer",
       "kind": "agent",
       "bounds": {
-        "x": 5,
-        "y": 0,
+        "x": 0,
+        "y": 5,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-game-designer",
-        "edge": "south",
         "inside": [
-          7,
-          4
+          4,
+          7
         ],
         "outside": [
-          7,
-          5
-        ]
+          5,
+          7
+        ],
+        "edge": "east"
       },
       "window": {
-        "edge": "north",
+        "edge": "west",
         "start": 6,
         "end": 8
       },
       "walkAnchor": [
-        7,
-        3
+        3,
+        7
       ],
       "deskAnchor": [
-        6,
-        1
+        2,
+        6
+      ]
+    },
+    {
+      "id": "qa",
+      "kind": "agent",
+      "bounds": {
+        "x": 0,
+        "y": 13,
+        "width": 5,
+        "height": 5
+      },
+      "door": {
+        "id": "door-qa",
+        "inside": [
+          4,
+          15
+        ],
+        "outside": [
+          5,
+          15
+        ],
+        "edge": "east"
+      },
+      "window": {
+        "edge": "west",
+        "start": 14,
+        "end": 16
+      },
+      "walkAnchor": [
+        3,
+        15
+      ],
+      "deskAnchor": [
+        2,
+        14
+      ]
+    },
+    {
+      "id": "cost-control",
+      "kind": "agent",
+      "bounds": {
+        "x": 0,
+        "y": 18,
+        "width": 5,
+        "height": 5
+      },
+      "door": {
+        "id": "door-cost-control",
+        "inside": [
+          4,
+          20
+        ],
+        "outside": [
+          5,
+          20
+        ],
+        "edge": "east"
+      },
+      "window": {
+        "edge": "south",
+        "start": 1,
+        "end": 3
+      },
+      "walkAnchor": [
+        3,
+        20
+      ],
+      "deskAnchor": [
+        2,
+        19
       ]
     },
     {
       "id": "developer",
-      "name": "Developer",
       "kind": "agent",
       "bounds": {
-        "x": 10,
+        "x": 8,
         "y": 0,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-developer",
-        "edge": "south",
         "inside": [
-          12,
-          4
+          8,
+          2
         ],
         "outside": [
-          12,
-          5
-        ]
+          7,
+          2
+        ],
+        "edge": "west"
       },
       "window": {
         "edge": "north",
-        "start": 11,
-        "end": 13
+        "start": 9,
+        "end": 11
       },
       "walkAnchor": [
-        12,
-        3
+        9,
+        2
       ],
       "deskAnchor": [
-        11,
+        10,
         1
       ]
     },
     {
       "id": "integration",
-      "name": "Integration",
       "kind": "agent",
       "bounds": {
-        "x": 15,
-        "y": 0,
+        "x": 8,
+        "y": 5,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-integration",
-        "edge": "south",
         "inside": [
-          17,
-          4
+          8,
+          7
         ],
         "outside": [
-          17,
-          5
-        ]
-      },
-      "window": {
-        "edge": "north",
-        "start": 16,
-        "end": 18
-      },
-      "walkAnchor": [
-        17,
-        3
-      ],
-      "deskAnchor": [
-        16,
-        1
-      ]
-    },
-    {
-      "id": "qa",
-      "name": "QA",
-      "kind": "agent",
-      "bounds": {
-        "x": 20,
-        "y": 0,
-        "width": 5,
-        "height": 5
-      },
-      "door": {
-        "id": "door-qa",
-        "edge": "south",
-        "inside": [
-          22,
-          4
+          7,
+          7
         ],
-        "outside": [
-          22,
-          5
-        ]
+        "edge": "west"
       },
       "window": {
-        "edge": "north",
-        "start": 21,
-        "end": 23
+        "edge": "east",
+        "start": 6,
+        "end": 8
       },
       "walkAnchor": [
-        22,
-        3
+        9,
+        7
       ],
       "deskAnchor": [
-        21,
-        1
+        10,
+        6
       ]
     },
     {
       "id": "build",
-      "name": "Build",
       "kind": "agent",
       "bounds": {
-        "x": 25,
-        "y": 0,
+        "x": 8,
+        "y": 13,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-build",
-        "edge": "south",
         "inside": [
-          27,
-          4
+          8,
+          15
         ],
         "outside": [
-          27,
-          5
-        ]
-      },
-      "window": {
-        "edge": "north",
-        "start": 26,
-        "end": 28
-      },
-      "walkAnchor": [
-        27,
-        3
-      ],
-      "deskAnchor": [
-        26,
-        1
-      ]
-    },
-    {
-      "id": "cost-control",
-      "name": "Cost Control",
-      "kind": "agent",
-      "bounds": {
-        "x": 30,
-        "y": 0,
-        "width": 5,
-        "height": 5
-      },
-      "door": {
-        "id": "door-cost-control",
-        "edge": "south",
-        "inside": [
-          32,
-          4
+          7,
+          15
         ],
-        "outside": [
-          32,
-          5
-        ]
+        "edge": "west"
       },
       "window": {
-        "edge": "north",
-        "start": 31,
-        "end": 33
+        "edge": "east",
+        "start": 14,
+        "end": 16
       },
       "walkAnchor": [
-        32,
-        3
+        9,
+        15
       ],
       "deskAnchor": [
-        31,
-        1
+        10,
+        14
       ]
     },
     {
       "id": "review",
-      "name": "Director Review",
       "kind": "director",
       "bounds": {
-        "x": 35,
-        "y": 0,
+        "x": 8,
+        "y": 18,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-review",
-        "edge": "south",
         "inside": [
-          37,
-          4
-        ],
-        "outside": [
-          37,
-          5
-        ]
-      },
-      "window": {
-        "edge": "north",
-        "start": 36,
-        "end": 38
-      },
-      "walkAnchor": [
-        37,
-        3
-      ],
-      "deskAnchor": [
-        36,
-        1
-      ]
-    },
-    {
-      "id": "documentation",
-      "name": "Documentation",
-      "kind": "agent",
-      "bounds": {
-        "x": 0,
-        "y": 8,
-        "width": 5,
-        "height": 5
-      },
-      "door": {
-        "id": "door-documentation",
-        "edge": "north",
-        "inside": [
-          2,
-          8
-        ],
-        "outside": [
-          2,
-          7
-        ]
-      },
-      "window": {
-        "edge": "south",
-        "start": 1,
-        "end": 3
-      },
-      "walkAnchor": [
-        2,
-        9
-      ],
-      "deskAnchor": [
-        1,
-        11
-      ]
-    },
-    {
-      "id": "narrative",
-      "name": "Narrative",
-      "kind": "agent",
-      "bounds": {
-        "x": 5,
-        "y": 8,
-        "width": 5,
-        "height": 5
-      },
-      "door": {
-        "id": "door-narrative",
-        "edge": "north",
-        "inside": [
-          7,
-          8
+          8,
+          20
         ],
         "outside": [
           7,
-          7
-        ]
+          20
+        ],
+        "edge": "west"
       },
       "window": {
         "edge": "south",
-        "start": 6,
-        "end": 8
+        "start": 9,
+        "end": 11
       },
       "walkAnchor": [
-        7,
-        9
+        9,
+        20
       ],
       "deskAnchor": [
-        6,
-        11
+        10,
+        19
       ]
     },
     {
       "id": "concept-artist",
-      "name": "Concept Artist",
       "kind": "agent",
       "bounds": {
-        "x": 10,
-        "y": 8,
+        "x": 22,
+        "y": 0,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-concept-artist",
-        "edge": "north",
         "inside": [
-          12,
-          8
+          26,
+          2
         ],
         "outside": [
-          12,
-          7
-        ]
+          27,
+          2
+        ],
+        "edge": "east"
       },
       "window": {
-        "edge": "south",
-        "start": 11,
-        "end": 13
+        "edge": "north",
+        "start": 23,
+        "end": 25
       },
       "walkAnchor": [
-        12,
-        9
+        25,
+        2
       ],
       "deskAnchor": [
-        11,
-        11
+        24,
+        1
       ]
     },
     {
       "id": "environment-artist",
-      "name": "Environment Artist",
       "kind": "agent",
       "bounds": {
-        "x": 15,
-        "y": 8,
+        "x": 22,
+        "y": 5,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-environment-artist",
-        "edge": "north",
         "inside": [
-          17,
-          8
+          26,
+          7
         ],
         "outside": [
-          17,
+          27,
           7
-        ]
+        ],
+        "edge": "east"
+      },
+      "window": {
+        "edge": "west",
+        "start": 6,
+        "end": 8
+      },
+      "walkAnchor": [
+        25,
+        7
+      ],
+      "deskAnchor": [
+        24,
+        6
+      ]
+    },
+    {
+      "id": "narrative",
+      "kind": "agent",
+      "bounds": {
+        "x": 22,
+        "y": 13,
+        "width": 5,
+        "height": 5
+      },
+      "door": {
+        "id": "door-narrative",
+        "inside": [
+          26,
+          15
+        ],
+        "outside": [
+          27,
+          15
+        ],
+        "edge": "east"
+      },
+      "window": {
+        "edge": "west",
+        "start": 14,
+        "end": 16
+      },
+      "walkAnchor": [
+        25,
+        15
+      ],
+      "deskAnchor": [
+        24,
+        14
+      ]
+    },
+    {
+      "id": "documentation",
+      "kind": "agent",
+      "bounds": {
+        "x": 22,
+        "y": 18,
+        "width": 5,
+        "height": 5
+      },
+      "door": {
+        "id": "door-documentation",
+        "inside": [
+          26,
+          20
+        ],
+        "outside": [
+          27,
+          20
+        ],
+        "edge": "east"
       },
       "window": {
         "edge": "south",
-        "start": 16,
-        "end": 18
+        "start": 23,
+        "end": 25
       },
       "walkAnchor": [
-        17,
-        9
+        25,
+        20
       ],
       "deskAnchor": [
-        16,
-        11
+        24,
+        19
       ]
     },
     {
       "id": "3d-asset",
-      "name": "3D Asset",
       "kind": "agent",
       "bounds": {
-        "x": 20,
-        "y": 8,
+        "x": 30,
+        "y": 0,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-3d-asset",
-        "edge": "north",
         "inside": [
-          22,
-          8
+          30,
+          2
         ],
         "outside": [
-          22,
-          7
-        ]
+          29,
+          2
+        ],
+        "edge": "west"
       },
       "window": {
-        "edge": "south",
-        "start": 21,
-        "end": 23
+        "edge": "north",
+        "start": 31,
+        "end": 33
       },
       "walkAnchor": [
-        22,
-        9
+        31,
+        2
       ],
       "deskAnchor": [
-        21,
-        11
+        32,
+        1
       ]
     },
     {
       "id": "material-texture",
-      "name": "Material & Texture",
       "kind": "agent",
       "bounds": {
-        "x": 25,
-        "y": 8,
+        "x": 30,
+        "y": 5,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-material-texture",
-        "edge": "north",
         "inside": [
-          27,
-          8
+          30,
+          7
         ],
         "outside": [
-          27,
+          29,
           7
-        ]
+        ],
+        "edge": "west"
       },
       "window": {
-        "edge": "south",
-        "start": 26,
-        "end": 28
+        "edge": "east",
+        "start": 6,
+        "end": 8
       },
       "walkAnchor": [
-        27,
-        9
+        31,
+        7
       ],
       "deskAnchor": [
-        26,
-        11
+        32,
+        6
       ]
     },
     {
       "id": "sound-designer",
-      "name": "Sound Designer",
       "kind": "agent",
       "bounds": {
         "x": 30,
-        "y": 8,
+        "y": 13,
         "width": 5,
         "height": 5
       },
       "door": {
         "id": "door-sound-designer",
-        "edge": "north",
         "inside": [
-          32,
-          8
+          30,
+          15
         ],
         "outside": [
-          32,
-          7
-        ]
+          29,
+          15
+        ],
+        "edge": "west"
+      },
+      "window": {
+        "edge": "east",
+        "start": 14,
+        "end": 16
+      },
+      "walkAnchor": [
+        31,
+        15
+      ],
+      "deskAnchor": [
+        32,
+        14
+      ]
+    },
+    {
+      "id": "server",
+      "kind": "support",
+      "bounds": {
+        "x": 30,
+        "y": 18,
+        "width": 5,
+        "height": 5
+      },
+      "door": {
+        "id": "door-server",
+        "inside": [
+          30,
+          20
+        ],
+        "outside": [
+          29,
+          20
+        ],
+        "edge": "west"
       },
       "window": {
         "edge": "south",
@@ -547,50 +599,14 @@
         "end": 33
       },
       "walkAnchor": [
-        32,
-        9
-      ],
-      "deskAnchor": [
         31,
-        11
-      ]
-    },
-    {
-      "id": "server",
-      "name": "Infrastructure",
-      "kind": "support",
-      "bounds": {
-        "x": 35,
-        "y": 8,
-        "width": 5,
-        "height": 5
-      },
-      "door": {
-        "id": "door-server",
-        "edge": "north",
-        "inside": [
-          37,
-          8
-        ],
-        "outside": [
-          37,
-          7
-        ]
-      },
-      "window": {
-        "edge": "south",
-        "start": 36,
-        "end": 38
-      },
-      "walkAnchor": [
-        37,
-        9
+        20
       ],
       "deskAnchor": [
-        36,
-        11
+        32,
+        19
       ]
     }
   ],
-  "notes": "Planning data only, not a Tiled runtime map. Walls are cell edges; doors are explicit portals. Furniture footprints and rendering anchors are deferred."
+  "notes": "Planning map, not Tiled runtime data. Gardens are visual open-air areas, not agent navigation cells. Main corridor garden-facing walls have glass panels."
 }
