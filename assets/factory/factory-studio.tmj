@@ -1,0 +1,4031 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "isometric",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 35,
+  "height": 23,
+  "tilewidth": 64,
+  "tileheight": 32,
+  "nextlayerid": 9,
+  "nextobjectid": 86,
+  "layers": [
+    {
+      "id": 1,
+      "name": "floor",
+      "type": "tilelayer",
+      "width": 35,
+      "height": 23,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "name": "walkability",
+      "type": "tilelayer",
+      "width": 35,
+      "height": 23,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": false,
+      "data": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "id": 3,
+      "name": "rooms",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "color": "#7890a6",
+      "objects": [
+        {
+          "id": 1,
+          "name": "orchestrator",
+          "type": "agent",
+          "x": 0,
+          "y": 0,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 2,
+          "name": "game-designer",
+          "type": "agent",
+          "x": 0,
+          "y": 160,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 3,
+          "name": "qa",
+          "type": "agent",
+          "x": 0,
+          "y": 416,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 4,
+          "name": "cost-control",
+          "type": "agent",
+          "x": 0,
+          "y": 576,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 5,
+          "name": "developer",
+          "type": "agent",
+          "x": 256,
+          "y": 0,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 6,
+          "name": "integration",
+          "type": "agent",
+          "x": 256,
+          "y": 160,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 7,
+          "name": "build",
+          "type": "agent",
+          "x": 256,
+          "y": 416,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 8,
+          "name": "review",
+          "type": "director",
+          "x": 256,
+          "y": 576,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 9,
+          "name": "concept-artist",
+          "type": "agent",
+          "x": 704,
+          "y": 0,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 10,
+          "name": "environment-artist",
+          "type": "agent",
+          "x": 704,
+          "y": 160,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 11,
+          "name": "narrative",
+          "type": "agent",
+          "x": 704,
+          "y": 416,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 12,
+          "name": "documentation",
+          "type": "agent",
+          "x": 704,
+          "y": 576,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 13,
+          "name": "3d-asset",
+          "type": "agent",
+          "x": 960,
+          "y": 0,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 14,
+          "name": "material-texture",
+          "type": "agent",
+          "x": 960,
+          "y": 160,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 15,
+          "name": "sound-designer",
+          "type": "agent",
+          "x": 960,
+          "y": 416,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 16,
+          "name": "server",
+          "type": "support",
+          "x": 960,
+          "y": 576,
+          "width": 160,
+          "height": 160,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "corridors",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "color": "#647d97",
+      "objects": [
+        {
+          "id": 17,
+          "name": "corridor-1",
+          "type": "corridor",
+          "x": 160,
+          "y": 0,
+          "width": 96,
+          "height": 736,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 18,
+          "name": "corridor-2",
+          "type": "corridor",
+          "x": 864,
+          "y": 0,
+          "width": 96,
+          "height": 736,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 19,
+          "name": "corridor-3",
+          "type": "corridor",
+          "x": 256,
+          "y": 320,
+          "width": 608,
+          "height": 96,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "gardens",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "color": "#5ed3a5",
+      "objects": [
+        {
+          "id": 20,
+          "name": "zen-garden",
+          "type": "garden",
+          "x": 416,
+          "y": 0,
+          "width": 288,
+          "height": 320,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "theme",
+              "type": "string",
+              "value": "stone, Japanese maple, small ornamental pool, bench, amber lamps"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "green-garden",
+          "type": "garden",
+          "x": 416,
+          "y": 416,
+          "width": 288,
+          "height": 320,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "theme",
+              "type": "string",
+              "value": "grass, stone path, trees, shrubs, bench, amber lamps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "doors",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "color": "#e7a34d",
+      "objects": [
+        {
+          "id": 22,
+          "name": "door-orchestrator",
+          "type": "door",
+          "x": 160.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "orchestrator"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 26,
+          "name": "door-game-designer",
+          "type": "door",
+          "x": 160.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "game-designer"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 7
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 30,
+          "name": "door-qa",
+          "type": "door",
+          "x": 160.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "qa"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 15
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 34,
+          "name": "door-cost-control",
+          "type": "door",
+          "x": 160.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "cost-control"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 20
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 20
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 38,
+          "name": "door-developer",
+          "type": "door",
+          "x": 256.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "developer"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 42,
+          "name": "door-integration",
+          "type": "door",
+          "x": 256.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "integration"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 7
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 46,
+          "name": "door-build",
+          "type": "door",
+          "x": 256.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "build"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 15
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 50,
+          "name": "door-review",
+          "type": "door",
+          "x": 256.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "review"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 20
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 20
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 54,
+          "name": "door-concept-artist",
+          "type": "door",
+          "x": 864.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "concept-artist"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 26
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 27
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 58,
+          "name": "door-environment-artist",
+          "type": "door",
+          "x": 864.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "environment-artist"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 26
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 27
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 7
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 62,
+          "name": "door-narrative",
+          "type": "door",
+          "x": 864.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "narrative"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 26
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 27
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 15
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 66,
+          "name": "door-documentation",
+          "type": "door",
+          "x": 864.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "documentation"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 26
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 20
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 27
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 20
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 70,
+          "name": "door-3d-asset",
+          "type": "door",
+          "x": 960.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "3d-asset"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 30
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 29
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 74,
+          "name": "door-material-texture",
+          "type": "door",
+          "x": 960.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "material-texture"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 30
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 29
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 7
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 78,
+          "name": "door-sound-designer",
+          "type": "door",
+          "x": 960.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "sound-designer"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 30
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 15
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 29
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 15
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 82,
+          "name": "door-server",
+          "type": "door",
+          "x": 960.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "server"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "insideX",
+              "type": "int",
+              "value": 30
+            },
+            {
+              "name": "insideY",
+              "type": "int",
+              "value": 20
+            },
+            {
+              "name": "outsideX",
+              "type": "int",
+              "value": 29
+            },
+            {
+              "name": "outsideY",
+              "type": "int",
+              "value": 20
+            }
+          ],
+          "point": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "windows",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "color": "#70b7f4",
+      "objects": [
+        {
+          "id": 23,
+          "name": "window-orchestrator",
+          "type": "window",
+          "x": 32,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "orchestrator"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 3
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "window-game-designer",
+          "type": "window",
+          "x": 0,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "game-designer"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 8
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "window-qa",
+          "type": "window",
+          "x": 0,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "qa"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 16
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "window-cost-control",
+          "type": "window",
+          "x": 32,
+          "y": 736,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "cost-control"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 3
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "window-developer",
+          "type": "window",
+          "x": 288,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "developer"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 11
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "window-integration",
+          "type": "window",
+          "x": 416,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "integration"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 8
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "window-build",
+          "type": "window",
+          "x": 416,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "build"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 16
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "window-review",
+          "type": "window",
+          "x": 288,
+          "y": 736,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "review"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 11
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "window-concept-artist",
+          "type": "window",
+          "x": 736,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "concept-artist"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 23
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 25
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "window-environment-artist",
+          "type": "window",
+          "x": 704,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "environment-artist"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 8
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "window-narrative",
+          "type": "window",
+          "x": 704,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "narrative"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 16
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "window-documentation",
+          "type": "window",
+          "x": 736,
+          "y": 736,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "documentation"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 23
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 25
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "window-3d-asset",
+          "type": "window",
+          "x": 992,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "3d-asset"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 31
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 33
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "window-material-texture",
+          "type": "window",
+          "x": 1120,
+          "y": 192,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "material-texture"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 8
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "window-sound-designer",
+          "type": "window",
+          "x": 1120,
+          "y": 448,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "sound-designer"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "east"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 14
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 16
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 96
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "window-server",
+          "type": "window",
+          "x": 992,
+          "y": 736,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "server"
+            },
+            {
+              "name": "edge",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "start",
+              "type": "int",
+              "value": 31
+            },
+            {
+              "name": "end",
+              "type": "int",
+              "value": 33
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 96,
+              "y": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "anchors",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "color": "#b9a1ff",
+      "objects": [
+        {
+          "id": 24,
+          "name": "orchestrator-walk",
+          "type": "walk",
+          "x": 112.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "orchestrator"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 25,
+          "name": "orchestrator-desk",
+          "type": "desk",
+          "x": 80.0,
+          "y": 48.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "orchestrator"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 28,
+          "name": "game-designer-walk",
+          "type": "walk",
+          "x": 112.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "game-designer"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 29,
+          "name": "game-designer-desk",
+          "type": "desk",
+          "x": 80.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "game-designer"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 32,
+          "name": "qa-walk",
+          "type": "walk",
+          "x": 112.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "qa"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 33,
+          "name": "qa-desk",
+          "type": "desk",
+          "x": 80.0,
+          "y": 464.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "qa"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 36,
+          "name": "cost-control-walk",
+          "type": "walk",
+          "x": 112.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "cost-control"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 37,
+          "name": "cost-control-desk",
+          "type": "desk",
+          "x": 80.0,
+          "y": 624.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "cost-control"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 40,
+          "name": "developer-walk",
+          "type": "walk",
+          "x": 304.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "developer"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 41,
+          "name": "developer-desk",
+          "type": "desk",
+          "x": 336.0,
+          "y": 48.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "developer"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 44,
+          "name": "integration-walk",
+          "type": "walk",
+          "x": 304.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "integration"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 45,
+          "name": "integration-desk",
+          "type": "desk",
+          "x": 336.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "integration"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 48,
+          "name": "build-walk",
+          "type": "walk",
+          "x": 304.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "build"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 49,
+          "name": "build-desk",
+          "type": "desk",
+          "x": 336.0,
+          "y": 464.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "build"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 52,
+          "name": "review-walk",
+          "type": "walk",
+          "x": 304.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "review"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 53,
+          "name": "review-desk",
+          "type": "desk",
+          "x": 336.0,
+          "y": 624.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "review"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 56,
+          "name": "concept-artist-walk",
+          "type": "walk",
+          "x": 816.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "concept-artist"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 57,
+          "name": "concept-artist-desk",
+          "type": "desk",
+          "x": 784.0,
+          "y": 48.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "concept-artist"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 60,
+          "name": "environment-artist-walk",
+          "type": "walk",
+          "x": 816.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "environment-artist"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 61,
+          "name": "environment-artist-desk",
+          "type": "desk",
+          "x": 784.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "environment-artist"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 64,
+          "name": "narrative-walk",
+          "type": "walk",
+          "x": 816.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "narrative"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 65,
+          "name": "narrative-desk",
+          "type": "desk",
+          "x": 784.0,
+          "y": 464.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "narrative"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 68,
+          "name": "documentation-walk",
+          "type": "walk",
+          "x": 816.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "documentation"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 69,
+          "name": "documentation-desk",
+          "type": "desk",
+          "x": 784.0,
+          "y": 624.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "documentation"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 72,
+          "name": "3d-asset-walk",
+          "type": "walk",
+          "x": 1008.0,
+          "y": 80.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "3d-asset"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 73,
+          "name": "3d-asset-desk",
+          "type": "desk",
+          "x": 1040.0,
+          "y": 48.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "3d-asset"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 76,
+          "name": "material-texture-walk",
+          "type": "walk",
+          "x": 1008.0,
+          "y": 240.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "material-texture"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 77,
+          "name": "material-texture-desk",
+          "type": "desk",
+          "x": 1040.0,
+          "y": 208.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "material-texture"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 80,
+          "name": "sound-designer-walk",
+          "type": "walk",
+          "x": 1008.0,
+          "y": 496.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "sound-designer"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 81,
+          "name": "sound-designer-desk",
+          "type": "desk",
+          "x": 1040.0,
+          "y": 464.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "sound-designer"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 84,
+          "name": "server-walk",
+          "type": "walk",
+          "x": 1008.0,
+          "y": 656.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "server"
+            }
+          ],
+          "point": true
+        },
+        {
+          "id": 85,
+          "name": "server-desk",
+          "type": "desk",
+          "x": 1040.0,
+          "y": 624.0,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "roomId",
+              "type": "string",
+              "value": "server"
+            }
+          ],
+          "point": true
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "factory-diagnostic",
+      "tilewidth": 64,
+      "tileheight": 32,
+      "tilecount": 5,
+      "columns": 5,
+      "margin": 0,
+      "spacing": 0,
+      "image": "factory-diagnostic.png",
+      "imagewidth": 320,
+      "imageheight": 32,
+      "tiles": [
+        {
+          "id": 0,
+          "type": "agent-floor"
+        },
+        {
+          "id": 1,
+          "type": "support-floor"
+        },
+        {
+          "id": 2,
+          "type": "corridor"
+        },
+        {
+          "id": 3,
+          "type": "garden"
+        },
+        {
+          "id": 4,
+          "type": "walkable"
+        }
+      ]
+    }
+  ]
+}

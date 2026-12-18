@@ -17,7 +17,7 @@ onMounted(() => {
   const element = host.value
   if (!element) return
   try {
-    scene = new StudioScene(id => emit('select', id), () => { ready.value = true })
+    scene = new StudioScene(id => emit('select', id), () => { ready.value = true }, () => { failed.value = true })
     scene.setSnapshot(props.agents, props.selectedId)
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: element, scene,
@@ -62,6 +62,6 @@ function onKey(event: KeyboardEvent) {
       <p v-if="failed" class="studio-message" role="status">Unable to start the studio renderer. Use the agent directory below.</p>
       <p v-else-if="!ready" class="studio-message" role="status">Loading studio…</p>
     </div>
-    <div class="studio-legend"><span><i class="door-key"/> Door</span><span><i class="window-key"/> Window</span><span>Planning preview · Mock agent status</span></div>
+    <div class="studio-legend"><span><i class="door-key"/> Door</span><span><i class="window-key"/> Window</span><span>Tiled map preview · Mock agent status</span></div>
   </div>
 </template>

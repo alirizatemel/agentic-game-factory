@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import plan from '../../../../assets/factory/factory-floor-plan.json'
+import { studioGeometry as plan, tiledMap, tileTextureUrl } from './factoryMap'
 import type { AgentSnapshot, AgentStatus } from '../domain/snapshot'
 import { contains, corners, extent, fitZoom, project, unproject } from './isometric'
 import type { Bounds, Point } from './isometric'
@@ -23,16 +23,25 @@ export class StudioScene extends Phaser.Scene {
   private dragged = false
   private ready = false
 
-  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void) {
+  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void) {
     super('studio')
   }
 
+  preload() {
+    this.load.tilemapTiledJSON('factory-map', tiledMap)
+    this.load.image('factory-diagnostic', tileTextureUrl)
+  }
+
   create() {
+    // Phaser's isometric tile images start at their bounding-box left edge.
+    // Offset by half a tile so the top vertex matches our projection origin.
+    const map = this.make.tilemap({ key: 'factory-map' })
+    const tiles = map.addTilesetImage('factory-diagnostic', 'factory-diagnostic')
+    const ground = tiles && map.createLayer('floor', tiles, -tile.width / 2, 0)
+    if (!ground) { this.onError(); return }
+    ground.setDepth(-1)
     const floor = this.add.graphics()
-    for (const garden of plan.gardens) this.drawArea(floor, garden, 0x233e37, 0x36574b)
-    for (const corridor of plan.corridors) this.drawArea(floor, corridor, 0x364353, 0x46566a)
     for (const room of plan.rooms) {
-      this.drawArea(floor, room.bounds, room.kind === 'agent' ? 0x27354b : 0x303b48, 0x34465c)
       floor.lineStyle(3, 0x7890a6, 1).strokePoints(vertices(room.bounds), true)
       const [x, y] = room.door.inside
       const edge = room.door.edge
@@ -75,16 +84,6 @@ export class StudioScene extends Phaser.Scene {
       this.labels = undefined
     })
     this.onReady()
-  }
-
-  private drawArea(g: Phaser.GameObjects.Graphics, b: Bounds, color: number, grid: number) {
-    for (let y = b.y; y < b.y + b.height; y++) {
-      for (let x = b.x; x < b.x + b.width; x++) {
-        const points = vertices({ x, y, width: 1, height: 1 })
-        g.fillStyle(color, 1).fillPoints(points, true)
-        g.lineStyle(1, grid, 1).strokePoints(points, true)
-      }
-    }
   }
 
   private drawEdge(g: Phaser.GameObjects.Graphics, edge: string, fixed: number, start: number, end: number, color: number, width: number) {

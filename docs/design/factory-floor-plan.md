@@ -11,6 +11,8 @@ Owner-approved layout; planning geometry only. Replaces the linear proposal.
 | QA | Build | Narrative | Sound Designer |
 | Cost Control | Director Review | Documentation | Infrastructure |
 
-All 16 room doors connect directly to their wing corridor, and all corridors connect. Each office has a window facing the exterior or a garden. Geometry validation: 16 rooms, 14 agent offices, no room/garden/corridor overlap, 195 connected corridor cells, all doors reachable. Actual furniture collision, Tiled import and render occlusion remain untested.
+All 16 room doors connect directly to their wing corridor, and all corridors connect. Each office has a window facing the exterior or a garden. Geometry validation: 16 rooms, 14 agent offices, no room/garden/corridor overlap, 195 connected corridor cells, all doors reachable. Step 09 generates the Tiled map and verifies its Phaser import, identical room/door/window geometry, tile coverage and walkable cells. Actual furniture collision, portal-aware routing and render occlusion remain untested. The Tiled desktop editor has not been exercised.
 
 See [planning coordinates](../../assets/factory/factory-floor-plan.json).
+
+Runtime data: [Tiled map](../../assets/factory/factory-studio.tmj) · [generation and layers](../../assets/factory/README.md).

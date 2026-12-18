@@ -1,5 +1,5 @@
 import type { FactorySnapshot, AgentSnapshot } from '../domain/snapshot'
-import plan from '../../../../assets/factory/factory-floor-plan.json'
+import { studioGeometry as plan } from '../scene/factoryMap'
 const names: Record<string, string> = {
   orchestrator: 'Orchestrator', 'game-designer': 'Game Designer', developer: 'Developer',
   integration: 'Integration', qa: 'QA', build: 'Build', 'cost-control': 'Cost Control',

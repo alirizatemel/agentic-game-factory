@@ -1,4 +1,4 @@
-# Control Center — Step 08
+# Control Center — Step 09
 
 Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
 From this directory:
@@ -11,8 +11,9 @@ npm run build
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. The interactive schematic uses the
-canonical [35 × 23 fixed planning map](../../assets/factory/factory-floor-plan.json):
+Open the localhost URL printed by Vite. The interactive schematic loads the
+[generated Tiled map](../../assets/factory/factory-studio.tmj) in Phaser,
+from the canonical [35 × 23 fixed planning map](../../assets/factory/factory-floor-plan.json):
 16 rooms (14 agent offices, review and infrastructure), 16 door markers, two
 gardens and connected hallways. Amber lines mark doors; blue lines mark windows.
 The scene consumes the same read-only mock snapshot as the Vue directory.
@@ -21,10 +22,14 @@ its office. Drag or focus the map and use arrow keys to pan when zoomed; the
 camera buttons zoom and restore the fitted view. Resizing refits the map.
 
 The scene is a geometry/rendering spike, not the final pixel-art studio.
-Tiled import, cutaway walls, sprites, furniture, animation, weather, lighting
-and live backend integration remain deferred. Mock status dots do not imply
+Tiled floor tiles and object layers are active; cutaway walls, production
+sprites, furniture, animation, portal-aware routing, weather, lighting and
+live backend integration remain deferred. Mock status dots do not imply
 real work. No provider calls or hosted CI.
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
-lockfile is on main. Step 08: see the step issue for test evidence and owner
-acceptance. The final acceptance check is local Windows browser verification.
+lockfile is on main. Step 08: owner accepted the local visual check.
+Step 09: see the step issue for test evidence and owner acceptance.
+The final acceptance check is local Windows browser verification.
+
+See [map generation and layers](../../assets/factory/README.md).
