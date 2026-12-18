@@ -40,8 +40,9 @@ See the [Tiled JSON format](https://doc.mapeditor.org/en/stable/reference/json-m
 and [object layer coordinate convention](https://doc.mapeditor.org/en/stable/manual/layers/).
 No navigation is permitted simply on the basis of an adjacent walkable cell:
 future routing must restrict room boundaries to their recorded door portals.
-Actual furniture collision, walls and navigation execution are not implemented.
+Step 11 renders static walls; actual furniture collision and navigation execution are not implemented.
 
-Step 10 adds the original [candidate pixel-art atlas](art/README.md) for owner
-review. The diagnostic tilemap remains unchanged until composition. Do not
+Step 10 produced the original [owner-approved pixel-art atlas](art/README.md).
+Step 11 uses it for static composition in the runtime, while leaving the
+diagnostic Tiled map and tile texture unchanged for geometry inspection. Do not
 commit generated builds or private game assets.

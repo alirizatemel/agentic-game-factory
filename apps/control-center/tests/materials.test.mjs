@@ -39,13 +39,13 @@ function decodeRgba() {
 }
 const decoded=decodeRgba()
 
-test('original candidate atlas has a verified checksum, dimensions and provenance',()=>{
+test('original approved atlas has a verified checksum, dimensions and provenance',()=>{
   assert.equal(sha(png),manifest.sha256)
   assert.equal(decoded.width,manifest.width)
   assert.equal(decoded.height,manifest.height)
   assert.equal(manifest.provenance.license,'MIT')
   assert.equal(manifest.provenance.thirdPartyArtwork,false)
-  assert.equal(manifest.status,'candidate-awaiting-owner-review')
+  assert.equal(manifest.status,'owner-approved')
   assert.equal(frames.length,74)
   assert.equal(new Set(frames.map(f=>f.id)).size,frames.length)
 })

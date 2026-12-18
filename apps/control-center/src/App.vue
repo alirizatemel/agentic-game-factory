@@ -63,6 +63,6 @@ async function closeDetail() {
         <p class="muted">Read-only fixture. Execution and approvals are not connected.</p>
       </aside>
     </main>
-    <footer>Foundation UI · Step 10 · No network or paid provider calls</footer>
+    <footer>Foundation UI · Step 11 · No network or paid provider calls</footer>
   </div>
 </template>

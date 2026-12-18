@@ -33,7 +33,7 @@ function spriteStyle(frame: Frame) {
   <section class="material-preview" :class="{ 'zoom-large': scale === 3 }" aria-labelledby="materials-title">
     <div class="material-heading">
       <div><h2 id="materials-title">Studio materials</h2>
-        <p class="muted">Candidate sprites · {{ atlas.frames.length }} frames · Owner review pending</p>
+        <p class="muted">Approved sprites · {{ atlas.frames.length }} frames</p>
       </div>
       <div class="material-controls" aria-label="Material preview controls">
         <div class="material-scale" aria-label="Native pixel scale">

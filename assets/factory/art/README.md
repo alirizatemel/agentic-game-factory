@@ -1,7 +1,7 @@
-# Step 10 — candidate studio materials
+# Step 10 — approved studio materials
 
-Original native-resolution pixel-art atlas, awaiting product-owner visual
-approval. It is generated from original drawing code (AI-assisted) rather than
+Original native-resolution pixel-art atlas, approved by the product owner
+on 2026-12-18 (revision 4). It is generated from original drawing code (AI-assisted) rather than
 downsampling a concept illustration. No third-party artwork or paid image API.
 The repository MIT license covers the source code and output; the manifest
 records license, provenance, frame rectangles, native pivots and checksums.
@@ -17,8 +17,8 @@ records license, provenance, frame rectangles, native pivots and checksums.
 
 The control center **Material preview** view shows every sprite at native 1×
 or exact nearest-neighbor 2×/3× scale, with optional checkerboard transparency.
-The existing H-shaped Tiled schematic stays unchanged until the composition
-step; the atlas is not yet placed in the studio.
+The original Tiled geometry is unchanged. Step 11 places these approved
+materials in the static studio scene.
 
 Thirteen 64×32 floors (office, hall, review, infrastructure, grass, gravel,
 parquet, checker ceramic, carpet, concrete, paver, pool and flower bed);
@@ -27,7 +27,7 @@ and matching white window-effect masks; nineteen furniture/equipment sprites;
 eight distinct character bases, each with four directional poses (32×48,
 feet anchored; 32 character sprites in total). The masks are
 white by design: their alpha will clip weather/exterior effects in a later
-step. Character bases are reusable candidates, not animations or final agent assignments.
+step. Character bases are reusable sprites, not animations or final agent assignments.
 
 Revision 2 retains every original floor/furniture pixel hash and adds seven
 floor types and eleven equipment/garden props. Front-facing characters have

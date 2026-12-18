@@ -9,6 +9,7 @@ const emit = defineEmits<{ select: [id: string] }>()
 const host = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
 const failed = ref(false)
+const showLabels = ref(true)
 let game: Phaser.Game | undefined
 let scene: StudioScene | undefined
 let observer: ResizeObserver | undefined
@@ -42,6 +43,10 @@ onBeforeUnmount(() => {
   game = undefined
   scene = undefined
 })
+function toggleLabels() {
+  showLabels.value = !showLabels.value
+  scene?.setLabelsVisible(showLabels.value)
+}
 function onKey(event: KeyboardEvent) {
   const offsets: Record<string, [number, number]> = { ArrowLeft: [-48, 0], ArrowRight: [48, 0], ArrowUp: [0, -48], ArrowDown: [0, 48] }
   const offset = offsets[event.key]
@@ -55,6 +60,7 @@ function onKey(event: KeyboardEvent) {
       <button type="button" :disabled="!ready" aria-label="Zoom out" @click="scene?.zoomBy(1 / 1.25)">−</button>
       <button type="button" :disabled="!ready" aria-label="Zoom in" @click="scene?.zoomBy(1.25)">+</button>
       <button type="button" :disabled="!ready" @click="scene?.resetView()">Fit view</button>
+      <button type="button" :disabled="!ready" :aria-pressed="showLabels" @click="toggleLabels">Room labels</button>
       <span>Drag to pan · Click an office</span>
     </div>
     <div class="studio-canvas-wrap">
@@ -62,6 +68,6 @@ function onKey(event: KeyboardEvent) {
       <p v-if="failed" class="studio-message" role="status">Unable to start the studio renderer. Use the agent directory below.</p>
       <p v-else-if="!ready" class="studio-message" role="status">Loading studio…</p>
     </div>
-    <div class="studio-legend"><span><i class="door-key"/> Door</span><span><i class="window-key"/> Window</span><span>Tiled map preview · Mock agent status</span></div>
+    <div class="studio-legend"><span>Static studio composition · Door positions are decorative · Mock agent status</span></div>
   </div>
 </template>
