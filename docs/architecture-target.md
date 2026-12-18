@@ -8,7 +8,7 @@ This document extends the existing Foundation ADR; it does not claim implementat
 
 Reusable agentic game production system, with Project Mansion as first consumer.
 Fixed isometric pixel-art studio: every agent has an office with a door to a shared hallway; no XP, room upgrades or spatial progression. Visual feedback represents production, success and risk. Browser local time and optional local weather affect only atmosphere, never job outcomes.
-Human approval before integrating production artifacts, merging main, or activating paid services. GitHub Actions is out of scope; local Jenkins installation is deferred until the owner's PC is available. Keep public repository free of secrets, proprietary project assets and private operational data.
+Human approval before integrating production artifacts or activating paid services. For implementation of the factory itself, owner-authorized routine steps may commit directly to main after available local checks; large or risky changes use review branches/PRs. Step acceptance remains an explicit human gate. GitHub Actions is out of scope; local Jenkins installation is deferred until the owner's PC is available. Keep public repository free of secrets, proprietary project assets and private operational data.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ flowchart TD
 - Persistence: keep SQLite for existing local prototype; target PostgreSQL for multi-worker deployment, explicit migrations and transactional job leases. Start without RabbitMQ/Redis; use durable DB queue and outbox with bounded polling. Revisit broker only with measured need.
 - Artifact storage: local filesystem adapter for development, S3-compatible adapter later; store only metadata and immutable checksums in database. No new paid infrastructure.
 - Runtime: modular monolith control plane, separate worker processes; provider-neutral agent interfaces. OpenAI Agents SDK and Codex are optional adapters, not the source of job state. Blender and Unreal run in isolated worker environments. No API subscription or paid call enabled by default.
-- Delivery: Docker-compatible control plane, local native Windows workers for engines, GitHub branch/PR workflow, local Jenkins later. Cloud hosting is a deployment target, not provisioned now.
+- Delivery: Docker-compatible control plane, local native Windows workers for engines, GitHub small direct commits for routine factory development, branch/PR workflow for risky changes and production artifacts, local Jenkins later. Cloud hosting is a deployment target, not provisioned now.
 
 ## Module boundaries
 
@@ -62,7 +62,7 @@ Design vocabulary: isometric pixel art, 16-bit management game, cutaway studio, 
 
 Mock provider is default. Paid execution denied without explicit provider enablement and a positive approved task/project budget. Reserve estimated maximum before dispatch, record actual or uncertain charges, reconcile before releasing unknown reservations; retry limits and spend caps apply across attempts. No paid resources provisioned by this step.
 Separate director, worker and observer permissions; short-lived worker credentials; allowlisted capabilities and isolated worktrees; no autonomous merge, secret access, shell/network by default. External content and agent output are untrusted. Validate schemas, paths, sizes, hashes, provenance and licenses. Audit review and changes, redact logs. No public deployment before authentication and security tests.
-GitHub PRs require manual owner approval. No GitHub Actions or paid CI. Until Jenkins is installed, run local test commands and record actual evidence in PRs. Existing workflow removal and README reconciliation belong to Step 03. Do not request hosted Actions execution. Remove the obsolete workflow; confirm repository Actions is disabled before opening PRs if needed.
+Production artifact integration and risky development PRs require manual owner approval. Routine authorized factory steps use direct, reversible main commits; the owner reviews each result before the next step. No GitHub Actions or paid CI. Until Jenkins is installed, run local test commands and record actual evidence in the step issue or PR. Existing workflow removal and README reconciliation belong to Step 03. Do not request hosted Actions execution. Remove the obsolete workflow; confirm repository Actions is disabled before opening PRs if needed.
 
 ## Delivery gates
 

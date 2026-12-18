@@ -23,8 +23,8 @@ From repository root with Python 3.11 or newer:
 python -m unittest discover -s tests -v
 ```
 
-Run this before review whenever the execution environment supports it. Record OS, Python version, command, result and commit in the PR. A test not run is not a pass. No GitHub Actions, paid CI, or external API calls. Jenkins on the owner's Windows PC will be configured in a later approved step. Do not add a fake Jenkins pipeline before the worker environment is available.
+Run this before review whenever the execution environment supports it. Record OS, runtime version, command, result and commit in the step issue or PR. A test not run is not a pass. No GitHub Actions, paid CI, or external API calls. Jenkins on the owner's Windows PC will be configured in a later approved step. Do not add a fake Jenkins pipeline before the worker environment is available.
 
 ## Review gates
 
-Step 03 changes layout and documentation only; existing Python files and tests must remain byte-for-byte unchanged. Step 04 defines UI standards; Step 05 fixed room map; Step 06 visual concept. Step 07 installs frontend tooling. No step advances before owner approval. Main remains protected by manual review policy; technical branch protection is not verified.
+Step 03 changes layout and documentation only; existing Python files and tests must remain byte-for-byte unchanged. Step 04 defines UI standards; Step 05 fixed room map; Step 06 visual concept. Step 07 installs frontend tooling. No step advances before owner approval. Routine authorized steps use direct, reversible commits on main. Use a separate branch and reviewed PR for large or risky work. Human step acceptance and production artifact review remain mandatory.

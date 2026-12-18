@@ -47,8 +47,11 @@ non-mock provider. Run tests locally on Python 3.11+; Windows and Linux results 
 
 ## Engineering policies
 
-- Public GitHub repo; one issue and branch per independent change, tested PRs,
-  and no merge to main without the product owner's approval.
+- Public GitHub repo; one issue and small, reversible commits per approved
+  step. Routine development commits go directly to main after available local
+  checks; use a branch and PR for large or risky changes. The product owner
+  reviews each step before the next starts. Autonomous production workers
+  never receive repository integration or merge authority.
 - Do not commit secrets, personal records, worker credentials, generated
   databases or production binaries. Keep future large assets in an approved
   Git LFS or artifact store with access and cost controls.

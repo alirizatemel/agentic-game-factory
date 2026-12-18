@@ -2,8 +2,10 @@
 
 The current phase sequence and approval gates are described in [target architecture](architecture-target.md). Local tests replace GitHub Actions.
 
-Use one issue, branch and reviewable PR per independent change. The
-architecture document gives each milestone's completion criteria.
+Use one issue and small, reversible commits per approved step. Routine
+factory development goes directly to main; use a branch and reviewed PR for
+large or risky changes. The owner accepts each step before the next begins.
+The architecture document gives each milestone's completion criteria.
 
 - **Milestone 0 / Foundation:** Bootstrap the project and ship a zero-cost
   orchestration slice. Accept when separate CLI invocations can submit,

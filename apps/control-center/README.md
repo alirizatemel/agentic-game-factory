@@ -1,15 +1,30 @@
-# Control Center — Step 07
+# Control Center — Step 08
 
-Vue 3 + TypeScript + Vite scaffold. Node 22.12+ and npm. Run from this directory:
+Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
+From this directory:
 
 ```sh
-npm install
+npm ci
 npm test
 npm run typecheck
 npm run build
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. The read-only mock shell provides summary metrics and accessible agent selection based on the approved H-shaped planning map; the scene is deliberately a placeholder until Step 08. No Phaser dependency, backend, live events, actual weather, or paid API calls.
+Open the localhost URL printed by Vite. The interactive schematic uses the
+canonical [35 × 23 fixed planning map](../../assets/factory/factory-floor-plan.json):
+16 rooms (14 agent offices, review and infrastructure), 16 door markers, two
+gardens and connected hallways. Amber lines mark doors; blue lines mark windows.
+The scene consumes the same read-only mock snapshot as the Vue directory.
+Click an agent office to open its Vue detail panel; directory selection highlights
+its office. Drag or focus the map and use arrow keys to pan when zoomed; the
+camera buttons zoom and restore the fitted view. Resizing refits the map.
 
-Dependencies are pinned to a conservative initial compatible set, not asserted latest. Installation and lockfile generation require npm registry access. The authoring environment could not resolve registry.npmjs.org (EAI_AGAIN); no npm install, Vue typecheck, production build or browser smoke test has been verified. Generate and review package-lock.json at first successful install, then use npm ci. Do not claim Step 07 runtime acceptance before the checks succeed. No GitHub Actions.
+The scene is a geometry/rendering spike, not the final pixel-art studio.
+Tiled import, cutaway walls, sprites, furniture, animation, weather, lighting
+and live backend integration remain deferred. Mock status dots do not imply
+real work. No provider calls or hosted CI.
+
+Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
+lockfile is on main. Step 08: see the step issue for test evidence and owner
+acceptance. The final acceptance check is local Windows browser verification.

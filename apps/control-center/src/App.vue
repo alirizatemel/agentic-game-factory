@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, nextTick } from 'vue'
+import StudioViewport from './scene/StudioViewport.vue'
 import { mockSnapshot } from './data/mock'
 import { findAgent, formatCost, statusLabels, summarize } from './domain/snapshot'
 const snapshot = mockSnapshot
@@ -36,11 +37,7 @@ async function closeDetail() {
     <main class="workspace">
       <section class="scene-panel" aria-labelledby="scene-title">
         <p class="eyebrow">Factory floor</p><h2 id="scene-title">Studio scene</h2>
-        <div class="scene-placeholder">
-          <strong>H-shaped studio</strong>
-          <p>16 rooms · two gardens · shared corridor network</p>
-          <small>Phaser scene reserved for Step 08. No live agents connected.</small>
-        </div>
+        <StudioViewport :agents="snapshot.agents" :selected-id="selectedId" @select="selectAgent" />
         <h2>Agent directory</h2>
         <div class="directory">
           <button v-for="agent in snapshot.agents" :key="agent.id" type="button" :aria-pressed="selectedId === agent.id" @click="selectAgent(agent.id)">
@@ -57,6 +54,6 @@ async function closeDetail() {
         <p class="muted">Read-only fixture. Execution and approvals are not connected.</p>
       </aside>
     </main>
-    <footer>Foundation UI · Step 07 · No network or paid provider calls</footer>
+    <footer>Foundation UI · Step 08 · No network or paid provider calls</footer>
   </div>
 </template>
