@@ -21,14 +21,14 @@ function spriteStyle(frame: Frame) {
 </script>
 
 <template>
-  <section class="material-preview" aria-labelledby="materials-title">
+  <section class="material-preview" :class="{ 'zoom-large': scale === 3 }" aria-labelledby="materials-title">
     <div class="material-heading">
       <div><h2 id="materials-title">Studio materials</h2>
         <p class="muted">Candidate sprites · {{ atlas.frames.length }} frames · Owner review pending</p>
       </div>
       <div class="material-controls" aria-label="Material preview controls">
         <div class="material-scale" aria-label="Native pixel scale">
-          <button v-for="n in [1, 2]" :key="n" type="button" :aria-pressed="scale === n" @click="scale = n">{{ n }}×</button>
+          <button v-for="n in [1, 2, 3]" :key="n" type="button" :aria-pressed="scale === n" @click="scale = n">{{ n }}×</button>
         </div>
         <label><input v-model="checkerboard" type="checkbox"> Transparency grid</label>
       </div>
@@ -57,7 +57,7 @@ function spriteStyle(frame: Frame) {
 .material-scale button[aria-pressed=true]{border-color:var(--amber);color:#ffd89a}
 .material-controls label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 .material-controls input{accent-color:var(--amber)}
-.material-group{margin-bottom:24px}.material-group h3{font-size:16px}
+.zoom-large .material-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr))}.zoom-large .material-stage{height:280px}.material-group{margin-bottom:24px}.material-group h3{font-size:16px}
 .material-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px}
 .material-card{margin:0;border:1px solid var(--border);border-radius:6px;background:#111c30;overflow:hidden;min-width:0}
 .material-stage{height:188px;background:#0b1220;display:grid;place-items:center;overflow:hidden;padding:4px}
@@ -66,5 +66,5 @@ function spriteStyle(frame: Frame) {
 .material-card figcaption{padding:10px 9px;min-height:62px}
 .material-card strong{font-size:13px;display:block;line-height:1.3}
 .material-card small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
-@media(max-width:420px){.material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.material-stage{height:184px}.material-card figcaption{min-height:78px}}
+@media(max-width:420px){.material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.material-stage{height:188px}.material-card figcaption{min-height:78px}.zoom-large .material-grid{grid-template-columns:1fr}}@media(max-width:360px){.material-grid{grid-template-columns:1fr}}
 </style>

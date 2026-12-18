@@ -8,7 +8,7 @@ records license, provenance, frame rectangles, native pivots and checksums.
 
 ## Review and integration
 
-- `studio-materials.png`: transparent RGBA 512 × 304 atlas, 28 isolated sprites.
+- `studio-materials.png`: transparent RGBA 512 × 516 atlas, 46 isolated sprites.
 - `studio-materials.json`: review manifest, asset IDs, groups, footprint,
   orientation, native pixel pivots and SHA-256 checksums.
 - `studio-materials.phaser.json`: Phaser JSON-hash atlas with matching frame
@@ -16,19 +16,24 @@ records license, provenance, frame rectangles, native pivots and checksums.
 - `generate_materials.py`: original drawing source.
 
 The control center **Material preview** view shows every sprite at native 1×
-or exact nearest-neighbor 2× scale, with optional checkerboard transparency.
+or exact nearest-neighbor 2×/3× scale, with optional checkerboard transparency.
 The existing H-shaped Tiled schematic stays unchanged until the composition
 step; the atlas is not yet placed in the studio.
 
-Six 64×32 floors (office, hall, review, infrastructure, grass, gravel);
+Thirteen 64×32 floors (office, hall, review, infrastructure, grass, gravel,
+parquet, checker ceramic, carpet, concrete, paver, pool and flower bed);
 two orientations each of full walls, open and closed doors, window walls
-and matching white window-effect masks; eight furniture/equipment sprites;
+and matching white window-effect masks; nineteen furniture/equipment sprites;
 four directional base character poses (32×48, feet anchored). The masks are
 white by design: their alpha will clip weather/exterior effects in a later
 step. The character poses are not animation frames or individual agent art.
 
-The X/Y wall assets have a common 64px wall height and matching pivots within
-each orientation. Door portal geometry and room footprints remain governed by
+Revision 2 retains every original floor/furniture pixel hash and adds seven
+floor types and eleven equipment/garden props. Front-facing characters have
+distinct brows, sclera, pupils, noses and mouths; NE/NW remain rear-facing.
+The X/Y wall assets have a common 64px wall height, shared 72×88 canvas and
+matching pivots within each orientation. A 90-degree open leaf projects beyond
+the jamb; the aperture is clear, and the frame/lintel renders in front. Door portal geometry and room footprints remain governed by
 the approved Tiled map, not the art's visible silhouette. No collision, room
 composition, animation, depth/occlusion or atmosphere changes are included.
 
@@ -46,4 +51,6 @@ python assets/factory/art/generate_materials.py --check
 
 Node tests decode the RGBA PNG, verify hard alpha, 2px transparent gutters,
 non-overlapping frames, per-frame and sheet hashes, and compatible door/wall
-pivots. The source generator has no external inputs.
+pivots. Regression tests also check retained artwork hashes, clear door
+apertures, unchanged lintels and front-facing eye whites. The source generator
+has no external inputs.

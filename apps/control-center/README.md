@@ -23,7 +23,7 @@ camera buttons zoom and restore the fitted view. Resizing refits the map.
 
 The scene is a geometry/rendering spike, not the final pixel-art studio.
 Tiled floor tiles and object layers are active. Step 10 preloads the original
-candidate sprite atlas and adds a **Material preview** view for 1×/2× inspection,
+candidate sprite atlas and adds a **Material preview** view for 1×/2×/3× inspection,
 with a transparency grid. Placement of cutaway walls, furniture, characters,
 animation, portal-aware routing, weather, lighting and live backend integration
 remain deferred. Mock status dots do not imply
