@@ -8,7 +8,7 @@ records license, provenance, frame rectangles, native pivots and checksums.
 
 ## Review and integration
 
-- `studio-materials.png`: transparent RGBA 512 × 516 atlas, 46 isolated sprites.
+- `studio-materials.png`: transparent RGBA 512 × 636 atlas, 74 isolated sprites.
 - `studio-materials.json`: review manifest, asset IDs, groups, footprint,
   orientation, native pixel pivots and SHA-256 checksums.
 - `studio-materials.phaser.json`: Phaser JSON-hash atlas with matching frame
@@ -24,9 +24,10 @@ Thirteen 64×32 floors (office, hall, review, infrastructure, grass, gravel,
 parquet, checker ceramic, carpet, concrete, paver, pool and flower bed);
 two orientations each of full walls, open and closed doors, window walls
 and matching white window-effect masks; nineteen furniture/equipment sprites;
-four directional base character poses (32×48, feet anchored). The masks are
+eight distinct character bases, each with four directional poses (32×48,
+feet anchored; 32 character sprites in total). The masks are
 white by design: their alpha will clip weather/exterior effects in a later
-step. The character poses are not animation frames or individual agent art.
+step. Character bases are reusable candidates, not animations or final agent assignments.
 
 Revision 2 retains every original floor/furniture pixel hash and adds seven
 floor types and eleven equipment/garden props. Front-facing characters have
@@ -36,6 +37,17 @@ matching pivots within each orientation. A 90-degree open leaf projects beyond
 the jamb; the aperture is clear, and the frame/lintel renders in front. Door portal geometry and room footprints remain governed by
 the approved Tiled map, not the art's visible silhouette. No collision, room
 composition, animation, depth/occlusion or atmosphere changes are included.
+
+Revision 3 retains all 13 floor and 10 wall/door/window sprites and the
+original neutral character pixels. Seven additional character bases use
+different hairstyles, skin palettes, clothing and accessories. All bases
+share the same anchor and frame dimensions. In the equipment set, the
+chair has caster supports, the desk/board/shelf/server frames have enough
+headroom, the lamp has a tapered shade, the sofa has a cushion, and audio,
+coffee and drafting stations have clearer controls and physical support.
+Five tall props use 64×72 canvases with (32,56) base pivots instead of
+64×64/(32,48); their logical footprints remain unchanged. The material
+review allows filtering categories and groups the four poses per base.
 
 ## Regeneration (optional)
 
@@ -52,5 +64,6 @@ python assets/factory/art/generate_materials.py --check
 Node tests decode the RGBA PNG, verify hard alpha, 2px transparent gutters,
 non-overlapping frames, per-frame and sheet hashes, and compatible door/wall
 pivots. Regression tests also check retained artwork hashes, clear door
-apertures, unchanged lintels and front-facing eye whites. The source generator
+apertures, unchanged lintels, front-facing eye whites, distinct character
+profiles and unclipped furniture silhouettes. The source generator
 has no external inputs.

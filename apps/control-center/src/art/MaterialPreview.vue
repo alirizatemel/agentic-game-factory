@@ -5,9 +5,18 @@ import atlasUrl from '../../../../assets/factory/art/studio-materials.png?url'
 
 const scale = ref(2)
 const checkerboard = ref(false)
-const groups = computed(() => [...new Set(atlas.frames.map(frame => frame.group))]
-  .map(name => ({ name, frames: atlas.frames.filter(frame => frame.group === name) })))
 type Frame = typeof atlas.frames[number]
+const category = ref('All')
+const categories = ['All', ...new Set(atlas.frames.map(frame => frame.group))]
+const groups = computed(() => categories.filter(name => name !== 'All' && (category.value === 'All' || category.value === name))
+  .map(name => {
+    const frames = atlas.frames.filter(frame => frame.group === name)
+    const sections = name === 'Character base'
+      ? [...new Set(frames.map(frame => frame.characterBase))]
+        .map(base => ({ key: base ?? 'character', title: frames.find(frame => frame.characterBase === base)?.characterLabel ?? 'Character', frames: frames.filter(frame => frame.characterBase === base) }))
+      : [{ key: name, title: '', frames }]
+    return { name, sections }
+  }))
 function spriteStyle(frame: Frame) {
   const zoom = scale.value
   return {
@@ -33,10 +42,15 @@ function spriteStyle(frame: Frame) {
         <label><input v-model="checkerboard" type="checkbox"> Transparency grid</label>
       </div>
     </div>
+    <div class="material-filters" aria-label="Material category">
+      <button v-for="name in categories" :key="name" type="button" :aria-pressed="category === name" @click="category = name">{{ name }}</button>
+    </div>
     <section v-for="group in groups" :key="group.name" class="material-group" :aria-label="group.name">
       <h3>{{ group.name }}</h3>
-      <div class="material-grid">
-        <figure v-for="frame in group.frames" :key="frame.id" class="material-card">
+      <div v-for="part in group.sections" :key="part.key" class="material-subgroup">
+        <h4 v-if="part.title">{{ part.title }}</h4>
+        <div class="material-grid">
+        <figure v-for="frame in part.frames" :key="frame.id" class="material-card">
           <div class="material-stage" :class="{ checkerboard }">
             <div class="material-sprite" :style="spriteStyle(frame)" role="img" :aria-label="frame.title" />
           </div>
@@ -45,6 +59,7 @@ function spriteStyle(frame: Frame) {
             <small>{{ frame.width }} × {{ frame.height }} px · Pivot {{ frame.pivot.x }}, {{ frame.pivot.y }}</small>
           </figcaption>
         </figure>
+        </div>
       </div>
     </section>
   </section>
@@ -57,7 +72,7 @@ function spriteStyle(frame: Frame) {
 .material-scale button[aria-pressed=true]{border-color:var(--amber);color:#ffd89a}
 .material-controls label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 .material-controls input{accent-color:var(--amber)}
-.zoom-large .material-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr))}.zoom-large .material-stage{height:280px}.material-group{margin-bottom:24px}.material-group h3{font-size:16px}
+.zoom-large .material-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr))}.zoom-large .material-stage{height:280px}.material-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}.material-filters button{padding:8px 12px;min-height:40px;border:1px solid var(--border);border-radius:5px;background:#1b2b43;font-size:13px}.material-filters button[aria-pressed=true]{border-color:var(--amber);color:#ffd89a}.material-subgroup{margin:0 0 16px}.material-subgroup h4{font-size:13px;color:var(--muted);margin:0 0 8px}.material-group{margin-bottom:24px}.material-group h3{font-size:16px}
 .material-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px}
 .material-card{margin:0;border:1px solid var(--border);border-radius:6px;background:#111c30;overflow:hidden;min-width:0}
 .material-stage{height:188px;background:#0b1220;display:grid;place-items:center;overflow:hidden;padding:4px}

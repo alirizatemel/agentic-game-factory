@@ -3,13 +3,13 @@
   "status": "candidate-awaiting-owner-review",
   "image": "studio-materials.png",
   "width": 512,
-  "height": 516,
+  "height": 636,
   "gutter": 2,
   "nativeTile": {
     "width": 64,
     "height": 32
   },
-  "sha256": "a33cac697f9735b0643e1b3cd5fcdf39fd72d08565c5979514278f2b77d911fc",
+  "sha256": "8129e1d6273400d11f1c3d3d39444bd23f03b8b82ee3d7acf6cf8fd1f67b0f9c",
   "provenance": {
     "source": "Original native-pixel drawing code authored by AI assistant",
     "generator": "generate_materials.py",
@@ -507,7 +507,7 @@
         1,
         1
       ],
-      "rgbaSha256": "66d85cf95795c38fe562e826a29153a62503cf988e6ad8566afa95614059cf4a",
+      "rgbaSha256": "817cdaba364015d8b82bb2553e02ce7a9d85ac0e38f2547630c2b28c4862df3d",
       "anchor": "foot-center",
       "x": 298,
       "y": 222
@@ -517,16 +517,16 @@
       "title": "Bookshelf",
       "group": "Furniture & equipment",
       "width": 64,
-      "height": 64,
+      "height": 72,
       "pivot": {
         "x": 32,
-        "y": 48
+        "y": 56
       },
       "footprint": [
         1,
         1
       ],
-      "rgbaSha256": "4ac72b4755742f301c2e832d1e9b75b218dfcc97c81d4853b36c211cff4a99ec",
+      "rgbaSha256": "011443f3b0f1c37a93cd977abf11496603a46693604bd425ed245e738c635a3e",
       "anchor": "foot-center",
       "x": 366,
       "y": 222
@@ -555,16 +555,16 @@
       "title": "Amber floor lamp",
       "group": "Furniture & equipment",
       "width": 64,
-      "height": 64,
+      "height": 72,
       "pivot": {
         "x": 32,
-        "y": 48
+        "y": 56
       },
       "footprint": [
         1,
         1
       ],
-      "rgbaSha256": "b20dcc6bc1c7f5f812175120c09fdfd1a328fe9896488f2aa0c5b8f55bfdf1b4",
+      "rgbaSha256": "65913a0f16785e0f568ff11b022a314ed14d86ab67cb566b74dca6bf2283ab16",
       "anchor": "foot-center",
       "x": 2,
       "y": 314
@@ -574,16 +574,16 @@
       "title": "Server rack",
       "group": "Furniture & equipment",
       "width": 64,
-      "height": 64,
+      "height": 72,
       "pivot": {
         "x": 32,
-        "y": 48
+        "y": 56
       },
       "footprint": [
         1,
         1
       ],
-      "rgbaSha256": "a3ee69a30fdba96ffb3ee317b50fadfeae1ca9d45861a02a438d0a3af0016e90",
+      "rgbaSha256": "2dd181883fdc6cb3eee7e6ed0d8d808c30c3833b44300b715b69fd1bc9766031",
       "anchor": "foot-center",
       "x": 70,
       "y": 314
@@ -631,16 +631,16 @@
       "title": "Dual monitor workstation",
       "group": "Furniture & equipment",
       "width": 64,
-      "height": 64,
+      "height": 72,
       "pivot": {
         "x": 32,
-        "y": 48
+        "y": 56
       },
       "footprint": [
         1,
         1
       ],
-      "rgbaSha256": "55bfc73fa2c635ef36d6cff0ff4de8281390e257cd89101c527888c60b22c0be",
+      "rgbaSha256": "f13b276482a1f708c908f3cb901ac6f5b2df1dc14cb681ad2e41991ae7b98dc0",
       "anchor": "foot-center",
       "x": 274,
       "y": 314
@@ -659,7 +659,7 @@
         1,
         1
       ],
-      "rgbaSha256": "8dad6bfdea09477a3e8f16f3bfc489def25147713eaa7185f910cf5611d88b56",
+      "rgbaSha256": "10cc1b274244cc868814aa238b651b500a8b53193ae0f537589c1aa435734b7a",
       "anchor": "foot-center",
       "x": 342,
       "y": 314
@@ -700,26 +700,26 @@
       "rgbaSha256": "9042745e7d83bb6cfd541c8942b049cd5ac1b5ed644ed7acdd94b7b300f19ddc",
       "anchor": "foot-center",
       "x": 2,
-      "y": 382
+      "y": 390
     },
     {
       "id": "board-planning",
       "title": "Planning whiteboard",
       "group": "Furniture & equipment",
       "width": 64,
-      "height": 64,
+      "height": 72,
       "pivot": {
         "x": 32,
-        "y": 48
+        "y": 56
       },
       "footprint": [
         1,
         1
       ],
-      "rgbaSha256": "d2c74e07146544d2f5974f35d8af1e5f59bb7ff6b2f6a439e51d0f7962aab5c3",
+      "rgbaSha256": "15b1885f9a3ff97a12956b1e2346919e390c686e86066218ce200c9a7a7d153a",
       "anchor": "foot-center",
       "x": 70,
-      "y": 382
+      "y": 390
     },
     {
       "id": "printer-copier",
@@ -738,7 +738,7 @@
       "rgbaSha256": "a5db1634c44da842706736db223a5677a9e85148a3377bbfc938b35888d53091",
       "anchor": "foot-center",
       "x": 138,
-      "y": 382
+      "y": 390
     },
     {
       "id": "coffee-station",
@@ -754,10 +754,10 @@
         1,
         1
       ],
-      "rgbaSha256": "f4e078a8e44ed8104365b2c03fb03e878b77f63f04f6cb5ac8591f8f6fcf4cf7",
+      "rgbaSha256": "4b1e4940cc20bf7b5d433e763cbb868220e789d6d3247f2393f67f6d34e8d4e8",
       "anchor": "foot-center",
       "x": 206,
-      "y": 382
+      "y": 390
     },
     {
       "id": "audio-workstation",
@@ -773,10 +773,10 @@
         1,
         1
       ],
-      "rgbaSha256": "16554814fb5935b3d32f01b04837b59d72e888cc6bc19ce572a042cda9dce4b2",
+      "rgbaSha256": "524467dd274626c7e82e7955d8ad30b50aefc54d15a61d7f32a469349f859e3e",
       "anchor": "foot-center",
       "x": 274,
-      "y": 382
+      "y": 390
     },
     {
       "id": "desk-drafting",
@@ -792,10 +792,10 @@
         1,
         1
       ],
-      "rgbaSha256": "0086657e51d8ece5dbd7743bbda900a987a8a091670bf9f78336e5b6ee146f7a",
+      "rgbaSha256": "042197a4a88063e915ecd3977ab5f2f975ce0f906e070b775dc9dcf3da43a186",
       "anchor": "foot-center",
       "x": 342,
-      "y": 382
+      "y": 390
     },
     {
       "id": "garden-stone",
@@ -814,7 +814,7 @@
       "rgbaSha256": "a4d283e78007484a1b226ed76f2a40f2aa3e15303702769db2ea36a07496371d",
       "anchor": "foot-center",
       "x": 410,
-      "y": 382
+      "y": 390
     },
     {
       "id": "garden-lantern",
@@ -833,11 +833,11 @@
       "rgbaSha256": "33a7042b4e2df5c5ec777e3cb1f0510279e32203f95b684d88b4ffe82a285074",
       "anchor": "foot-center",
       "x": 2,
-      "y": 450
+      "y": 466
     },
     {
       "id": "agent-neutral-ne",
-      "title": "Agent pose \u00b7 NE",
+      "title": "Studio lead \u00b7 NE",
       "group": "Character base",
       "width": 32,
       "height": 48,
@@ -852,13 +852,15 @@
       "rgbaSha256": "a30769b12a95f8ce2a6087b550d1f8b721f89a64ae2b19aa3af7a02261029950",
       "anchor": "feet",
       "animation": "idle-pose",
+      "characterBase": "neutral",
+      "characterLabel": "Studio lead",
       "orientation": "ne",
       "x": 70,
-      "y": 450
+      "y": 466
     },
     {
       "id": "agent-neutral-se",
-      "title": "Agent pose \u00b7 SE",
+      "title": "Studio lead \u00b7 SE",
       "group": "Character base",
       "width": 32,
       "height": 48,
@@ -873,13 +875,15 @@
       "rgbaSha256": "47cca0e79c8f7dc1158c8df6817b04139f7e260f42ceb0a3d44160112e6d6ed1",
       "anchor": "feet",
       "animation": "idle-pose",
+      "characterBase": "neutral",
+      "characterLabel": "Studio lead",
       "orientation": "se",
       "x": 106,
-      "y": 450
+      "y": 466
     },
     {
       "id": "agent-neutral-sw",
-      "title": "Agent pose \u00b7 SW",
+      "title": "Studio lead \u00b7 SW",
       "group": "Character base",
       "width": 32,
       "height": 48,
@@ -894,13 +898,15 @@
       "rgbaSha256": "018ede59c1b23db248f9f0aab3e3b1a47b71ef305c0067c4379c434dc61dda51",
       "anchor": "feet",
       "animation": "idle-pose",
+      "characterBase": "neutral",
+      "characterLabel": "Studio lead",
       "orientation": "sw",
       "x": 142,
-      "y": 450
+      "y": 466
     },
     {
       "id": "agent-neutral-nw",
-      "title": "Agent pose \u00b7 NW",
+      "title": "Studio lead \u00b7 NW",
       "group": "Character base",
       "width": 32,
       "height": 48,
@@ -915,9 +921,655 @@
       "rgbaSha256": "d993247e8cc8ee9132669368b8831a24820d74cf9ae2e01ba9736fae9da97529",
       "anchor": "feet",
       "animation": "idle-pose",
+      "characterBase": "neutral",
+      "characterLabel": "Studio lead",
       "orientation": "nw",
       "x": 178,
-      "y": 450
+      "y": 466
+    },
+    {
+      "id": "agent-coder-ne",
+      "title": "Coder \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "a5ac56cc754d1fbcf5be93e0d8d5aa129bb8fb1bf4b0a9a7095fcce64a75d1f4",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "coder",
+      "characterLabel": "Coder",
+      "orientation": "ne",
+      "x": 214,
+      "y": 466
+    },
+    {
+      "id": "agent-coder-se",
+      "title": "Coder \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "300d6b1c2a5c3f1cb8e0c6267558262242dcefe2bc30075f75ef8a573b97f318",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "coder",
+      "characterLabel": "Coder",
+      "orientation": "se",
+      "x": 250,
+      "y": 466
+    },
+    {
+      "id": "agent-coder-sw",
+      "title": "Coder \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "52b171adef17ed35f641cbed5ffbe9bfcf2900162b6ddb025ff59954e25b6773",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "coder",
+      "characterLabel": "Coder",
+      "orientation": "sw",
+      "x": 286,
+      "y": 466
+    },
+    {
+      "id": "agent-coder-nw",
+      "title": "Coder \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "466c39d25d7b8901e0a862578c4086916ba4425b3e78e364a026e92fb4f6cbc4",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "coder",
+      "characterLabel": "Coder",
+      "orientation": "nw",
+      "x": 322,
+      "y": 466
+    },
+    {
+      "id": "agent-designer-ne",
+      "title": "Designer \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "c927fde5584eee43b8860b10f04825fddf1ea5a62e14b806289fbbc0eca01fea",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "designer",
+      "characterLabel": "Designer",
+      "orientation": "ne",
+      "x": 358,
+      "y": 466
+    },
+    {
+      "id": "agent-designer-se",
+      "title": "Designer \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "bd27c6598ee897447379e53a5bf1305da2aa0289dced009c24fbca52087dad7c",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "designer",
+      "characterLabel": "Designer",
+      "orientation": "se",
+      "x": 394,
+      "y": 466
+    },
+    {
+      "id": "agent-designer-sw",
+      "title": "Designer \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "6ea94e40e172ffe2d63eedc6dceef2d7ef01e6c42be44347f6d5efce6f883174",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "designer",
+      "characterLabel": "Designer",
+      "orientation": "sw",
+      "x": 430,
+      "y": 466
+    },
+    {
+      "id": "agent-designer-nw",
+      "title": "Designer \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "95e6b898d504041373432e8d5172bfa6eadb70f5a24979fffd9e113acce4c187",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "designer",
+      "characterLabel": "Designer",
+      "orientation": "nw",
+      "x": 466,
+      "y": 466
+    },
+    {
+      "id": "agent-producer-ne",
+      "title": "Producer \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "544aa0eb1d24b9b67a1fdf3db45cf9ba99d2134c05a636725705d734eae16dd6",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "producer",
+      "characterLabel": "Producer",
+      "orientation": "ne",
+      "x": 2,
+      "y": 534
+    },
+    {
+      "id": "agent-producer-se",
+      "title": "Producer \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "bca1c35eaa5d3a4da42e5e67d66fbfba228311a288a36293a5cde61a2c7ceef0",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "producer",
+      "characterLabel": "Producer",
+      "orientation": "se",
+      "x": 38,
+      "y": 534
+    },
+    {
+      "id": "agent-producer-sw",
+      "title": "Producer \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "7889103cad9692bf4b75c6c11fdf33107ea6c26b8859120fa0ff246fabf7f6bf",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "producer",
+      "characterLabel": "Producer",
+      "orientation": "sw",
+      "x": 74,
+      "y": 534
+    },
+    {
+      "id": "agent-producer-nw",
+      "title": "Producer \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "cf6da2b6698648bf9139271d59d5c7368e06c80ef63ddd7fa8b977058dfb3e34",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "producer",
+      "characterLabel": "Producer",
+      "orientation": "nw",
+      "x": 110,
+      "y": 534
+    },
+    {
+      "id": "agent-sound-ne",
+      "title": "Sound designer \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "a302108474c3cc829cce1ba14ba1974b96e7f148cbbeaeab9417576396b44884",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "sound",
+      "characterLabel": "Sound designer",
+      "orientation": "ne",
+      "x": 146,
+      "y": 534
+    },
+    {
+      "id": "agent-sound-se",
+      "title": "Sound designer \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "9f4c8c4f01f5c832f68e72125a4cc57c77e2d7c7c231eb83eedfe07c43baaf35",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "sound",
+      "characterLabel": "Sound designer",
+      "orientation": "se",
+      "x": 182,
+      "y": 534
+    },
+    {
+      "id": "agent-sound-sw",
+      "title": "Sound designer \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "bf2d69311169980593cc974126cf7654f1fd3372781e6b0b8895603afdeffa79",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "sound",
+      "characterLabel": "Sound designer",
+      "orientation": "sw",
+      "x": 218,
+      "y": 534
+    },
+    {
+      "id": "agent-sound-nw",
+      "title": "Sound designer \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "386c127b0fcbef4d10bee3843b09922324a4e3d965b181e0bcad2ceafc8cd4d5",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "sound",
+      "characterLabel": "Sound designer",
+      "orientation": "nw",
+      "x": 254,
+      "y": 534
+    },
+    {
+      "id": "agent-qa-ne",
+      "title": "QA specialist \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "208299009f6ec6ff9b2c9cd1be87c3095a61a385f6f452ce7c2ba848432c6412",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "qa",
+      "characterLabel": "QA specialist",
+      "orientation": "ne",
+      "x": 290,
+      "y": 534
+    },
+    {
+      "id": "agent-qa-se",
+      "title": "QA specialist \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "688781af20f2ad3803f4c7c29b886b81f3dc36f2e8af1fea697201a467bae333",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "qa",
+      "characterLabel": "QA specialist",
+      "orientation": "se",
+      "x": 326,
+      "y": 534
+    },
+    {
+      "id": "agent-qa-sw",
+      "title": "QA specialist \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "f1beefb389f5b4cfba011fbac1b9c618bf3bc0d0f27b0f0a507b1a5b465a689d",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "qa",
+      "characterLabel": "QA specialist",
+      "orientation": "sw",
+      "x": 362,
+      "y": 534
+    },
+    {
+      "id": "agent-qa-nw",
+      "title": "QA specialist \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "9a98cff2da5293a9a20867ecdbf1aee2248e058c2df547ac4e74caafb73498fa",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "qa",
+      "characterLabel": "QA specialist",
+      "orientation": "nw",
+      "x": 398,
+      "y": 534
+    },
+    {
+      "id": "agent-artist-ne",
+      "title": "Concept artist \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "f1cd9277b5a9a162343af91d0ddd3db8ff30b6e7613403ae6c74a7fafe3f9b3d",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "artist",
+      "characterLabel": "Concept artist",
+      "orientation": "ne",
+      "x": 434,
+      "y": 534
+    },
+    {
+      "id": "agent-artist-se",
+      "title": "Concept artist \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "234eeab0dc5a2846176c6ca45679df75eb238b54c309b780793b504a85dd7a69",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "artist",
+      "characterLabel": "Concept artist",
+      "orientation": "se",
+      "x": 470,
+      "y": 534
+    },
+    {
+      "id": "agent-artist-sw",
+      "title": "Concept artist \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "d8782e51be20cc5005a7f3144d7af915b5c39dc884c7342b0d61afff34933f2d",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "artist",
+      "characterLabel": "Concept artist",
+      "orientation": "sw",
+      "x": 2,
+      "y": 586
+    },
+    {
+      "id": "agent-artist-nw",
+      "title": "Concept artist \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "0353c37350cda2dc8e22ee0486f6dd4713b18de814d545a64fe2f561c30f0131",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "artist",
+      "characterLabel": "Concept artist",
+      "orientation": "nw",
+      "x": 38,
+      "y": 586
+    },
+    {
+      "id": "agent-builder-ne",
+      "title": "Build specialist \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "9b93cb021f6f50b6eda6c5dc7d282975a2ee0c62e76fe127e10b5f3549aaf803",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "builder",
+      "characterLabel": "Build specialist",
+      "orientation": "ne",
+      "x": 74,
+      "y": 586
+    },
+    {
+      "id": "agent-builder-se",
+      "title": "Build specialist \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "e300f2571af574a214376786172bdff81296a57fd399ec9639354b0d4264bc74",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "builder",
+      "characterLabel": "Build specialist",
+      "orientation": "se",
+      "x": 110,
+      "y": 586
+    },
+    {
+      "id": "agent-builder-sw",
+      "title": "Build specialist \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "5ae0eb8a64b22c08e0786476ba7cb0e03886abdaf449c5a88bb7e0ddea5fca98",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "builder",
+      "characterLabel": "Build specialist",
+      "orientation": "sw",
+      "x": 146,
+      "y": 586
+    },
+    {
+      "id": "agent-builder-nw",
+      "title": "Build specialist \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "3fba89703059102a39ebdb1d5a721e30c30b77f24e03f3b0e9b693dd2dc49ce8",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "characterBase": "builder",
+      "characterLabel": "Build specialist",
+      "orientation": "nw",
+      "x": 182,
+      "y": 586
     }
   ]
 }

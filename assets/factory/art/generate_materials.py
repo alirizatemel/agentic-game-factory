@@ -191,6 +191,10 @@ class Iso:
 
 
 def furniture(id,title,draw,frame=(64,64),pivot=(32,48),footprint=[1,1]):
+    # Tall vertical props require headroom, not cropping or resizing. Their
+    # world-space base stays at the same logical center.
+    if id in {"shelf-books","lamp-floor","server-rack","board-planning","desk-dual-monitor"}:
+        frame,pivot=(64,72),(32,56)
     s=Iso(*frame,pivot)
     draw(s)
     add(id,title,"Furniture & equipment",s.img,pivot,footprint,anchor="foot-center")
@@ -213,11 +217,14 @@ def desk(s):
 
 
 def chair(s):
-    s.box(-.05,-.5,0,.10,1.0,2,METAL)
-    s.box(-.5,-.05,0,1.0,.10,2,METAL)
-    s.box(-.10,-.10,2,.2,.2,10,METAL)
-    s.box(-.45,-.45,12,.9,.9,4,("#597285","#31445d","#23364d"))
-    s.box(-.45,-.45,16,.9,.17,15,("#647d97","#344c66","#26374f"))
+    # Five-spoke swivel base; the caster wheels sit on the floor.
+    for x,y in [(-.58,-.20),(-.10,-.59),(.57,-.15),(.32,.53),(-.47,.43)]:
+        s.d.line([s.p(0,0,3),s.p(x,y,3)],fill="#6a7e90",width=2)
+        s.box(x-.045,y-.055,0,.16,.16,3,("#596a80","#27384b","#1a2738"))
+    s.box(-.10,-.10,3,.20,.20,9,METAL)
+    s.box(-.45,-.45,12,.90,.90,4,("#597285","#31445d","#23364d"))
+    s.box(-.45,-.45,16,.90,.20,15,("#647d97","#344c66","#26374f"))
+    s.box(-.41,-.24,18,.82,.10,10,("#728b9e","#4a6177","#31445d"))
     s.box(-.48,.02,16,.12,.43,5,METAL)
     s.box(.36,.02,16,.12,.43,5,METAL)
 
@@ -243,10 +250,14 @@ def plant(s):
 
 
 def lamp(s):
-    s.box(-.25,-.25,0,.5,.5,3,METAL)
-    s.box(-.06,-.06,3,.12,.12,34,METAL)
-    s.box(-.35,-.35,36,.7,.7,6,("#c18c55","#9b6540","#805336"))
-    s.box(-.30,-.30,33,.6,.6,3,(GOLD,AMBER,"#d18b45"))
+    s.box(-.32,-.32,0,.64,.64,3,METAL)
+    s.box(-.055,-.055,3,.11,.11,30,METAL)
+    # Four faces of a tapered shade. Lower lip sits above the pole.
+    s.poly([(-.38,.38,31),(.38,.38,31),(.23,.23,42),(-.23,.23,42)],"#aa6f3d",INK)
+    s.poly([(.38,-.38,31),(.38,.38,31),(.23,.23,42),(.23,-.23,42)],"#c68b50",INK)
+    s.poly([(-.23,-.23,42),(.23,-.23,42),(.23,.23,42),(-.23,.23,42)],"#e3b06f",INK)
+    s.poly([(-.32,.38,32),(.32,.38,32),(.30,.36,35),(-.30,.36,35)],GOLD)
+    s.poly([(.38,-.32,32),(.38,.32,32),(.36,.30,35),(.36,-.30,35)],AMBER)
 
 
 def server(s):
@@ -297,7 +308,8 @@ def sofa(s):
         s.box(x,-.29,13,.81,.70,4,("#6b889b","#4a657f","#3b546f"))
     s.box(-1.0,-.30,13,.20,.84,9,fabric)
     s.box(.80,-.30,13,.20,.84,9,fabric)
-    s.box(.45,-.2,17,.3,.21,5,("#c3915d","#936e51","#6d5044"))
+    s.poly([(.24,-.28,17),(.61,-.28,17),(.59,-.25,24),(.34,-.25,25),(.23,-.25,23)],"#c3915d",INK)
+    s.poly([(.32,-.25,19),(.54,-.25,19),(.51,-.25,23),(.34,-.25,23)],"#e1ae73")
 
 
 def coffee_table(s):
@@ -340,40 +352,56 @@ def printer(s):
 
 def coffee_station(s):
     s.box(-.75,-.42,0,1.5,.84,18,WOOD)
-    s.box(-.68,-.35,18,.75,.68,2,("#a4aab0","#52667a","#3b5268"))
-    s.box(-.63,-.30,20,.63,.52,15,DARK)
-    s.poly([(-.56,.22,24),(-.07,.22,24),(-.07,.22,33),(-.56,.22,33)],"#526a7e")
-    s.poly([(-.50,.22,27),(-.15,.22,27),(-.15,.22,30),(-.50,.22,30)],INK)
-    s.box(-.42,.02,21,.24,.22,5,("#e8e4d6","#b3aaa0","#888178"))
-    s.box(.25,-.16,18,.4,.4,3,("#7e91a1","#50647a","#364d62"))
-    s.box(.34,-.05,21,.22,.22,6,("#e8e4d6","#b3aaa0","#888178"))
+    for x in (-.66,.05):
+        s.poly([(x,.42,2),(x+.60,.42,2),(x+.60,.42,15),(x,.42,15)],"#78583f",INK)
+        s.poly([(x+.44,.42,11),(x+.51,.42,11),(x+.51,.42,13),(x+.44,.42,13)],"#c1b5a1")
+    # Appliance on worktop with visible opening and drip tray.
+    s.box(-.68,-.35,18,.76,.68,2,("#a4aab0","#52667a","#3b5268"))
+    s.box(-.63,-.30,20,.65,.52,15,DARK)
+    s.poly([(-.57,.22,23),(-.04,.22,23),(-.04,.22,32),(-.57,.22,32)],"#45586c",INK)
+    s.poly([(-.50,.22,23),(-.11,.22,23),(-.11,.22,29),(-.50,.22,29)],"#142139")
+    s.poly([(-.37,.22,28),(-.21,.22,28),(-.21,.22,29),(-.37,.22,29)],"#aec1d0")
+    s.box(-.42,.02,20,.20,.20,5,("#e8e4d6","#b3aaa0","#888178"))
+    s.box(.26,-.10,18,.24,.24,6,("#e8e4d6","#b3aaa0","#888178"))
+    px,py=s.p(.50,.07,22)
+    s.d.line([(px,py-1),(px+2,py-1),(px+2,py+2),(px,py+2)],fill="#b3aaa0",width=1)
 
 
 def audio_station(s):
     for x,y in [(-.85,-.42),(.72,-.42),(-.85,.30),(.72,.30)]:
         s.box(x,y,0,.12,.12,15,METAL)
     s.box(-.90,-.48,14,1.80,.96,4,WOOD)
-    s.box(-.76,-.03,18,1.52,.41,4,DARK)
-    for i in range(12):
-        x=-.71+i*.116
-        s.poly([(x,.01,22),(x+.095,.01,22),(x+.095,.30,22),(x,.30,22)],"#dae0df")
-        if i%5 not in (2,4):
-            s.poly([(x+.07,.01,23),(x+.12,.01,23),(x+.12,.16,23),(x+.07,.16,23)],INK)
-    for x in (-.68,.36):
-        s.box(x,-.42,18,.35,.33,13,DARK)
-        s.poly([(x+.05,-.09,22),(x+.30,-.09,22),(x+.30,-.09,29),(x+.05,-.09,29)],"#17243a")
-        s.d.ellipse([s.p(x+.175,-.09,25)[0]-2,s.p(x+.175,-.09,25)[1]-2,s.p(x+.175,-.09,25)[0]+2,s.p(x+.175,-.09,25)[1]+2],fill="#8296a8")
+    # Rear monitor speakers, each resting on the same tabletop.
+    for x in (-.74,.40):
+        s.box(x,-.44,18,.34,.29,12,DARK)
+        for z,r in [(22,2),(27,1)]:
+            px,py=s.p(x+.17,-.15,z)
+            s.d.ellipse([px-r,py-r,px+r,py+r],fill="#96a8b8",outline="#233347")
+    # Distinct control panel behind the keybed, then keyboard in front.
+    s.box(-.76,-.10,18,1.52,.52,3,DARK)
+    for x in (-.65,-.38,-.11,.16,.43):
+        s.box(x,-.08,21,.10,.10,1,("#8e9fac","#62798d","#526779"))
+    for i in range(14):
+        x=-.72+i*.103
+        s.poly([(x,.10,21),(x+.084,.10,21),(x+.084,.38,21),(x,.38,21)],"#e3e6e0")
+        if i%7 in (0,1,3,4,5):
+            s.poly([(x+.053,.10,22),(x+.11,.10,22),(x+.11,.23,22),(x+.053,.23,22)],INK)
 
 
 def drafting_table(s):
-    for x,y in [(-.69,-.46),(.54,-.46),(-.69,.28),(.54,.28)]:
-        s.box(x,y,0,.15,.15,18,METAL)
-    s.box(-.78,-.55,17,1.56,1.05,3,WOOD)
-    s.poly([(-.77,-.48,31),(.77,-.48,31),(.77,.46,20),(-.77,.46,20)],"#b18c61",INK)
-    s.poly([(-.65,-.33,29),(.45,-.33,29),(.45,.28,22),(-.65,.28,22)],"#e5dac7",INK)
+    # Stable cross-braced frame. Rear uprights meet the raised top, front
+    # legs meet the low edge; no floating sloped drawing board.
+    for x in (-.70,.56):
+        s.box(x,-.45,0,.14,.14,30,METAL)
+        s.box(x,.33,0,.14,.14,20,METAL)
+        s.poly([(x,.33,7),(x,-.45,7),(x,-.45,10),(x,.33,10)],"#647d97",INK)
+    s.poly([(-.78,-.53,31),(.78,-.53,31),(.78,.48,20),(-.78,.48,20)],"#b18c61",INK)
+    s.poly([(-.78,.48,20),(.78,.48,20),(.78,.48,17),(-.78,.48,17)],"#654735",INK)
+    s.poly([(.78,-.53,31),(.78,.48,20),(.78,.48,17),(.78,-.53,28)],"#77563e",INK)
+    s.poly([(-.64,-.36,29),(.44,-.36,29),(.44,.31,22),(-.64,.31,22)],"#e5dac7",INK)
     for x in (-.45,-.15,.15):
-        s.poly([(x,-.22,28),(x+.11,-.22,28),(x+.11,.14,24),(x,.14,24)],"#718a9b")
-    s.box(.53,.27,22,.13,.18,2,("#e3ad65","#926c48","#624a3f"))
+        s.poly([(x,-.20,28),(x+.07,-.20,28),(x+.07,.17,24),(x,.17,24)],"#718a9b")
+    s.poly([(-.77,.47,21),(.77,.47,21),(.77,.48,19),(-.77,.48,19)],"#c49c6e",INK)
 
 
 def zen_stone(s):
@@ -394,7 +422,51 @@ def garden_lantern(s):
     s.box(-.22,-.22,35,.44,.44,3,("#8c9a93","#596b64","#455c53"))
 
 
-def chibi(direction):
+CHARACTER_PROFILES = {
+    "neutral": {
+        "label": "Studio lead", "skin": ("#f1bf96","#ce8d70","#a76a59","#ffdab3"),
+        "hair": ("#3d2b37","#88564c","#5b3c40"), "clothes": ("#36576c","#587b8d","#243b54"),
+        "style": "formal", "feature": "none",
+    },
+    "coder": {
+        "label": "Coder", "skin": ("#e7b592","#c38a71","#9a6655","#ffcfaa"),
+        "hair": ("#26303c","#536779","#394759"), "clothes": ("#3d566a","#668497","#283d52"),
+        "style": "hoodie", "feature": "glasses",
+    },
+    "designer": {
+        "label": "Designer", "skin": ("#f1c39c","#cf9177","#ab6c59","#ffe0bc"),
+        "hair": ("#703d36","#c0805a","#9c5942"), "clothes": ("#356c62","#6c9d88","#284d4b"),
+        "style": "scarf", "feature": "bob",
+    },
+    "producer": {
+        "label": "Producer", "skin": ("#d7a585","#b47c65","#89584c","#efc09d"),
+        "hair": ("#4c4c58","#a9afb6","#777e89"), "clothes": ("#3b435e","#65728c","#293348"),
+        "style": "formal", "feature": "silver",
+    },
+    "sound": {
+        "label": "Sound designer", "skin": ("#c68b68","#a96f56","#80513f","#e6b08a"),
+        "hair": ("#392b36","#715254","#4e3b47"), "clothes": ("#63506f","#897494","#453b59"),
+        "style": "hoodie", "feature": "headphones",
+    },
+    "qa": {
+        "label": "QA specialist", "skin": ("#a97657","#82523e","#603b30","#cc9b76"),
+        "hair": ("#28252e","#5a4854","#40313d"), "clothes": ("#927047","#bd995f","#684c3d"),
+        "style": "jacket", "feature": "curls",
+    },
+    "artist": {
+        "label": "Concept artist", "skin": ("#f1c7ac","#d59a85","#a86b64","#ffdfc8"),
+        "hair": ("#45313b","#9b695e","#6c464b"), "clothes": ("#76515a","#a77a77","#523b49"),
+        "style": "scarf", "feature": "long-hair",
+    },
+    "builder": {
+        "label": "Build specialist", "skin": ("#d3a17f","#b37f64","#895949","#f2c3a0"),
+        "hair": ("#4a332d","#92705b","#6e4b3e"), "clothes": ("#536047","#84916b","#384b3c"),
+        "style": "jacket", "feature": "beard",
+    },
+}
+
+
+def chibi(direction, base="neutral"):
     img,d=blank(32,48)
     back=direction in ("nw","ne")
     right=direction in ("se","ne")
@@ -404,9 +476,12 @@ def chibi(direction):
     def rect(x0,y0,x1,y1,fill):
         if right: x0,x1=31-x1,31-x0
         d.rectangle([x0,y0,x1,y1],fill=fill)
-    skin="#f1bf96"; shade="#ce8d70"; darkskin="#a76a59"; light="#ffdab3"
-    hair="#3d2b37"; hairlight="#88564c"; hairmid="#5b3c40"
-    suit="#36576c"; suitlight="#587b8d"; suitshade="#243b54"
+    profile=CHARACTER_PROFILES[base]
+    skin,shade,darkskin,light=profile["skin"]
+    hair,hairlight,hairmid=profile["hair"]
+    suit,suitlight,suitshade=profile["clothes"]
+    feature=profile["feature"]
+    style=profile["style"]
     # Body, layered hems and boots, with hands separated from sleeves.
     poly([(10,36),(16,36),(16,43),(13,46),(7,46),(6,43),(9,40)],"#223147",INK)
     poly([(17,36),(23,35),(24,41),(25,44),(23,46),(17,46),(16,43)],"#17263b",INK)
@@ -426,6 +501,24 @@ def chibi(direction):
         rect(15,29,16,35,AMBER)
         rect(19,31,21,32,"#b2c6d5")
         rect(19,33,21,33,"#7993aa")
+    if style=="hoodie":
+        if back:
+            poly([(9,26),(15,26),(22,25),(23,29),(18,33),(12,33),(8,29)],suitshade,INK)
+        else:
+            poly([(10,26),(16,30),(21,26),(20,35),(12,35)],suit,INK)
+            rect(13,30,13,34,"#c6d0d8")
+            rect(19,29,19,33,"#c6d0d8")
+            rect(13,36,19,37,suitshade)
+    elif style=="scarf":
+        poly([(10,26),(16,28),(22,25),(23,29),(18,31),(18,36),(15,36),(14,30),(10,30)],"#a98158" if base=="designer" else "#d0a291",INK)
+    elif style=="jacket":
+        if back:
+            poly([(9,28),(16,31),(23,28),(22,37),(10,37)],suit,INK)
+            rect(11,32,21,32,suitlight)
+        else:
+            poly([(11,26),(16,29),(20,25),(19,38),(13,39)],"#d0c4ae",INK)
+            rect(16,30,16,38,suitshade)
+            rect(19,32,21,33,suitlight)
     # Large 22px head, one-pixel contour, lit cheek and shadowed temple.
     poly([(7,5),(13,2),(21,3),(26,7),(28,12),(27,20),(23,25),(16,27),(9,24),(5,20),(3,14),(4,9)],hair,INK)
     if back:
@@ -457,7 +550,59 @@ def chibi(direction):
         rect(14,23,16,23,"#ffd2a5")
         poly([(24,15),(27,15),(28,18),(26,21),(24,20)],shade,INK)
         rect(25,17,26,18,light)
-    add("agent-neutral-"+direction,"Agent pose · "+direction.upper(),"Character base",img,(16,46),[1,1],direction,anchor="feet",animation="idle-pose")
+    # Hairstyle silhouettes and readable role-neutral accessories. The
+    # original neutral pixels are left untouched.
+    if feature in ("bob","long-hair"):
+        # Back hair continues past the jaw, and front side locks frame the face.
+        if back:
+            poly([(5,14),(9,17),(12,24),(20,24),(25,18),(27,15),(28,27),(25,31),(9,31),(4,28)],hair,INK)
+            poly([(7,16),(11,22),(12,29),(8,29)],hairmid)
+            poly([(23,20),(25,17),(25,28),(22,30)],hairmid)
+        else:
+            poly([(4,13),(7,10),(9,13),(8,21),(10,26),(9,30),(5,29),(3,24)],hairmid,INK)
+            poly([(23,10),(26,11),(28,14),(29,23),(27,29),(23,28),(24,23),(26,18)],hair,INK)
+            rect(5,17,5,24,hairlight)
+        if feature=="long-hair":
+            poly([(24,17),(27,18),(29,22),(29,32),(26,35),(23,33),(25,24)],hair,INK)
+            rect(27,25,27,31,hairmid)
+            # Small beret at a diagonal, leaving the front face visible.
+            poly([(4,6),(9,2),(18,1),(25,4),(27,7),(22,9),(13,7),(5,10)],"#51394e",INK)
+            poly([(7,5),(12,3),(19,3),(23,5),(17,6),(10,6)],"#8c687e")
+            rect(16,0,18,1,"#51394e")
+    elif feature=="curls":
+        for x,y in [(6,8),(9,5),(13,4),(17,3),(21,5),(25,8)]:
+            poly([(x-2,y),(x,y-2),(x+2,y),(x+2,y+2),(x,y+3),(x-2,y+2)],hairmid,INK)
+            rect(x-1,y-1,x,y-1,hairlight)
+    elif feature=="silver":
+        # Salt-and-pepper side part, swept forelock.
+        poly([(6,10),(9,5),(15,3),(21,5),(24,8),(20,9),(15,7),(11,11)],hairlight,INK)
+        if not back:
+            rect(7,12,8,15,hairlight)
+    elif feature=="beard":
+        if not back:
+            poly([(7,21),(10,23),(14,24),(18,24),(22,21),(22,24),(19,27),(14,28),(9,26)],hairmid,INK)
+            rect(13,23,17,23,"#efd0af")
+            rect(14,26,18,26,hairlight)
+        poly([(5,8),(9,4),(15,2),(23,3),(27,8),(26,12),(4,12)],"#4d5b50",INK)
+        rect(6,9,25,10,"#879279")
+    if feature in ("glasses","silver") and not back:
+        # Rim tracks the two eye regions; clear sclera/pupils remain visible.
+        for x,y in [(7,15),(15,14)]:
+            rect(x,y,x+6,y,"#263946")
+            rect(x,y+4,x+6,y+4,"#263946")
+            rect(x,y,x,y+4,"#263946")
+            rect(x+6,y,x+6,y+4,"#263946")
+        rect(13,16,15,16,"#263946")
+        rect(22,16,25,16,"#263946")
+    if feature=="headphones":
+        poly([(3,12),(3,8),(8,3),(15,1),(23,2),(28,7),(29,12),(27,12),(26,8),(22,5),(15,4),(9,5),(6,9),(6,12)],"#566d83",INK)
+        poly([(2,13),(5,12),(8,15),(8,21),(6,23),(3,21)],"#27374d",INK)
+        rect(4,15,6,19,"#778ba1")
+        poly([(25,13),(28,12),(30,15),(30,20),(28,22),(25,21)],"#27374d",INK)
+        rect(27,15,28,19,"#778ba1")
+    title=profile["label"]+" · "+direction.upper()
+    add("agent-"+base+"-"+direction,title,"Character base",img,(16,46),[1,1],direction,
+        anchor="feet",animation="idle-pose",characterBase=base,characterLabel=profile["label"])
 
 
 def generate():
@@ -488,8 +633,9 @@ def generate():
         ("garden-stone","Zen garden stone",zen_stone),("garden-lantern","Stone garden lantern",garden_lantern),
     ]:
         furniture(id,title,fn)
-    for direction in ("ne","se","sw","nw"):
-        chibi(direction)
+    for base in CHARACTER_PROFILES:
+        for direction in ("ne","se","sw","nw"):
+            chibi(direction,base)
     atlas_width=512
     x=y=GUTTER
     row=0
