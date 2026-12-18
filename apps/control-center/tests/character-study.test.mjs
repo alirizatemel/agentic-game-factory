@@ -8,7 +8,7 @@ const study=JSON.parse(read('studies/character-study.json'))
 const production=JSON.parse(read('studio-materials.json'))
 const hash=data=>createHash('sha256').update(data).digest('hex')
 test('research assets are isolated from the production atlas and versioned',()=>{
-  assert.equal(study.status,'research-only-awaiting-style-selection')
+  assert.equal(study.status,'research-archived-owner-selected-a')
   assert.equal(study.sha256,hash(read('studies/character-study.png')))
   assert.equal(study.sourceSha256,hash(read('studies/character-concept.png')))
   const png=read('studies/character-study.png')

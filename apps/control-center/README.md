@@ -33,13 +33,13 @@ camera buttons zoom and restore the fitted view. Toggle **Room labels** for
 an unobstructed art inspection. Resizing refits the map.
 
 **Material preview** remains available at 1×/2×/3× (5× in the character filter), with transparency grid,
-category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the production studio stays unchanged until style approval. No animation, actual
+category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated in the studio and awaits visual approval of the completed set. No animation, actual
 furniture collision, portal-aware routing, lighting/weather or live backend
 integration yet. No provider calls or hosted CI.
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11 awaits visual acceptance, including the face-only revision.
+Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11 awaits visual acceptance, including the full Cozy Chibi A character set.
 The final acceptance check is local Windows browser verification.
 
 See [map generation and layers](../../assets/factory/README.md).

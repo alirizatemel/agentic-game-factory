@@ -1,8 +1,10 @@
-# Studio materials — Step 11 face revision
+# Studio materials — Step 11 Cozy Chibi A
 
 Original native-resolution pixel-art atlas, approved by the product owner
-on 2026-12-18 (revision 4). The Step 11 face-only revision awaits renewed visual approval. It is generated from original drawing code (AI-assisted) rather than
-downsampling a concept illustration. No third-party artwork or paid image API.
+on 2026-12-18 (revision 4 for floors, walls, furniture). The owner selected
+Cozy Chibi A; the full new character set awaits visual approval. Environment
+art uses original drawing code; characters use original ImageGen concept
+sheets normalized to native pixel sprites. No third-party artwork or paid image API.
 The repository MIT license covers the source code and output; the manifest
 records license, provenance, frame rectangles, native pivots and checksums.
 
@@ -68,6 +70,14 @@ pivots, character roles, clothing/body and the H-shaped composition are unchange
 The 16 front-facing poses are pending owner visual approval; no earlier approval
 is implied for the new faces.
 
+Step 11 Cozy Chibi A supersedes the earlier face-only revision. All 32
+character sprites are replaced while the other 42 sprites match the
+owner-approved pixels. Front/rear sources are independently generated,
+with horizontal reflections for the complementary diagonals. The exact
+32×48 frame dimensions, IDs, feet anchors and room placements are unchanged.
+See [character style research and provenance](../../../docs/design/character-style-study.md).
+The old research alternatives remain visible for comparison only.
+
 ## Regeneration (optional)
 
 Normal application operation and npm tests do not require Python/Pillow.
@@ -76,6 +86,7 @@ The art source can be regenerated in Python 3.11+ with Pillow 13.0.0
 
 ```sh
 python -m pip install Pillow==13.0.0
+python assets/factory/art/characters/generate_cozy.py --check
 python assets/factory/art/generate_materials.py
 python assets/factory/art/generate_materials.py --check
 ```

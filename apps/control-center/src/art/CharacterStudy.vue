@@ -24,12 +24,12 @@ function spriteStyle(frame:Frame,url:string,size:{width:number;height:number},zo
 <template>
   <section aria-labelledby="study-title" class="character-study">
     <h3 id="study-title">Character art study</h3>
-    <p class="muted">Original concepts, compared at 32 × 48 native pixels and 5×. Candidates only; studio sprites are unchanged.</p>
+    <p class="muted">Style A was selected by the owner. Current shows the integrated Cozy Chibi character set; original studies remain for comparison.</p>
     <section v-for="row in rows" :key="row.role" :aria-label="row.title" class="study-row">
       <h4>{{ row.title }}</h4>
       <div class="study-grid">
         <figure v-for="(card,i) in row.cards" :key="card.id" class="study-card">
-          <figcaption>{{ i===0?'Current':String.fromCharCode(64+i)+' · '+card.style }}</figcaption>
+          <figcaption>{{ i===0?'Current · Cozy Chibi':String.fromCharCode(64+i)+' · '+card.style+(i===1?' (selected direction)':'') }}</figcaption>
           <div class="study-stage">
             <div class="study-sprite" role="img" :aria-label="row.title+' '+card.style+' 5×'" :style="spriteStyle(card.frame,card.url,card.size,5)" />
           </div>

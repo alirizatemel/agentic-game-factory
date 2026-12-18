@@ -83,7 +83,7 @@ def render():
                 "pivot":{"x":16,"y":46},"sha256":hashlib.sha256(im.tobytes()).hexdigest()})
     buffer=io.BytesIO();atlas.save(buffer,format="PNG",compress_level=9)
     data=buffer.getvalue()
-    manifest={"status":"research-only-awaiting-style-selection","width":atlas.width,"height":atlas.height,
+    manifest={"status":"research-archived-owner-selected-a","width":atlas.width,"height":atlas.height,
         "sha256":hashlib.sha256(data).hexdigest(),"sourceSha256":hashlib.sha256(source_path.read_bytes()).hexdigest(),
         "source":"Original ImageGen concept; indexed archived reference, native extraction and palette reduction",
         "styles":[{"id":s,"title":t,"description":d} for s,t,d in STYLES],"frames":frames}

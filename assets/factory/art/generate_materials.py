@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+from characters.generate_cozy import ROLES as CHARACTER_ROLES, load_frames as load_cozy_frames
 
 ROOT = Path(__file__).resolve().parent
 GUTTER = 2
@@ -469,192 +470,17 @@ def garden_lantern(s):
     s.box(-.22,-.22,35,.44,.44,3,("#8c9a93","#596b64","#455c53"))
 
 
-CHARACTER_PROFILES = {
-    "neutral": {
-        "label": "Studio lead", "skin": ("#f1bf96","#ce8d70","#a76a59","#ffdab3"),
-        "hair": ("#3d2b37","#88564c","#5b3c40"), "clothes": ("#36576c","#587b8d","#243b54"),
-        "style": "formal", "feature": "none",
-    },
-    "coder": {
-        "label": "Coder", "skin": ("#e7b592","#c38a71","#9a6655","#ffcfaa"),
-        "hair": ("#26303c","#536779","#394759"), "clothes": ("#3d566a","#668497","#283d52"),
-        "style": "hoodie", "feature": "glasses",
-    },
-    "designer": {
-        "label": "Designer", "skin": ("#f1c39c","#cf9177","#ab6c59","#ffe0bc"),
-        "hair": ("#703d36","#c0805a","#9c5942"), "clothes": ("#356c62","#6c9d88","#284d4b"),
-        "style": "scarf", "feature": "bob",
-    },
-    "producer": {
-        "label": "Producer", "skin": ("#d7a585","#b47c65","#89584c","#efc09d"),
-        "hair": ("#4c4c58","#a9afb6","#777e89"), "clothes": ("#3b435e","#65728c","#293348"),
-        "style": "formal", "feature": "silver",
-    },
-    "sound": {
-        "label": "Sound designer", "skin": ("#c68b68","#a96f56","#80513f","#e6b08a"),
-        "hair": ("#392b36","#715254","#4e3b47"), "clothes": ("#63506f","#897494","#453b59"),
-        "style": "hoodie", "feature": "headphones",
-    },
-    "qa": {
-        "label": "QA specialist", "skin": ("#a97657","#82523e","#603b30","#cc9b76"),
-        "hair": ("#28252e","#5a4854","#40313d"), "clothes": ("#927047","#bd995f","#684c3d"),
-        "style": "jacket", "feature": "curls",
-    },
-    "artist": {
-        "label": "Concept artist", "skin": ("#f1c7ac","#d59a85","#a86b64","#ffdfc8"),
-        "hair": ("#45313b","#9b695e","#6c464b"), "clothes": ("#76515a","#a77a77","#523b49"),
-        "style": "scarf", "feature": "long-hair",
-    },
-    "builder": {
-        "label": "Build specialist", "skin": ("#d3a17f","#b37f64","#895949","#f2c3a0"),
-        "hair": ("#4a332d","#92705b","#6e4b3e"), "clothes": ("#536047","#84916b","#384b3c"),
-        "style": "jacket", "feature": "beard",
-    },
-}
-
-
-def chibi(direction, base="neutral"):
-    img,d=blank(32,48)
-    back=direction in ("nw","ne")
-    right=direction in ("se","ne")
-    def poly(points, fill, outline=None):
-        points=[(31-x,y) for x,y in points] if right else points
-        d.polygon(points,fill=fill,outline=outline)
-    def rect(x0,y0,x1,y1,fill):
-        if right: x0,x1=31-x1,31-x0
-        d.rectangle([x0,y0,x1,y1],fill=fill)
-    profile=CHARACTER_PROFILES[base]
-    skin,shade,darkskin,light=profile["skin"]
-    hair,hairlight,hairmid=profile["hair"]
-    suit,suitlight,suitshade=profile["clothes"]
-    feature=profile["feature"]
-    style=profile["style"]
-    # Body, layered hems and boots, with hands separated from sleeves.
-    poly([(10,36),(16,36),(16,43),(13,46),(7,46),(6,43),(9,40)],"#223147",INK)
-    poly([(17,36),(23,35),(24,41),(25,44),(23,46),(17,46),(16,43)],"#17263b",INK)
-    rect(8,43,13,44,"#748795")
-    rect(18,43,22,44,"#516879")
-    poly([(11,25),(20,24),(25,27),(27,33),(24,38),(16,41),(7,37),(5,30)],suit,INK)
-    poly([(9,27),(12,27),(12,35),(8,37),(5,34),(5,30)],suitlight,INK)
-    poly([(23,28),(26,29),(28,34),(25,37),(22,34)],suitshade,INK)
-    poly([(5,34),(8,33),(10,35),(9,38),(6,39),(4,37)],skin,INK)
-    poly([(25,34),(28,35),(28,37),(26,39),(23,37)],shade,INK)
-    poly([(12,23),(19,23),(20,27),(16,30),(11,26)],shade,INK)
-    if back:
-        poly([(10,28),(17,30),(23,27),(22,31),(17,33),(10,31)],suitshade)
-        rect(10,35,20,36,"#29465a")
-    else:
-        poly([(12,26),(16,29),(20,25),(18,33),(14,33)],"#dbe6ed")
-        rect(15,29,16,35,AMBER)
-        rect(19,31,21,32,"#b2c6d5")
-        rect(19,33,21,33,"#7993aa")
-    if style=="hoodie":
-        if back:
-            poly([(9,26),(15,26),(22,25),(23,29),(18,33),(12,33),(8,29)],suitshade,INK)
-        else:
-            poly([(10,26),(16,30),(21,26),(20,35),(12,35)],suit,INK)
-            rect(13,30,13,34,"#c6d0d8")
-            rect(19,29,19,33,"#c6d0d8")
-            rect(13,36,19,37,suitshade)
-    elif style=="scarf":
-        poly([(10,26),(16,28),(22,25),(23,29),(18,31),(18,36),(15,36),(14,30),(10,30)],"#a98158" if base=="designer" else "#d0a291",INK)
-    elif style=="jacket":
-        if back:
-            poly([(9,28),(16,31),(23,28),(22,37),(10,37)],suit,INK)
-            rect(11,32,21,32,suitlight)
-        else:
-            poly([(11,26),(16,29),(20,25),(19,38),(13,39)],"#d0c4ae",INK)
-            rect(16,30,16,38,suitshade)
-            rect(19,32,21,33,suitlight)
-    # Large 22px head, one-pixel contour, lit cheek and shadowed temple.
-    poly([(7,5),(13,2),(21,3),(26,7),(28,12),(27,20),(23,25),(16,27),(9,24),(5,20),(3,14),(4,9)],hair,INK)
-    if back:
-        poly([(5,9),(10,5),(17,4),(24,7),(26,11),(24,19),(20,23),(13,24),(7,21),(5,16)],hairmid)
-        poly([(7,8),(12,5),(20,6),(23,9),(17,9),(11,11),(6,13)],hairlight)
-        poly([(7,12),(13,10),(20,11),(23,13),(20,15),(12,14)],hair)
-        poly([(5,16),(8,17),(9,21),(7,22),(5,20)],shade,INK)
-        poly([(19,23),(24,20),(25,23),(22,25),(19,25)],darkskin)
-    else:
-        # The face is one continuous oval plane, with a single shadow
-        # ramp around the temple and jaw. At 32px, realistic anatomy and
-        # scattered highlights make expressions look distorted.
-        poly([(8,9),(14,7),(21,9),(25,12),(26,18),(24,23),(20,26),
-              (14,26),(9,23),(6,19),(5,15),(6,11)],shade,INK)
-        poly([(8,11),(13,9),(19,10),(22,12),(23,17),(22,21),(19,24),
-              (14,25),(10,23),(7,20),(6,16)],skin)
-        # Hairline stays above both eyes rather than hiding one eye.
-        poly([(5,9),(9,5),(14,4),(21,5),(25,8),(27,12),(25,14),
-              (22,11),(19,9),(15,8),(12,11),(9,12),(7,14),(5,14),(4,12)],hairmid,INK)
-        poly([(7,8),(12,5),(18,5),(22,7),(20,8),(14,7),(10,10),(6,11)],hairlight)
-        # Two compact eyes at a common height. Leave a clean skin pixel
-        # between the fringe and eye. No sclera or strong nose highlights.
-        rect(11,16,12,18,"#392b36")
-        rect(17,16,18,18,"#392b36")
-        # A tiny soft nose and a relaxed closed smile, without cheek noise.
-        rect(14,19,14,19,shade)
-        smile="#805043" if base in ("sound","qa","builder") else "#975b50"
-        rect(12,21,12,21,smile)
-        rect(13,22,15,22,smile)
-        rect(16,21,16,21,smile)
-        poly([(24,15),(27,15),(28,18),(26,21),(24,20)],shade,INK)
-        rect(25,17,25,18,skin)
-    # Hairstyle silhouettes and readable role-neutral accessories. The
-    # rear-facing pixels are retained while front expressions are refined.
-    if feature in ("bob","long-hair"):
-        # Back hair continues past the jaw, and front side locks frame the face.
-        if back:
-            poly([(5,14),(9,17),(12,24),(20,24),(25,18),(27,15),(28,27),(25,31),(9,31),(4,28)],hair,INK)
-            poly([(7,16),(11,22),(12,29),(8,29)],hairmid)
-            poly([(23,20),(25,17),(25,28),(22,30)],hairmid)
-        else:
-            poly([(4,13),(7,10),(9,13),(8,21),(10,26),(9,30),(5,29),(3,24)],hairmid,INK)
-            poly([(23,10),(26,11),(28,14),(29,23),(27,29),(23,28),(24,23),(26,18)],hair,INK)
-            rect(5,17,5,24,hairlight)
-        if feature=="long-hair":
-            poly([(24,17),(27,18),(29,22),(29,32),(26,35),(23,33),(25,24)],hair,INK)
-            rect(27,25,27,31,hairmid)
-            # Small beret at a diagonal, leaving the front face visible.
-            poly([(4,6),(9,2),(18,1),(25,4),(27,7),(22,9),(13,7),(5,10)],"#51394e",INK)
-            poly([(7,5),(12,3),(19,3),(23,5),(17,6),(10,6)],"#8c687e")
-            rect(16,0,18,1,"#51394e")
-    elif feature=="curls":
-        for x,y in [(6,8),(9,5),(13,4),(17,3),(21,5),(25,8)]:
-            poly([(x-2,y),(x,y-2),(x+2,y),(x+2,y+2),(x,y+3),(x-2,y+2)],hairmid,INK)
-            rect(x-1,y-1,x,y-1,hairlight)
-    elif feature=="silver":
-        # Salt-and-pepper side part, swept forelock.
-        poly([(6,10),(9,5),(15,3),(21,5),(24,8),(20,9),(15,7),(11,11)],hairlight,INK)
-        if not back:
-            rect(7,12,8,15,hairlight)
-    elif feature=="beard":
-        if not back:
-            poly([(7,21),(10,22),(14,23),(18,23),(22,21),(22,24),(19,27),(14,28),(9,26)],hairmid,INK)
-            # A small skin gap for the mouth, without a large mustache.
-            rect(12,21,16,22,skin)
-            rect(13,22,15,22,"#74453c")
-            rect(16,21,16,21,"#74453c")
-        poly([(5,8),(9,4),(15,2),(23,3),(27,8),(26,12),(4,12)],"#4d5b50",INK)
-        rect(6,9,25,10,"#879279")
-    if feature in ("glasses","silver") and not back:
-        # Soft one-pixel frames with a clear eye opening. No diagonal
-        # highlights in the lenses or bulky double-rim geometry.
-        rim="#63544c" if feature=="silver" else "#394653"
-        for x in (9,15):
-            rect(x+1,14,x+4,14,rim)
-            rect(x+1,19,x+4,19,rim)
-            rect(x,15,x,18,rim)
-            rect(x+5,15,x+5,18,rim)
-        rect(14,15,15,15,rim)
-        rect(20,15,24,15,rim)
-    if feature=="headphones":
-        poly([(3,12),(3,8),(8,3),(15,1),(23,2),(28,7),(29,12),(27,12),(26,8),(22,5),(15,4),(9,5),(6,9),(6,12)],"#566d83",INK)
-        poly([(2,13),(5,12),(8,15),(8,21),(6,23),(3,21)],"#27374d",INK)
-        rect(4,15,6,19,"#778ba1")
-        poly([(25,13),(28,12),(30,15),(30,20),(28,22),(25,21)],"#27374d",INK)
-        rect(27,15,28,19,"#778ba1")
-    title=profile["label"]+" · "+direction.upper()
-    add("agent-"+base+"-"+direction,title,"Character base",img,(16,46),[1,1],direction,
-        anchor="feet",animation="idle-pose",characterBase=base,characterLabel=profile["label"])
+def cozy_characters():
+    # Owner-selected A direction. Two separately generated diagonal views,
+    # reflected on the other diagonal, keep the original 32x48 frame ABI.
+    frames=load_cozy_frames()
+    for base,(label,_,_) in CHARACTER_ROLES.items():
+        for direction in ("ne","se","sw","nw"):
+            add("agent-"+base+"-"+direction,label+" · "+direction.upper(),"Character base",
+                frames[base+"-"+direction],(16,46),[1,1],direction,
+                anchor="feet",animation="idle-pose",characterBase=base,characterLabel=label,
+                characterStyle="cozy-chibi-a",sourcePose="sw" if direction in ("sw","se") else "ne",
+                reflected=direction in ("se","nw"))
 
 
 def generate():
@@ -685,9 +511,7 @@ def generate():
         ("garden-stone","Zen garden stone",zen_stone),("garden-lantern","Stone garden lantern",garden_lantern),
     ]:
         furniture(id,title,fn)
-    for base in CHARACTER_PROFILES:
-        for direction in ("ne","se","sw","nw"):
-            chibi(direction,base)
+    cozy_characters()
     atlas_width=512
     x=y=GUTTER
     row=0
@@ -705,10 +529,11 @@ def generate():
     buf=io.BytesIO()
     atlas.save(buf,format="PNG",compress_level=9)
     data=buf.getvalue()
-    manifest={"schemaVersion":1,"status":"owner-approved-materials-face-review-pending","image":"studio-materials.png",
+    manifest={"schemaVersion":1,"status":"owner-selected-cozy-chibi-review-pending","image":"studio-materials.png",
               "width":atlas.width,"height":atlas.height,"gutter":GUTTER,"nativeTile":{"width":64,"height":32},
               "sha256":hashlib.sha256(data).hexdigest(),
-              "provenance":{"source":"Original native-pixel drawing code authored by AI assistant",
+              "provenance":{"source":"Original native-pixel drawing code and ImageGen Cozy Chibi concept sheets",
+                            "characterSource":"characters/generate_cozy.py",
                             "generator":"generate_materials.py","license":"MIT","thirdPartyArtwork":False},
               "frames":[frame for frame,_ in images]}
     phaser = {"frames": {}, "meta": {"image": manifest["image"], "size": {"w": atlas.width, "h": atlas.height}, "scale": "1"}}

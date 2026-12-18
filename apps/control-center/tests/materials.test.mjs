@@ -45,7 +45,7 @@ test('original atlas has a verified checksum, dimensions and provenance',()=>{
   assert.equal(decoded.height,manifest.height)
   assert.equal(manifest.provenance.license,'MIT')
   assert.equal(manifest.provenance.thirdPartyArtwork,false)
-  assert.equal(manifest.status,'owner-approved-materials-face-review-pending')
+  assert.equal(manifest.status,'owner-selected-cozy-chibi-review-pending')
   assert.equal(frames.length,74)
   assert.equal(new Set(frames.map(f=>f.id)).size,frames.length)
 })
@@ -147,25 +147,9 @@ const retainedApproved = {
   "audio-workstation": "b10843e2907af3a5e95ec42127c8eac02b741e4553145b54e7b765f54f44cdb5",
   "desk-drafting": "042197a4a88063e915ecd3977ab5f2f975ce0f906e070b775dc9dcf3da43a186",
   "garden-stone": "a4d283e78007484a1b226ed76f2a40f2aa3e15303702769db2ea36a07496371d",
-  "garden-lantern": "33a7042b4e2df5c5ec777e3cb1f0510279e32203f95b684d88b4ffe82a285074",
-  "agent-neutral-ne": "a30769b12a95f8ce2a6087b550d1f8b721f89a64ae2b19aa3af7a02261029950",
-  "agent-neutral-nw": "d993247e8cc8ee9132669368b8831a24820d74cf9ae2e01ba9736fae9da97529",
-  "agent-coder-ne": "a5ac56cc754d1fbcf5be93e0d8d5aa129bb8fb1bf4b0a9a7095fcce64a75d1f4",
-  "agent-coder-nw": "466c39d25d7b8901e0a862578c4086916ba4425b3e78e364a026e92fb4f6cbc4",
-  "agent-designer-ne": "c927fde5584eee43b8860b10f04825fddf1ea5a62e14b806289fbbc0eca01fea",
-  "agent-designer-nw": "95e6b898d504041373432e8d5172bfa6eadb70f5a24979fffd9e113acce4c187",
-  "agent-producer-ne": "544aa0eb1d24b9b67a1fdf3db45cf9ba99d2134c05a636725705d734eae16dd6",
-  "agent-producer-nw": "cf6da2b6698648bf9139271d59d5c7368e06c80ef63ddd7fa8b977058dfb3e34",
-  "agent-sound-ne": "a302108474c3cc829cce1ba14ba1974b96e7f148cbbeaeab9417576396b44884",
-  "agent-sound-nw": "386c127b0fcbef4d10bee3843b09922324a4e3d965b181e0bcad2ceafc8cd4d5",
-  "agent-qa-ne": "208299009f6ec6ff9b2c9cd1be87c3095a61a385f6f452ce7c2ba848432c6412",
-  "agent-qa-nw": "9a98cff2da5293a9a20867ecdbf1aee2248e058c2df547ac4e74caafb73498fa",
-  "agent-artist-ne": "f1cd9277b5a9a162343af91d0ddd3db8ff30b6e7613403ae6c74a7fafe3f9b3d",
-  "agent-artist-nw": "0353c37350cda2dc8e22ee0486f6dd4713b18de814d545a64fe2f561c30f0131",
-  "agent-builder-ne": "9b93cb021f6f50b6eda6c5dc7d282975a2ee0c62e76fe127e10b5f3549aaf803",
-  "agent-builder-nw": "3fba89703059102a39ebdb1d5a721e30c30b77f24e03f3b0e9b693dd2dc49ce8"
+  "garden-lantern": "33a7042b4e2df5c5ec777e3cb1f0510279e32203f95b684d88b4ffe82a285074"
 }
-test('all 58 untargeted sprites preserve the owner-approved revision 4 pixels',()=>{
+test('all 42 non-character sprites retain their approved pixels',()=>{
   for(const [id,hash] of Object.entries(retainedApproved)) assert.equal(byId(id).rgbaSha256,hash,id)
   assert.equal(frames.filter(f=>f.group==='Floors & gardens').length,13)
   assert.equal(frames.filter(f=>f.group==='Furniture & equipment').length,19)
@@ -191,18 +175,32 @@ test('open door clears its aperture, extends beyond the jamb, and preserves lint
     assert.ok(projecting>100)
   }
 })
-test('front-facing characters have two aligned unobscured eyes and small closed smiles',()=>{
-  for(const f of frames.filter(f=>f.group==='Character base'&&['se','sw'].includes(f.orientation))){
-    const px=x=>f.orientation==='sw'?x:f.width-1-x
-    // Both eyes, including behind glasses, share the same clean pixel cluster.
-    for(const x of [11,12,17,18])for(const y of [16,17,18])
-      assert.deepEqual(pixel(f,px(x),y),[57,43,54,255],f.id+' eye')
-    if(f.characterBase!=='builder'){
-      const a=pixel(f,px(12),21), b=pixel(f,px(16),21)
-      assert.deepEqual(a,b,f.id+' smile corners')
-      for(const x of [13,14,15]) assert.deepEqual(pixel(f,px(x),22),a,f.id+' smile center')
+test('Cozy Chibi characters use independently sourced front/rear pairs, mirrored diagonals, and the same feet baseline',()=>{
+  const characterSource=JSON.parse(readFileSync(new URL('characters/cozy-characters.json',root)))
+  assert.equal(characterSource.style,'cozy-chibi-a')
+  assert.equal(characterSource.sha256,sha(readFileSync(new URL('characters/cozy-characters.png',root))))
+  for(const [name,hash] of Object.entries(characterSource.sources)){
+    assert.equal(hash,sha(readFileSync(new URL('characters/'+name,root))))
+  }
+  const chars=frames.filter(f=>f.group==='Character base')
+  assert.equal(characterSource.frames.length,32)
+  for(const f of chars){
+    assert.equal(f.characterStyle,'cozy-chibi-a')
+    assert.equal(f.rgbaSha256,characterSource.frames.find(c=>'agent-'+c.id===f.id).rgbaSha256)
+    assert.equal(f.sourcePose,['se','sw'].includes(f.orientation)?'sw':'ne')
+    assert.equal(f.reflected,['se','nw'].includes(f.orientation))
+    const opaque=[]
+    for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(pixel(f,x,y)[3]===255)opaque.push([x,y])
+    assert.equal(Math.max(...opaque.map(p=>p[1])),46)
+    assert.ok(Math.min(...opaque.map(p=>p[0]))>=1)
+    assert.ok(Math.max(...opaque.map(p=>p[0]))<=30)
+    assert.ok(new Set(opaque.map(([x,y])=>pixel(f,x,y).join(','))).size<=32)
+    if(f.reflected){
+      const original=byId('agent-'+f.characterBase+'-'+f.sourcePose)
+      for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)assert.deepEqual(pixel(f,x,y),pixel(original,f.width-1-x,y),f.id)
     }
   }
+  for(const base of new Set(chars.map(f=>f.characterBase)))assert.notEqual(byId('agent-'+base+'-ne').rgbaSha256,byId('agent-'+base+'-sw').rgbaSha256)
 })
 
 test('audio workstation has room for stereo speakers, display and mixer',()=>{
