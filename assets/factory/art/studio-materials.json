@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "owner-approved",
+  "status": "owner-approved-materials-face-review-pending",
   "image": "studio-materials.png",
   "width": 512,
   "height": 636,
@@ -9,7 +9,7 @@
     "width": 64,
     "height": 32
   },
-  "sha256": "2c7d915df4c43a84df0fabe13e0ce39426fc176a0729e91112688f374a2619ac",
+  "sha256": "ebda573ccd299e6d2a929f557baa3ef22b76600b5f3a5770f914b561c709281f",
   "provenance": {
     "source": "Original native-pixel drawing code authored by AI assistant",
     "generator": "generate_materials.py",
@@ -872,7 +872,7 @@
         1,
         1
       ],
-      "rgbaSha256": "74e9f2af8f5bd8737aa6be02ab3b2b4a55922915d7cd5ea95cf9df3bb9b0ecb8",
+      "rgbaSha256": "318bc1d799a21216f221ea128a7fd0565b61fbbc46d5c06f422915e0e698609f",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "neutral",
@@ -895,7 +895,7 @@
         1,
         1
       ],
-      "rgbaSha256": "175a331f4898a4c691fb8fb22961f7b6e47d55cb53f3de79372b88f36641f032",
+      "rgbaSha256": "b956f6e4b6e31c1611fed4dba7bb3c55eb694f921c7690e5ddb54c7bb5dd940e",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "neutral",
@@ -964,7 +964,7 @@
         1,
         1
       ],
-      "rgbaSha256": "b5630f6087be47c3e968e848ddb5c91f6fb5d7f96c5b71683151dae4f252d89b",
+      "rgbaSha256": "d26611d97340bb904746c379064f5595be77d324385c07a29077ffde0497375d",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "coder",
@@ -987,7 +987,7 @@
         1,
         1
       ],
-      "rgbaSha256": "75d8006ecf58a1472842816abf509912da7d463f0ece21d03c4b8affb2e85ae8",
+      "rgbaSha256": "e82b70a5f2807199694040662d68a61fd153ba243b284e2afff870541cd339f3",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "coder",
@@ -1056,7 +1056,7 @@
         1,
         1
       ],
-      "rgbaSha256": "e4a3c4509ca1574f53be5363be626e54b50bb528d82275250d395a809f527e25",
+      "rgbaSha256": "23471c08b66a14a0e065502b9df9c61ba52a386b07383978752cce18162b5860",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "designer",
@@ -1079,7 +1079,7 @@
         1,
         1
       ],
-      "rgbaSha256": "384d2f1fb98569e4453c934e6891281d20e30ffbeb71f5b7745f1752287bd057",
+      "rgbaSha256": "c339dc24b75de69c760ee5af721a248e9f727841ba6afa9009d957b61f974fbd",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "designer",
@@ -1148,7 +1148,7 @@
         1,
         1
       ],
-      "rgbaSha256": "76ffb62b4c719bba2c08bbebe57e5b9050459adb643282985d11c29ff4454ce3",
+      "rgbaSha256": "3b212a44875f2cfdd5af2a0764563589784b6d485176f6308ddd09bb26035491",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "producer",
@@ -1171,7 +1171,7 @@
         1,
         1
       ],
-      "rgbaSha256": "6c9802aefc50d0caf185fc6ff325bd747f7fc4bb5434936e6035daa6fba6ba3c",
+      "rgbaSha256": "3a5d30ebbe279dfa3aa0afb903c116be50d2a68b9365d1cf05857c044562d02a",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "producer",
@@ -1240,7 +1240,7 @@
         1,
         1
       ],
-      "rgbaSha256": "0b890d2047fd16d2af2320160cabc4e1c8bc3360a1893028b6d404caa238d207",
+      "rgbaSha256": "1027056b6f55f81773ea7af2b88f423e0b613990fc590dda61c66370d3c57d37",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "sound",
@@ -1263,7 +1263,7 @@
         1,
         1
       ],
-      "rgbaSha256": "d69542274a269b5f7883cce0d763b663a307e137780bd4e62924e141da4cc67b",
+      "rgbaSha256": "1b2623427d6df9317b99fad86d807eaa9419f363b156a7057a3b954c29f7084d",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "sound",
@@ -1332,7 +1332,7 @@
         1,
         1
       ],
-      "rgbaSha256": "97e8a566a218d624104b27f491c1d15a2022be21c75bd42a4e9cdad4f49d43af",
+      "rgbaSha256": "ddf11c3c41f08f2545d177c4b82c9e0d71b484dd58be0291d07c5fc6d923f380",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "qa",
@@ -1355,7 +1355,7 @@
         1,
         1
       ],
-      "rgbaSha256": "1a4f2fae6a441aad4a7aefc18577571c240eb1d5f695b204da79c30a18daeb05",
+      "rgbaSha256": "34f7c9265509c6bc2b2793fc4b45e445a52a5934de54c82d6d56e8d580b9311d",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "qa",
@@ -1424,7 +1424,7 @@
         1,
         1
       ],
-      "rgbaSha256": "7b071f7570942501178db5b09be60971a38a73d49aa709e2884ad74a88a3fbd7",
+      "rgbaSha256": "d55f593894e8beebacb38dacc574c902497097eac8e2fbeb1792731a8ae1aded",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "artist",
@@ -1447,7 +1447,7 @@
         1,
         1
       ],
-      "rgbaSha256": "c7d500c0a532cc4d4a431eaecfa6bfc5ca9e315ef7b22636767550cbe5d4d964",
+      "rgbaSha256": "23665b8beb28def1069f97e0a7599154c650e3728acc841a6d22dda221c702a0",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "artist",
@@ -1516,7 +1516,7 @@
         1,
         1
       ],
-      "rgbaSha256": "6929739b25f683d7e7502d21ac7e0c6b218f822ba56de5c02955e400b474014f",
+      "rgbaSha256": "18cdf83227cf209746fed470d827134cd65ef6427650c59f1d41aa85bd415beb",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "builder",
@@ -1539,7 +1539,7 @@
         1,
         1
       ],
-      "rgbaSha256": "8a485821dcab2520242d9ef300cc2ccfd9011c7d5742291cefd80f32c512006f",
+      "rgbaSha256": "1dad60aef29c2b27e6ece456d4d238ca42131a7668b4cfb4e0ad565bd98f624a",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "builder",

@@ -39,13 +39,13 @@ function decodeRgba() {
 }
 const decoded=decodeRgba()
 
-test('original approved atlas has a verified checksum, dimensions and provenance',()=>{
+test('original atlas has a verified checksum, dimensions and provenance',()=>{
   assert.equal(sha(png),manifest.sha256)
   assert.equal(decoded.width,manifest.width)
   assert.equal(decoded.height,manifest.height)
   assert.equal(manifest.provenance.license,'MIT')
   assert.equal(manifest.provenance.thirdPartyArtwork,false)
-  assert.equal(manifest.status,'owner-approved')
+  assert.equal(manifest.status,'owner-approved-materials-face-review-pending')
   assert.equal(frames.length,74)
   assert.equal(new Set(frames.map(f=>f.id)).size,frames.length)
 })
@@ -105,7 +105,7 @@ test('Phaser atlas uses exactly the manifest frames and normalized custom pivots
   }
 })
 
-const retainedV3 = {
+const retainedApproved = {
   "floor-office": "ad135c6d69e9fe6d085b5508bf1b1e3d456b9bfef2c32a0f57b0c2d35d3db07e",
   "floor-corridor": "848fb0155ca08d8cd21d30a6dbffc0965bb9caa9cdb506b07c8e2e53e135a225",
   "floor-review": "f5f41dfd9c21c5918c2e343ce02d94720cecb64b65395a0cfa7cf8cd71e24d8e",
@@ -121,6 +121,10 @@ const retainedV3 = {
   "garden-flowers": "c10239ff45bbd0ee68535e47de05b77a139b33e8ca1af3fb0d55fe8de268be7e",
   "wall-x": "0583018d9e10b047764df58df1f1cd740f0ca45b7697029cc592d4c69d41368d",
   "wall-y": "65eca3f75d1b31a354eb6847185b1c8daa3aeeba412a07bcc0cda860ce210fcd",
+  "door-closed-x": "3ce0029f4f4b115eb4c5e67e99a1a0e13315c931a32253468a6eb8fe98fa3e8d",
+  "door-closed-y": "ec35494c93924ddeca1eb764587b74abc78678f3a31c30036d8941f68b418e55",
+  "door-open-x": "4445c08ca3674d77cd4633eac3dc57893c8efdf95860b557695182da71053f6b",
+  "door-open-y": "183d4e799909408bfed65d614fae063b38ccd20380461c071cf985d5e1e9f8ec",
   "window-x": "bf3531f9b33c5f07a9fc83e30f44ca09158ce8f71ab67cbcb3c2286302c8b7a9",
   "window-y": "3b14136837fd5c5eb3dce3be7dba727a90e1d22520b4cfbff9ce13b63763a782",
   "window-mask-x": "d1ee555457af4df067f61c1c4fa9f0c7c7823c652d6f82f1096316f778f54f9d",
@@ -140,6 +144,7 @@ const retainedV3 = {
   "board-planning": "15b1885f9a3ff97a12956b1e2346919e390c686e86066218ce200c9a7a7d153a",
   "printer-copier": "a5db1634c44da842706736db223a5677a9e85148a3377bbfc938b35888d53091",
   "coffee-station": "4b1e4940cc20bf7b5d433e763cbb868220e789d6d3247f2393f67f6d34e8d4e8",
+  "audio-workstation": "b10843e2907af3a5e95ec42127c8eac02b741e4553145b54e7b765f54f44cdb5",
   "desk-drafting": "042197a4a88063e915ecd3977ab5f2f975ce0f906e070b775dc9dcf3da43a186",
   "garden-stone": "a4d283e78007484a1b226ed76f2a40f2aa3e15303702769db2ea36a07496371d",
   "garden-lantern": "33a7042b4e2df5c5ec777e3cb1f0510279e32203f95b684d88b4ffe82a285074",
@@ -160,8 +165,8 @@ const retainedV3 = {
   "agent-builder-ne": "9b93cb021f6f50b6eda6c5dc7d282975a2ee0c62e76fe127e10b5f3549aaf803",
   "agent-builder-nw": "3fba89703059102a39ebdb1d5a721e30c30b77f24e03f3b0e9b693dd2dc49ce8"
 }
-test('all 53 untargeted sprites preserve revision 3 pixels',()=>{
-  for(const [id,hash] of Object.entries(retainedV3)) assert.equal(byId(id).rgbaSha256,hash,id)
+test('all 58 untargeted sprites preserve the owner-approved revision 4 pixels',()=>{
+  for(const [id,hash] of Object.entries(retainedApproved)) assert.equal(byId(id).rgbaSha256,hash,id)
   assert.equal(frames.filter(f=>f.group==='Floors & gardens').length,13)
   assert.equal(frames.filter(f=>f.group==='Furniture & equipment').length,19)
 })
@@ -186,16 +191,16 @@ test('open door clears its aperture, extends beyond the jamb, and preserves lint
     assert.ok(projecting>100)
   }
 })
-test('front-facing characters retain individually visible eyes and a curved mouth',()=>{
+test('front-facing characters have two aligned unobscured eyes and small closed smiles',()=>{
   for(const f of frames.filter(f=>f.group==='Character base'&&['se','sw'].includes(f.orientation))){
     const px=x=>f.orientation==='sw'?x:f.width-1-x
-    // Near eye, warm catchlight, and dark pupil; rear poses deliberately
-    // have no facial features. Glasses do not obscure the pupil.
-    assert.deepEqual(pixel(f,px(17),15),[246,216,185,255],f.id+' catchlight')
-    assert.deepEqual(pixel(f,px(17),16),[57,43,54,255],f.id+' pupil')
+    // Both eyes, including behind glasses, share the same clean pixel cluster.
+    for(const x of [11,12,17,18])for(const y of [16,17,18])
+      assert.deepEqual(pixel(f,px(x),y),[57,43,54,255],f.id+' eye')
     if(f.characterBase!=='builder'){
-      const corner=pixel(f,px(17),22), bottom=pixel(f,px(13),23)
-      assert.deepEqual(corner,bottom,f.id+' smile curve')
+      const a=pixel(f,px(12),21), b=pixel(f,px(16),21)
+      assert.deepEqual(a,b,f.id+' smile corners')
+      for(const x of [13,14,15]) assert.deepEqual(pixel(f,px(x),22),a,f.id+' smile center')
     }
   }
 })

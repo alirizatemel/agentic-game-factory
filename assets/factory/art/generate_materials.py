@@ -575,36 +575,29 @@ def chibi(direction, base="neutral"):
         poly([(5,16),(8,17),(9,21),(7,22),(5,20)],shade,INK)
         poly([(19,23),(24,20),(25,23),(22,25),(19,25)],darkskin)
     else:
-        poly([(7,10),(12,8),(17,9),(24,11),(26,15),(25,21),(21,25),(15,26),(9,23),(5,19),(5,14)],skin,INK)
-        poly([(7,12),(12,10),(17,11),(20,13),(19,15),(9,16),(6,17)],light)
-        poly([(24,12),(26,15),(25,21),(21,25),(17,25),(21,21),(22,15)],shade)
-        poly([(5,9),(9,5),(14,4),(21,5),(25,8),(27,12),(25,15),(22,12),(19,10),(15,9),(12,13),(7,15),(5,17),(4,13)],hairmid,INK)
-        poly([(7,8),(12,5),(18,5),(22,7),(20,8),(14,7),(10,10),(6,12)],hairlight)
-        # Soft facial features at the native 32px scale: the far eye
-        # is narrower, the nearer eye has a small warm catchlight.
-        rect(10,14,12,14,hairmid)
-        rect(17,13,19,13,hairmid)
-        for x,y,w in [(10,16,2),(17,15,3)]:
-            rect(x-1,y+1,x-1,y+1,"#e8c9ac")
-            rect(x,y,x+w-1,y+2,"#392b36")
-            rect(x+w-1,y+1,x+w-1,y+2,"#65464b")
-            rect(x,y,x,y,"#f6d8b9")
-        rect(13,19,13,19,shade)
-        rect(13,20,14,20,light)
-        rect(9,20,10,20,shade)
-        rect(19,19,20,19,shade)
-        smile="#934f4b" if base in ("neutral","coder","designer","artist") else "#75443d"
-        # A gentle closed smile for most, a slightly broader smile for
-        # the more expressive profiles; no long straight frown.
-        rect(12,22,12,22,smile)
-        rect(13,23,16,23,smile)
-        rect(17,22,17,22,smile)
-        if base in ("designer","sound","qa","artist"):
-            rect(13,22,16,22,"#bc7865")
-            rect(14,23,15,23,"#e3a18b")
-        rect(14,25,15,25,light)
+        # The face is one continuous oval plane, with a single shadow
+        # ramp around the temple and jaw. At 32px, realistic anatomy and
+        # scattered highlights make expressions look distorted.
+        poly([(8,9),(14,7),(21,9),(25,12),(26,18),(24,23),(20,26),
+              (14,26),(9,23),(6,19),(5,15),(6,11)],shade,INK)
+        poly([(8,11),(13,9),(19,10),(22,12),(23,17),(22,21),(19,24),
+              (14,25),(10,23),(7,20),(6,16)],skin)
+        # Hairline stays above both eyes rather than hiding one eye.
+        poly([(5,9),(9,5),(14,4),(21,5),(25,8),(27,12),(25,14),
+              (22,11),(19,9),(15,8),(12,11),(9,12),(7,14),(5,14),(4,12)],hairmid,INK)
+        poly([(7,8),(12,5),(18,5),(22,7),(20,8),(14,7),(10,10),(6,11)],hairlight)
+        # Two compact eyes at a common height. Leave a clean skin pixel
+        # between the fringe and eye. No sclera or strong nose highlights.
+        rect(11,16,12,18,"#392b36")
+        rect(17,16,18,18,"#392b36")
+        # A tiny soft nose and a relaxed closed smile, without cheek noise.
+        rect(14,19,14,19,shade)
+        smile="#805043" if base in ("sound","qa","builder") else "#975b50"
+        rect(12,21,12,21,smile)
+        rect(13,22,15,22,smile)
+        rect(16,21,16,21,smile)
         poly([(24,15),(27,15),(28,18),(26,21),(24,20)],shade,INK)
-        rect(25,17,26,18,light)
+        rect(25,17,25,18,skin)
     # Hairstyle silhouettes and readable role-neutral accessories. The
     # rear-facing pixels are retained while front expressions are refined.
     if feature in ("bob","long-hair"):
@@ -635,22 +628,24 @@ def chibi(direction, base="neutral"):
             rect(7,12,8,15,hairlight)
     elif feature=="beard":
         if not back:
-            poly([(7,21),(10,23),(14,24),(18,24),(22,21),(22,24),(19,27),(14,28),(9,26)],hairmid,INK)
-            rect(12,23,17,24,skin)
-            rect(13,24,16,24,"#74453c")
-            rect(17,23,17,23,"#74453c")
-            rect(14,26,18,26,hairlight)
+            poly([(7,21),(10,22),(14,23),(18,23),(22,21),(22,24),(19,27),(14,28),(9,26)],hairmid,INK)
+            # A small skin gap for the mouth, without a large mustache.
+            rect(12,21,16,22,skin)
+            rect(13,22,15,22,"#74453c")
+            rect(16,21,16,21,"#74453c")
         poly([(5,8),(9,4),(15,2),(23,3),(27,8),(26,12),(4,12)],"#4d5b50",INK)
         rect(6,9,25,10,"#879279")
     if feature in ("glasses","silver") and not back:
-        # Rim tracks the two eye regions; clear sclera/pupils remain visible.
-        for x,y in [(8,15),(15,14)]:
-            rect(x+1,y,x+5,y,"#635c59")
-            rect(x+1,y+4,x+5,y+4,"#635c59")
-            rect(x,y+1,x,y+3,"#635c59")
-            rect(x+6,y+1,x+6,y+3,"#635c59")
-        rect(14,16,15,16,"#635c59")
-        rect(21,15,24,15,"#635c59")
+        # Soft one-pixel frames with a clear eye opening. No diagonal
+        # highlights in the lenses or bulky double-rim geometry.
+        rim="#63544c" if feature=="silver" else "#394653"
+        for x in (9,15):
+            rect(x+1,14,x+4,14,rim)
+            rect(x+1,19,x+4,19,rim)
+            rect(x,15,x,18,rim)
+            rect(x+5,15,x+5,18,rim)
+        rect(14,15,15,15,rim)
+        rect(20,15,24,15,rim)
     if feature=="headphones":
         poly([(3,12),(3,8),(8,3),(15,1),(23,2),(28,7),(29,12),(27,12),(26,8),(22,5),(15,4),(9,5),(6,9),(6,12)],"#566d83",INK)
         poly([(2,13),(5,12),(8,15),(8,21),(6,23),(3,21)],"#27374d",INK)
@@ -710,7 +705,7 @@ def generate():
     buf=io.BytesIO()
     atlas.save(buf,format="PNG",compress_level=9)
     data=buf.getvalue()
-    manifest={"schemaVersion":1,"status":"owner-approved","image":"studio-materials.png",
+    manifest={"schemaVersion":1,"status":"owner-approved-materials-face-review-pending","image":"studio-materials.png",
               "width":atlas.width,"height":atlas.height,"gutter":GUTTER,"nativeTile":{"width":64,"height":32},
               "sha256":hashlib.sha256(data).hexdigest(),
               "provenance":{"source":"Original native-pixel drawing code authored by AI assistant",

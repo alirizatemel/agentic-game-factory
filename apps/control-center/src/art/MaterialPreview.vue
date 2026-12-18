@@ -8,6 +8,11 @@ const checkerboard = ref(false)
 type Frame = typeof atlas.frames[number]
 const category = ref('All')
 const categories = ['All', ...new Set(atlas.frames.map(frame => frame.group))]
+const scales = computed(() => category.value === 'Character base' ? [1, 2, 3, 5] : [1, 2, 3])
+function selectCategory(name: string) {
+  category.value = name
+  if (name !== 'Character base' && scale.value === 5) scale.value = 3
+}
 const groups = computed(() => categories.filter(name => name !== 'All' && (category.value === 'All' || category.value === name))
   .map(name => {
     const frames = atlas.frames.filter(frame => frame.group === name)
@@ -30,20 +35,20 @@ function spriteStyle(frame: Frame) {
 </script>
 
 <template>
-  <section class="material-preview" :class="{ 'zoom-large': scale === 3 }" aria-labelledby="materials-title">
+  <section class="material-preview" :class="{ 'zoom-large': scale >= 3 }" aria-labelledby="materials-title">
     <div class="material-heading">
       <div><h2 id="materials-title">Studio materials</h2>
-        <p class="muted">Approved sprites · {{ atlas.frames.length }} frames</p>
+        <p class="muted">{{ atlas.frames.length }} frames · Character face revision pending review</p>
       </div>
       <div class="material-controls" aria-label="Material preview controls">
         <div class="material-scale" aria-label="Native pixel scale">
-          <button v-for="n in [1, 2, 3]" :key="n" type="button" :aria-pressed="scale === n" @click="scale = n">{{ n }}×</button>
+          <button v-for="n in scales" :key="n" type="button" :aria-pressed="scale === n" @click="scale = n">{{ n }}×</button>
         </div>
         <label><input v-model="checkerboard" type="checkbox"> Transparency grid</label>
       </div>
     </div>
     <div class="material-filters" aria-label="Material category">
-      <button v-for="name in categories" :key="name" type="button" :aria-pressed="category === name" @click="category = name">{{ name }}</button>
+      <button v-for="name in categories" :key="name" type="button" :aria-pressed="category === name" @click="selectCategory(name)">{{ name }}</button>
     </div>
     <section v-for="group in groups" :key="group.name" class="material-group" :aria-label="group.name">
       <h3>{{ group.name }}</h3>

@@ -1,7 +1,7 @@
-# Step 10 — approved studio materials
+# Studio materials — Step 11 face revision
 
 Original native-resolution pixel-art atlas, approved by the product owner
-on 2026-12-18 (revision 4). It is generated from original drawing code (AI-assisted) rather than
+on 2026-12-18 (revision 4). The Step 11 face-only revision awaits renewed visual approval. It is generated from original drawing code (AI-assisted) rather than
 downsampling a concept illustration. No third-party artwork or paid image API.
 The repository MIT license covers the source code and output; the manifest
 records license, provenance, frame rectangles, native pivots and checksums.
@@ -16,7 +16,7 @@ records license, provenance, frame rectangles, native pivots and checksums.
 - `generate_materials.py`: original drawing source.
 
 The control center **Material preview** view shows every sprite at native 1×
-or exact nearest-neighbor 2×/3× scale, with optional checkerboard transparency.
+or exact nearest-neighbor 2×/3× scale (5× in the Character base filter), with optional checkerboard transparency.
 The original Tiled geometry is unchanged. Step 11 places these approved
 materials in the static studio scene.
 
@@ -58,6 +58,15 @@ a six-channel mixer with knobs and faders. Its 64×72 canvas has a (32,56)
 pivot; its logical footprint is unchanged. The remaining 53 sprite pixel
 hashes match revision 3. Rear views are unchanged, and the studio layout
 and runtime state remain untouched.
+
+Step 11 face-only revision replaces the facial pixels in the eight SE/SW
+character pairs with a continuous face plane, two aligned dark eyes, a small
+closed smile, simpler shadow clusters and lighter geometry for glasses and
+beard. The other 58 frame hashes, including 16 rear poses and all architecture,
+floors and equipment, exactly match the approved revision 4. Frame dimensions,
+pivots, character roles, clothing/body and the H-shaped composition are unchanged.
+The 16 front-facing poses are pending owner visual approval; no earlier approval
+is implied for the new faces.
 
 ## Regeneration (optional)
 
