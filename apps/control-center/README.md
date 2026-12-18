@@ -1,4 +1,4 @@
-# Control Center — Step 09
+# Control Center — Step 10
 
 Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
 From this directory:
@@ -22,14 +22,19 @@ its office. Drag or focus the map and use arrow keys to pan when zoomed; the
 camera buttons zoom and restore the fitted view. Resizing refits the map.
 
 The scene is a geometry/rendering spike, not the final pixel-art studio.
-Tiled floor tiles and object layers are active; cutaway walls, production
-sprites, furniture, animation, portal-aware routing, weather, lighting and
-live backend integration remain deferred. Mock status dots do not imply
+Tiled floor tiles and object layers are active. Step 10 preloads the original
+candidate sprite atlas and adds a **Material preview** view for 1×/2× inspection,
+with a transparency grid. Placement of cutaway walls, furniture, characters,
+animation, portal-aware routing, weather, lighting and live backend integration
+remain deferred. Mock status dots do not imply
 real work. No provider calls or hosted CI.
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: see the step issue for test evidence and owner acceptance.
+Step 09: owner accepted the local visual check. Step 10: see the step issue
+for test evidence and owner acceptance.
 The final acceptance check is local Windows browser verification.
 
 See [map generation and layers](../../assets/factory/README.md).
+
+See [material atlas and provenance](../../assets/factory/art/README.md).

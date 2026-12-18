@@ -1,4 +1,6 @@
 import Phaser from 'phaser'
+import materialAtlas from '../../../../assets/factory/art/studio-materials.phaser.json'
+import materialUrl from '../../../../assets/factory/art/studio-materials.png?url'
 import { studioGeometry as plan, tiledMap, tileTextureUrl } from './factoryMap'
 import type { AgentSnapshot, AgentStatus } from '../domain/snapshot'
 import { contains, corners, extent, fitZoom, project, unproject } from './isometric'
@@ -30,9 +32,16 @@ export class StudioScene extends Phaser.Scene {
   preload() {
     this.load.tilemapTiledJSON('factory-map', tiledMap)
     this.load.image('factory-diagnostic', tileTextureUrl)
+    this.load.atlas('studio-materials', materialUrl, materialAtlas)
   }
 
   create() {
+    // Candidate sprites are preloaded for compatibility testing only; the
+    // diagnostic map remains the visual source until the composition step.
+    if (!this.textures.exists('studio-materials') ||
+        this.textures.get('studio-materials').getFrameNames().length !== Object.keys(materialAtlas.frames).length) {
+      console.warn('Candidate material atlas failed to load completely')
+    }
     // Phaser's isometric tile images start at their bounding-box left edge.
     // Offset by half a tile so the top vertex matches our projection origin.
     const map = this.make.tilemap({ key: 'factory-map' })

@@ -42,5 +42,6 @@ No navigation is permitted simply on the basis of an adjacent walkable cell:
 future routing must restrict room boundaries to their recorded door portals.
 Actual furniture collision, walls and navigation execution are not implemented.
 
-Production pixel art, sprite atlases and licensed source assets will be added
-in later approved steps. Do not commit generated builds or private game assets.
+Step 10 adds the original [candidate pixel-art atlas](art/README.md) for owner
+review. The diagnostic tilemap remains unchanged until composition. Do not
+commit generated builds or private game assets.

@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-awaiting-owner-review",
+  "image": "studio-materials.png",
+  "width": 512,
+  "height": 304,
+  "gutter": 2,
+  "nativeTile": {
+    "width": 64,
+    "height": 32
+  },
+  "sha256": "a4adcbe3c03d50467562bdf439af368672234654f43de1de2315a07614bc31e0",
+  "provenance": {
+    "source": "Original native-pixel drawing code authored by AI assistant",
+    "generator": "generate_materials.py",
+    "license": "MIT",
+    "thirdPartyArtwork": false
+  },
+  "frames": [
+    {
+      "id": "floor-office",
+      "title": "Office floor",
+      "group": "Floors & gardens",
+      "width": 64,
+      "height": 32,
+      "pivot": {
+        "x": 32,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "ad135c6d69e9fe6d085b5508bf1b1e3d456b9bfef2c32a0f57b0c2d35d3db07e",
+      "anchor": "tile-top",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "floor-corridor",
+      "title": "Corridor floor",
+      "group": "Floors & gardens",
+      "width": 64,
+      "height": 32,
+      "pivot": {
+        "x": 32,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "848fb0155ca08d8cd21d30a6dbffc0965bb9caa9cdb506b07c8e2e53e135a225",
+      "anchor": "tile-top",
+      "x": 70,
+      "y": 2
+    },
+    {
+      "id": "floor-review",
+      "title": "Review room floor",
+      "group": "Floors & gardens",
+      "width": 64,
+      "height": 32,
+      "pivot": {
+        "x": 32,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "f5f41dfd9c21c5918c2e343ce02d94720cecb64b65395a0cfa7cf8cd71e24d8e",
+      "anchor": "tile-top",
+      "x": 138,
+      "y": 2
+    },
+    {
+      "id": "floor-server",
+      "title": "Infrastructure floor",
+      "group": "Floors & gardens",
+      "width": 64,
+      "height": 32,
+      "pivot": {
+        "x": 32,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "1740757047aba147ace6b357393a405f211668ee411d04b5697eb3bee79f62e2",
+      "anchor": "tile-top",
+      "x": 206,
+      "y": 2
+    },
+    {
+      "id": "garden-grass",
+      "title": "Garden grass",
+      "group": "Floors & gardens",
+      "width": 64,
+      "height": 32,
+      "pivot": {
+        "x": 32,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "67d21de1725562c1ceda576112000cfb238314d88b04151b13712c8fb574ace8",
+      "anchor": "tile-top",
+      "x": 274,
+      "y": 2
+    },
+    {
+      "id": "garden-gravel",
+      "title": "Zen gravel",
+      "group": "Floors & gardens",
+      "width": 64,
+      "height": 32,
+      "pivot": {
+        "x": 32,
+        "y": 0
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "95de85c32df3c7eed37502dd2b12755eefd5ffef0b113b25700c07b971702660",
+      "anchor": "tile-top",
+      "x": 342,
+      "y": 2
+    },
+    {
+      "id": "wall-x",
+      "title": "Full wall \u00b7 X",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 20,
+        "y": 78
+      },
+      "footprint": [
+        1,
+        0
+      ],
+      "rgbaSha256": "7359dc6a77727385930351d55c57bd3a4cb39aae3d2d3df59cda963815c0819a",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "x",
+      "x": 410,
+      "y": 2
+    },
+    {
+      "id": "wall-y",
+      "title": "Full wall \u00b7 Y",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 19,
+        "y": 78
+      },
+      "footprint": [
+        0,
+        1
+      ],
+      "rgbaSha256": "4d0e5050f86c5498c4d11f0165bd57fe56a6b7a34cc7a7c35e20c109e637f461",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "y",
+      "x": 454,
+      "y": 2
+    },
+    {
+      "id": "door-closed-x",
+      "title": "Closed door \u00b7 X",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 20,
+        "y": 78
+      },
+      "footprint": [
+        1,
+        0
+      ],
+      "rgbaSha256": "3982bf1428b8a9bf2d537dd76a443d6141e873aa1d8c0bdf7c107ca953631061",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "x",
+      "x": 2,
+      "y": 94
+    },
+    {
+      "id": "door-closed-y",
+      "title": "Closed door \u00b7 Y",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 19,
+        "y": 78
+      },
+      "footprint": [
+        0,
+        1
+      ],
+      "rgbaSha256": "c64dc6f35819bbe3a26d7369c448d6440b16429d9fd227a5322561b34d65323a",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "y",
+      "x": 46,
+      "y": 94
+    },
+    {
+      "id": "door-open-x",
+      "title": "Open door \u00b7 X",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 20,
+        "y": 78
+      },
+      "footprint": [
+        1,
+        0
+      ],
+      "rgbaSha256": "60e40d9222f75872276a416ea48291ebc580b53bf7ae5e33885ffc6e10f8737f",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "x",
+      "x": 90,
+      "y": 94
+    },
+    {
+      "id": "door-open-y",
+      "title": "Open door \u00b7 Y",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 19,
+        "y": 78
+      },
+      "footprint": [
+        0,
+        1
+      ],
+      "rgbaSha256": "bff8cb5355b48ccdbc0b36d9465a66ad8a458cc2c596bc2c134516b5dbcd4f31",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "y",
+      "x": 134,
+      "y": 94
+    },
+    {
+      "id": "window-x",
+      "title": "Window wall \u00b7 X",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 20,
+        "y": 78
+      },
+      "footprint": [
+        1,
+        0
+      ],
+      "rgbaSha256": "a3ea6272ab84474c7795063787bbc624ae27ce1a7a5bfb48e1df9a704e09754b",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "x",
+      "x": 178,
+      "y": 94
+    },
+    {
+      "id": "window-y",
+      "title": "Window wall \u00b7 Y",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 19,
+        "y": 78
+      },
+      "footprint": [
+        0,
+        1
+      ],
+      "rgbaSha256": "ebb977520c272572e66427ea0be4198a410891a333e5c7dbabeee67b17696d51",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "y",
+      "x": 222,
+      "y": 94
+    },
+    {
+      "id": "window-mask-x",
+      "title": "Window effect mask \u00b7 X",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 20,
+        "y": 78
+      },
+      "footprint": [
+        1,
+        0
+      ],
+      "rgbaSha256": "986d120d6a4b361554fae49eeae0f0023281418fd0adfdd5b73d1e5497aa5b93",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "x",
+      "x": 266,
+      "y": 94
+    },
+    {
+      "id": "window-mask-y",
+      "title": "Window effect mask \u00b7 Y",
+      "group": "Architecture",
+      "width": 40,
+      "height": 88,
+      "pivot": {
+        "x": 19,
+        "y": 78
+      },
+      "footprint": [
+        0,
+        1
+      ],
+      "rgbaSha256": "7bd0a9e711e1e05e9a6c6126f69e1c75044b383f5f529df46332a48bc22cbfe7",
+      "anchor": "wall-base-center",
+      "wallHeight": 64,
+      "orientation": "y",
+      "x": 310,
+      "y": 94
+    },
+    {
+      "id": "desk-workstation",
+      "title": "Workstation",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "453a71396d8aa6343a75cf3a2f4d656df68dc4c381d6b4efaf020888b36c5688",
+      "anchor": "foot-center",
+      "x": 354,
+      "y": 94
+    },
+    {
+      "id": "chair-office",
+      "title": "Office chair",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "66d85cf95795c38fe562e826a29153a62503cf988e6ad8566afa95614059cf4a",
+      "anchor": "foot-center",
+      "x": 422,
+      "y": 94
+    },
+    {
+      "id": "shelf-books",
+      "title": "Bookshelf",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "4ac72b4755742f301c2e832d1e9b75b218dfcc97c81d4853b36c211cff4a99ec",
+      "anchor": "foot-center",
+      "x": 2,
+      "y": 186
+    },
+    {
+      "id": "plant-pot",
+      "title": "Potted plant",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "26a9df9216aae5659b9d98645a4db9fc33e144aa426fd0f5c90ae5ad59cc28dd",
+      "anchor": "foot-center",
+      "x": 70,
+      "y": 186
+    },
+    {
+      "id": "lamp-floor",
+      "title": "Amber floor lamp",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "b20dcc6bc1c7f5f812175120c09fdfd1a328fe9896488f2aa0c5b8f55bfdf1b4",
+      "anchor": "foot-center",
+      "x": 138,
+      "y": 186
+    },
+    {
+      "id": "server-rack",
+      "title": "Server rack",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "a3ee69a30fdba96ffb3ee317b50fadfeae1ca9d45861a02a438d0a3af0016e90",
+      "anchor": "foot-center",
+      "x": 206,
+      "y": 186
+    },
+    {
+      "id": "table-review",
+      "title": "Review table",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "390050ed7c78e5c80a0d59cc3fbbd3642447165cd59fcc9e8bf00fe8d1f3888b",
+      "anchor": "foot-center",
+      "x": 274,
+      "y": 186
+    },
+    {
+      "id": "bench-garden",
+      "title": "Garden bench",
+      "group": "Furniture & equipment",
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 48
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "ee2df2508ba63ce42ec90b372e4f7b8c13f3fa591d72785deaa5260c2ce7f9ea",
+      "anchor": "foot-center",
+      "x": 342,
+      "y": 186
+    },
+    {
+      "id": "agent-neutral-ne",
+      "title": "Agent pose \u00b7 NE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "1cb3c67e7a9a597612888a17aa4a2e617abeb08ac67d902f224628d6ae726faf",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "orientation": "ne",
+      "x": 410,
+      "y": 186
+    },
+    {
+      "id": "agent-neutral-se",
+      "title": "Agent pose \u00b7 SE",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "68a52524abfc017dfd87e660c33f3abd778c12496f0b602b7192379f88fb57bf",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "orientation": "se",
+      "x": 446,
+      "y": 186
+    },
+    {
+      "id": "agent-neutral-sw",
+      "title": "Agent pose \u00b7 SW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "ca26c1d8b3eefda2baec99c50c6c5eee1fcd18ebd60d9b54e3b8ab9a6056546c",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "orientation": "sw",
+      "x": 2,
+      "y": 254
+    },
+    {
+      "id": "agent-neutral-nw",
+      "title": "Agent pose \u00b7 NW",
+      "group": "Character base",
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "footprint": [
+        1,
+        1
+      ],
+      "rgbaSha256": "40fad07b649f107837422625a4c08eb2d09e86b944c9382b16130652c2335f2d",
+      "anchor": "feet",
+      "animation": "idle-pose",
+      "orientation": "nw",
+      "x": 38,
+      "y": 254
+    }
+  ]
+}
