@@ -33,7 +33,7 @@ camera buttons zoom and restore the fitted view. Toggle **Room labels** for
 an unobstructed art inspection. Resizing refits the map.
 
 **Material preview** remains available at 1×/2×/3× (5× in the character filter), with transparency grid,
-category filters and eight grouped character bases. No animation, actual
+category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the production studio stays unchanged until style approval. No animation, actual
 furniture collision, portal-aware routing, lighting/weather or live backend
 integration yet. No provider calls or hosted CI.
 

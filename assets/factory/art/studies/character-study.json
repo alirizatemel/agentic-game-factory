@@ -1,0 +1,123 @@
+{
+  "status": "research-only-awaiting-style-selection",
+  "width": 102,
+  "height": 100,
+  "sha256": "79e97c49c49668fa3cca2dff34415d35685ede263626139e2f8d271cf9106e77",
+  "sourceSha256": "12195e59d5237a064f2c719b454d06bb3f9e63eac87287d14263422de366613f",
+  "source": "Original ImageGen concept; indexed archived reference, native extraction and palette reduction",
+  "styles": [
+    {
+      "id": "a",
+      "title": "Cozy chibi",
+      "description": "Larger head, compact silhouette, expressive face"
+    },
+    {
+      "id": "b",
+      "title": "Classic pixel RPG",
+      "description": "Slender adult proportions, restrained face"
+    },
+    {
+      "id": "c",
+      "title": "Studio miniature",
+      "description": "Intermediate proportions, more natural stance"
+    }
+  ],
+  "frames": [
+    {
+      "id": "a-lead",
+      "style": "a",
+      "role": "lead",
+      "title": "Studio lead",
+      "baseline": "agent-neutral-sw",
+      "x": 1,
+      "y": 1,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "sha256": "2df76f8646acc6f1d5306abaf6f59bbfa5633b56b23c2fd21844a6fe78ca30a2"
+    },
+    {
+      "id": "b-lead",
+      "style": "b",
+      "role": "lead",
+      "title": "Studio lead",
+      "baseline": "agent-neutral-sw",
+      "x": 35,
+      "y": 1,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "sha256": "8dec18e79fded7119b95cd05fecd4bcc4be48c6eec3a7b400366355955aefac4"
+    },
+    {
+      "id": "c-lead",
+      "style": "c",
+      "role": "lead",
+      "title": "Studio lead",
+      "baseline": "agent-neutral-sw",
+      "x": 69,
+      "y": 1,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "sha256": "cf2f97f6a150ca8df2f4f6205899ead2aa57864c5c3cdefeffbf54b7d3d3ffff"
+    },
+    {
+      "id": "a-artist",
+      "style": "a",
+      "role": "artist",
+      "title": "Concept artist",
+      "baseline": "agent-artist-sw",
+      "x": 1,
+      "y": 51,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "sha256": "b0b863636bc58386d6bebd0b098bb6a74c5ab20e966ae76456786763416592fe"
+    },
+    {
+      "id": "b-artist",
+      "style": "b",
+      "role": "artist",
+      "title": "Concept artist",
+      "baseline": "agent-artist-sw",
+      "x": 35,
+      "y": 51,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "sha256": "0c4c7929157bf5c4edd257b6894930a3459cc9fd03635966a13d3793a04f8689"
+    },
+    {
+      "id": "c-artist",
+      "style": "c",
+      "role": "artist",
+      "title": "Concept artist",
+      "baseline": "agent-artist-sw",
+      "x": 69,
+      "y": 51,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 46
+      },
+      "sha256": "55898a51aa8ecd3afe802ad0decf24bc3169d8c618c77c94162ee040548ea82f"
+    }
+  ]
+}
