@@ -1,6 +1,6 @@
 {
   "style": "cozy-chibi-a",
-  "sha256": "6771329573ca361fe7fe654295703d1fcf90816ab7ab97edba8712db55d549b3",
+  "sha256": "68fb64e2846c8d708a29f9818e76f40fb4740ce56507f2965cafcc4c6d9ce073",
   "width": 136,
   "height": 400,
   "sources": {
@@ -30,7 +30,7 @@
         "x": 16,
         "y": 46
       },
-      "rgbaSha256": "59f2f81e7d7f40a80be83bcf4e8026b33872111369ad9e31a5d4d488ef6a7993"
+      "rgbaSha256": "77663f7046b6612f63468787516bc048d2093b68174d851d2f4cf008776016e1"
     },
     {
       "id": "neutral-sw",

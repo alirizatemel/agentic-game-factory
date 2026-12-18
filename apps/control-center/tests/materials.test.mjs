@@ -175,7 +175,7 @@ test('open door clears its aperture, extends beyond the jamb, and preserves lint
     assert.ok(projecting>100)
   }
 })
-test('Cozy Chibi characters use independently sourced front/rear pairs, mirrored diagonals, and the same feet baseline',()=>{
+test('Cozy Chibi characters use independently sourced front/rear pairs, mirrored diagonals with the requested SE smile exception, and the same feet baseline',()=>{
   const characterSource=JSON.parse(readFileSync(new URL('characters/cozy-characters.json',root)))
   assert.equal(characterSource.style,'cozy-chibi-a')
   assert.equal(characterSource.sha256,sha(readFileSync(new URL('characters/cozy-characters.png',root))))
@@ -197,7 +197,10 @@ test('Cozy Chibi characters use independently sourced front/rear pairs, mirrored
     assert.ok(new Set(opaque.map(([x,y])=>pixel(f,x,y).join(','))).size<=32)
     if(f.reflected){
       const original=byId('agent-'+f.characterBase+'-'+f.sourcePose)
-      for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)assert.deepEqual(pixel(f,x,y),pixel(original,f.width-1-x,y),f.id)
+      for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++) {
+        const smileRevision=f.id==='agent-neutral-se'&&((x===21&&y===21)||(x===20&&y===22))
+        assert.deepEqual(pixel(f,x,y),smileRevision?[242,186,149,255]:pixel(original,f.width-1-x,y),f.id)
+      }
     }
   }
   for(const base of new Set(chars.map(f=>f.characterBase)))assert.notEqual(byId('agent-'+base+'-ne').rgbaSha256,byId('agent-'+base+'-sw').rgbaSha256)

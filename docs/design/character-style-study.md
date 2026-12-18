@@ -83,7 +83,9 @@ The crop bounds and visually selected sampling phases are recorded in
 the feet at y=46, and performs small smile-cluster cleanup using existing
 colors. The complementary SE/NW views are horizontal mirrors of SW/NE,
 not independently rendered turns; asymmetrical details and shading mirror
-too. These are idle poses, not movement animation.
+too. The sole exception is the studio lead SE mouth: two pixels were
+softened after reflection at the owner’s request, leaving SW untouched.
+These are idle poses, not movement animation.
 
 Prompt set (built-in ImageGen with reference `character-concept.png`):
 use only the left A style, four evenly spaced columns, two rows, original

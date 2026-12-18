@@ -9,7 +9,7 @@
     "width": 64,
     "height": 32
   },
-  "sha256": "2a418a604c3395904e4b88ee19fc232a783f874c5a55a5aa1688b65636e671aa",
+  "sha256": "784032bd731c94e0cacd60daacac2e21bf240f9636c2e97dbcd10d188e9bcf15",
   "provenance": {
     "source": "Original native-pixel drawing code and ImageGen Cozy Chibi concept sheets",
     "characterSource": "characters/generate_cozy.py",
@@ -876,7 +876,7 @@
         1,
         1
       ],
-      "rgbaSha256": "59f2f81e7d7f40a80be83bcf4e8026b33872111369ad9e31a5d4d488ef6a7993",
+      "rgbaSha256": "77663f7046b6612f63468787516bc048d2093b68174d851d2f4cf008776016e1",
       "anchor": "feet",
       "animation": "idle-pose",
       "characterBase": "neutral",

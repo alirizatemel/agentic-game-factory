@@ -73,7 +73,8 @@ is implied for the new faces.
 Step 11 Cozy Chibi A supersedes the earlier face-only revision. All 32
 character sprites are replaced while the other 42 sprites match the
 owner-approved pixels. Front/rear sources are independently generated,
-with horizontal reflections for the complementary diagonals. The exact
+with horizontal reflections for the complementary diagonals (studio lead SE
+has a two-pixel mouth-only refinement; SW is unchanged). The exact
 32×48 frame dimensions, IDs, feet anchors and room placements are unchanged.
 See [character style research and provenance](../../../docs/design/character-style-study.md).
 The old research alternatives remain visible for comparison only.

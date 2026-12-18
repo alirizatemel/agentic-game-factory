@@ -107,6 +107,12 @@ def load_frames():
             frames[base+"-"+direction]=sprite
             mirrored="se" if direction=="sw" else "nw"
             frames[base+"-"+mirrored]=sprite.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    # Owner requested only the studio lead's SE smile to be more restrained.
+    # Apply after reflection so the SW expression and all other poses stay intact.
+    lead_se=frames["neutral-se"]
+    for point in ((21,21),(20,22)):
+        assert lead_se.getpixel(point)==(190,124,92,255)
+        lead_se.putpixel(point,lead_se.getpixel((20,21)))
     return frames
 
 def render():
