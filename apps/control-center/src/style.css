@@ -6,3 +6,5 @@
 .scene-navigation{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.scene-navigation button{background:#1b2b43;border:1px solid var(--border);border-radius:5px;min-height:44px;padding:8px 14px}.scene-navigation button[aria-pressed=true]{border-color:var(--amber);color:#ffd89a}
 
 .studio-controls button[aria-pressed="true"]{border-color:var(--amber);color:#ffd89a}
+
+.camera-zoom{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;color:#e8edf4}.studio-canvas.dragging{cursor:grabbing}

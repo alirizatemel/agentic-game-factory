@@ -45,7 +45,7 @@ test('original atlas has a verified checksum, dimensions and provenance',()=>{
   assert.equal(decoded.height,manifest.height)
   assert.equal(manifest.provenance.license,'MIT')
   assert.equal(manifest.provenance.thirdPartyArtwork,false)
-  assert.equal(manifest.status,'owner-selected-cozy-chibi-review-pending')
+  assert.equal(manifest.status,'owner-approved-cozy-chibi')
   assert.equal(frames.length,74)
   assert.equal(new Set(frames.map(f=>f.id)).size,frames.length)
 })

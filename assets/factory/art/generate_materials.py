@@ -529,7 +529,7 @@ def generate():
     buf=io.BytesIO()
     atlas.save(buf,format="PNG",compress_level=9)
     data=buf.getvalue()
-    manifest={"schemaVersion":1,"status":"owner-selected-cozy-chibi-review-pending","image":"studio-materials.png",
+    manifest={"schemaVersion":1,"status":"owner-approved-cozy-chibi","image":"studio-materials.png",
               "width":atlas.width,"height":atlas.height,"gutter":GUTTER,"nativeTile":{"width":64,"height":32},
               "sha256":hashlib.sha256(data).hexdigest(),
               "provenance":{"source":"Original native-pixel drawing code and ImageGen Cozy Chibi concept sheets",

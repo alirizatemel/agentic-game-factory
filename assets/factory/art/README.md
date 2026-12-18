@@ -2,7 +2,7 @@
 
 Original native-resolution pixel-art atlas, approved by the product owner
 on 2026-12-18 (revision 4 for floors, walls, furniture). The owner selected
-Cozy Chibi A; the full new character set awaits visual approval. Environment
+Cozy Chibi A; the owner approved the full character set on 2026-12-18. Environment
 art uses original drawing code; characters use original ImageGen concept
 sheets normalized to native pixel sprites. No third-party artwork or paid image API.
 The repository MIT license covers the source code and output; the manifest
@@ -67,8 +67,8 @@ closed smile, simpler shadow clusters and lighter geometry for glasses and
 beard. The other 58 frame hashes, including 16 rear poses and all architecture,
 floors and equipment, exactly match the approved revision 4. Frame dimensions,
 pivots, character roles, clothing/body and the H-shaped composition are unchanged.
-The 16 front-facing poses are pending owner visual approval; no earlier approval
-is implied for the new faces.
+The 16 front-facing poses from the earlier face-only revision were superseded
+by the subsequently approved Cozy Chibi A set.
 
 Step 11 Cozy Chibi A supersedes the earlier face-only revision. All 32
 character sprites are replaced while the other 42 sprites match the

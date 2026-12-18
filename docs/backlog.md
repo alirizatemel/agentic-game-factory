@@ -24,3 +24,14 @@ The architecture document gives each milestone's completion criteria.
   recorded spend after the backend contracts are stable.
 - **Milestone 6 / Project Mansion Prototype:** Review an original playable
   Windows reference build produced by the pipeline.
+
+## Phase 2 remaining frontend steps
+
+- Step 12 — Camera, zoom and pan.
+- Step 13 — Offices, doors and interactions.
+- Step 14 — Agent characters and animations.
+- Step 15 — Time-based dynamic lighting.
+- Step 16 — Weather and window effects.
+- Step 17 — Success, production and risk effects.
+
+Each step needs explicit owner acceptance before starting the next.

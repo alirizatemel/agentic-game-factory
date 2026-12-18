@@ -1,9 +1,8 @@
 # Step 11 — character style research and selection
 
-Status: owner selected A — Cozy Chibi on 2026-12-18; the resulting production
-character set awaits visual acceptance. The owner reported that
-the current faces improved but still lack the quality of professional pixel art.
-Avoid additional face-only tweaks until the overall art direction is chosen.
+Status: owner selected A — Cozy Chibi on 2026-12-18 and approved the final
+production set after the Studio lead SE smile refinement. The original
+research was prompted by the owner’s concerns about the previous faces.
 
 ## What the references suggest
 
@@ -51,8 +50,8 @@ Open Control Center → Material preview → Character study to compare the
 current two role sprites against six candidates at native and 5× size.
 The original study remains separate. The selected A direction has since been
 implemented in the production atlas; the H-shaped geometry and all runtime
-placements remain unchanged. Do not close Step 11 until the owner approves
-the new eight-character set.
+placements remain unchanged. Step 11 was accepted by the owner after the
+final two-pixel Studio lead SE smile refinement.
 
 ## Local regeneration
 

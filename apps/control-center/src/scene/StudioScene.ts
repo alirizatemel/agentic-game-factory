@@ -5,8 +5,10 @@ import { studioGeometry as plan } from './factoryMap'
 import { buildComposition, placementDepth } from './studioComposition'
 import type { Placement } from './studioComposition'
 import type { AgentSnapshot, AgentStatus } from '../domain/snapshot'
-import { contains, corners, extent, fitZoom, project, unproject } from './isometric'
+import { contains, corners, extent, project, unproject } from './isometric'
 import type { Bounds, Point } from './isometric'
+import { fitCamera, resizeCamera, transformCamera, panCamera, screenToWorld } from './camera'
+import type { CameraView } from './camera'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -28,13 +30,10 @@ export class StudioScene extends Phaser.Scene {
   private characters = new Map<string, Phaser.GameObjects.Image>()
   private agents: readonly AgentSnapshot[] = []
   private selectedId: string | null = null
-  private baseZoom = 1
-  private start?: Point
-  private last?: Point
-  private dragged = false
+  private view?: CameraView
   private ready = false
 
-  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void) {
+  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void) {
     super('studio')
   }
 
@@ -73,30 +72,11 @@ export class StudioScene extends Phaser.Scene {
     this.ready = true
     this.redraw()
     this.resetView()
-    this.scale.on('resize', this.resetView, this)
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.start = this.last = { x: p.x, y: p.y }
-      this.dragged = false
-    })
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!p.isDown || !this.start || !this.last) return
-      if (Math.hypot(p.x - this.start.x, p.y - this.start.y) > 5) this.dragged = true
-      if (this.dragged) this.pan(this.last.x - p.x, this.last.y - p.y)
-      this.last = { x: p.x, y: p.y }
-    })
-    this.input.on('pointerup', (p: Phaser.Input.Pointer) => {
-      if (this.start && !this.dragged) {
-        const point = this.cameras.main.getWorldPoint(p.x, p.y)
-        const logical = unproject(point.x, point.y, tile)
-        const room = plan.rooms.find(r => r.kind === 'agent' && contains(r.bounds, logical))
-        if (room && this.agents.some(a => a.id === room.id)) this.onSelect(room.id)
-      }
-      this.start = this.last = undefined
-    })
-    this.input.on('pointerupoutside', () => { this.start = this.last = undefined })
+    this.scale.on('resize', this.resizeView, this)
     this.events.once('shutdown', () => {
       this.ready = false
-      this.scale.off('resize', this.resetView, this)
+      this.scale.off('resize', this.resizeView, this)
+      this.view = undefined
       this.selection = undefined
       this.labels = undefined
       this.characters.clear()
@@ -163,32 +143,41 @@ export class StudioScene extends Phaser.Scene {
     labels.setVisible(this.showLabels)
   }
 
-  resetView() {
-    if (!this.ready) return
-    const cam = this.cameras.main
-    this.baseZoom = fitZoom(cam.width, cam.height, world)
-    cam.setZoom(this.baseZoom).centerOn(world.x + world.width / 2, world.y + world.height / 2)
+  private applyView(view: CameraView) {
+    this.view = view
+    this.cameras.main.setZoom(view.zoom).centerOn(view.center.x, view.center.y)
+    this.onCamera(view)
   }
 
-  zoomBy(factor: number) {
+  resetView() {
     if (!this.ready) return
-    const cam = this.cameras.main
-    const z = Math.max(this.baseZoom, Math.min(2, cam.zoom * factor))
-    const center = { x: cam.scrollX + cam.width / 2, y: cam.scrollY + cam.height / 2 }
-    cam.setZoom(z).centerOn(center.x, center.y)
-    this.pan(0, 0)
+    const { width, height } = this.cameras.main
+    this.applyView(fitCamera({ width, height }, world))
+  }
+
+  private resizeView() {
+    if (!this.ready) return
+    const { width, height } = this.cameras.main
+    if (width <= 0 || height <= 0) return
+    this.applyView(this.view ? resizeCamera(this.view, { width, height }, world) :
+      fitCamera({ width, height }, world))
+  }
+
+  zoomBy(factor: number, from?: Point, to?: Point) {
+    if (!this.ready || !this.view) return
+    this.applyView(transformCamera(this.view, world, factor, from, to))
   }
 
   pan(dx: number, dy: number) {
-    if (!this.ready) return
-    const cam = this.cameras.main
-    const center = { x: cam.scrollX + cam.width / 2, y: cam.scrollY + cam.height / 2 }
-    const halfW = cam.width / (2 * cam.zoom)
-    const halfH = cam.height / (2 * cam.zoom)
-    const clamp = (v: number, min: number, max: number) => min > max ? (min + max) / 2 : Math.max(min, Math.min(max, v))
-    cam.centerOn(
-      clamp(center.x + dx / cam.zoom, world.x - 16 + halfW, world.x + world.width + 16 - halfW),
-      clamp(center.y + dy / cam.zoom, world.y - 16 + halfH, world.y + world.height + 16 - halfH),
-    )
+    if (!this.ready || !this.view) return
+    this.applyView(panCamera(this.view, world, dx, dy))
+  }
+
+  selectPoint(p: Point) {
+    if (!this.ready || !this.view) return
+    const point = screenToWorld(this.view, p)
+    const logical = unproject(point.x, point.y, tile)
+    const room = plan.rooms.find(r => r.kind === 'agent' && contains(r.bounds, logical))
+    if (room && this.agents.some(a => a.id === room.id)) this.onSelect(room.id)
   }
 }
