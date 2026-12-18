@@ -105,7 +105,7 @@ test('Phaser atlas uses exactly the manifest frames and normalized custom pivots
   }
 })
 
-const retainedV2 = {
+const retainedV3 = {
   "floor-office": "ad135c6d69e9fe6d085b5508bf1b1e3d456b9bfef2c32a0f57b0c2d35d3db07e",
   "floor-corridor": "848fb0155ca08d8cd21d30a6dbffc0965bb9caa9cdb506b07c8e2e53e135a225",
   "floor-review": "f5f41dfd9c21c5918c2e343ce02d94720cecb64b65395a0cfa7cf8cd71e24d8e",
@@ -121,30 +121,47 @@ const retainedV2 = {
   "garden-flowers": "c10239ff45bbd0ee68535e47de05b77a139b33e8ca1af3fb0d55fe8de268be7e",
   "wall-x": "0583018d9e10b047764df58df1f1cd740f0ca45b7697029cc592d4c69d41368d",
   "wall-y": "65eca3f75d1b31a354eb6847185b1c8daa3aeeba412a07bcc0cda860ce210fcd",
-  "door-closed-x": "399c88362ed6197a706728e5337a1ed9885dc4ded425892c942a85ecd4841c69",
-  "door-closed-y": "002e72d9f09ba521794ab3ac9618e100a59ed7b2287706cf5b25fc7ce4cd1ccb",
-  "door-open-x": "b0cb6e2abbe7571e2476b17b728abc5bbbc9aec28f64d805b9bbe0fa9629e7f9",
-  "door-open-y": "484d18918cab40667ab883b6015445ecaa1ec0d4bc0fb7743d3fd6f284833656",
   "window-x": "bf3531f9b33c5f07a9fc83e30f44ca09158ce8f71ab67cbcb3c2286302c8b7a9",
   "window-y": "3b14136837fd5c5eb3dce3be7dba727a90e1d22520b4cfbff9ce13b63763a782",
   "window-mask-x": "d1ee555457af4df067f61c1c4fa9f0c7c7823c652d6f82f1096316f778f54f9d",
   "window-mask-y": "d7f839950cf7b1895b6cee2d4ae20cd132cdbb9a12751aab60645b6d1b50c4b6",
   "desk-workstation": "453a71396d8aa6343a75cf3a2f4d656df68dc4c381d6b4efaf020888b36c5688",
+  "chair-office": "817cdaba364015d8b82bb2553e02ce7a9d85ac0e38f2547630c2b28c4862df3d",
+  "shelf-books": "011443f3b0f1c37a93cd977abf11496603a46693604bd425ed245e738c635a3e",
   "plant-pot": "26a9df9216aae5659b9d98645a4db9fc33e144aa426fd0f5c90ae5ad59cc28dd",
+  "lamp-floor": "65913a0f16785e0f568ff11b022a314ed14d86ab67cb566b74dca6bf2283ab16",
+  "server-rack": "2dd181883fdc6cb3eee7e6ed0d8d808c30c3833b44300b715b69fd1bc9766031",
   "table-review": "390050ed7c78e5c80a0d59cc3fbbd3642447165cd59fcc9e8bf00fe8d1f3888b",
   "bench-garden": "ee2df2508ba63ce42ec90b372e4f7b8c13f3fa591d72785deaa5260c2ce7f9ea",
+  "desk-dual-monitor": "f13b276482a1f708c908f3cb901ac6f5b2df1dc14cb681ad2e41991ae7b98dc0",
+  "sofa-lounge": "10cc1b274244cc868814aa238b651b500a8b53193ae0f537589c1aa435734b7a",
   "table-coffee": "cacab2b755d0ea07414a07633d38de11893fec2b64072a0b27b74b52c6420f03",
   "cabinet-files": "9042745e7d83bb6cfd541c8942b049cd5ac1b5ed644ed7acdd94b7b300f19ddc",
+  "board-planning": "15b1885f9a3ff97a12956b1e2346919e390c686e86066218ce200c9a7a7d153a",
   "printer-copier": "a5db1634c44da842706736db223a5677a9e85148a3377bbfc938b35888d53091",
+  "coffee-station": "4b1e4940cc20bf7b5d433e763cbb868220e789d6d3247f2393f67f6d34e8d4e8",
+  "desk-drafting": "042197a4a88063e915ecd3977ab5f2f975ce0f906e070b775dc9dcf3da43a186",
   "garden-stone": "a4d283e78007484a1b226ed76f2a40f2aa3e15303702769db2ea36a07496371d",
   "garden-lantern": "33a7042b4e2df5c5ec777e3cb1f0510279e32203f95b684d88b4ffe82a285074",
   "agent-neutral-ne": "a30769b12a95f8ce2a6087b550d1f8b721f89a64ae2b19aa3af7a02261029950",
-  "agent-neutral-se": "47cca0e79c8f7dc1158c8df6817b04139f7e260f42ceb0a3d44160112e6d6ed1",
-  "agent-neutral-sw": "018ede59c1b23db248f9f0aab3e3b1a47b71ef305c0067c4379c434dc61dda51",
-  "agent-neutral-nw": "d993247e8cc8ee9132669368b8831a24820d74cf9ae2e01ba9736fae9da97529"
+  "agent-neutral-nw": "d993247e8cc8ee9132669368b8831a24820d74cf9ae2e01ba9736fae9da97529",
+  "agent-coder-ne": "a5ac56cc754d1fbcf5be93e0d8d5aa129bb8fb1bf4b0a9a7095fcce64a75d1f4",
+  "agent-coder-nw": "466c39d25d7b8901e0a862578c4086916ba4425b3e78e364a026e92fb4f6cbc4",
+  "agent-designer-ne": "c927fde5584eee43b8860b10f04825fddf1ea5a62e14b806289fbbc0eca01fea",
+  "agent-designer-nw": "95e6b898d504041373432e8d5172bfa6eadb70f5a24979fffd9e113acce4c187",
+  "agent-producer-ne": "544aa0eb1d24b9b67a1fdf3db45cf9ba99d2134c05a636725705d734eae16dd6",
+  "agent-producer-nw": "cf6da2b6698648bf9139271d59d5c7368e06c80ef63ddd7fa8b977058dfb3e34",
+  "agent-sound-ne": "a302108474c3cc829cce1ba14ba1974b96e7f148cbbeaeab9417576396b44884",
+  "agent-sound-nw": "386c127b0fcbef4d10bee3843b09922324a4e3d965b181e0bcad2ceafc8cd4d5",
+  "agent-qa-ne": "208299009f6ec6ff9b2c9cd1be87c3095a61a385f6f452ce7c2ba848432c6412",
+  "agent-qa-nw": "9a98cff2da5293a9a20867ecdbf1aee2248e058c2df547ac4e74caafb73498fa",
+  "agent-artist-ne": "f1cd9277b5a9a162343af91d0ddd3db8ff30b6e7613403ae6c74a7fafe3f9b3d",
+  "agent-artist-nw": "0353c37350cda2dc8e22ee0486f6dd4713b18de814d545a64fe2f561c30f0131",
+  "agent-builder-ne": "9b93cb021f6f50b6eda6c5dc7d282975a2ee0c62e76fe127e10b5f3549aaf803",
+  "agent-builder-nw": "3fba89703059102a39ebdb1d5a721e30c30b77f24e03f3b0e9b693dd2dc49ce8"
 }
-test('retained floors, doors, neutral poses and other unchanged art preserve prior pixels',()=>{
-  for(const [id,hash] of Object.entries(retainedV2)) assert.equal(byId(id).rgbaSha256,hash,id)
+test('all 53 untargeted sprites preserve revision 3 pixels',()=>{
+  for(const [id,hash] of Object.entries(retainedV3)) assert.equal(byId(id).rgbaSha256,hash,id)
   assert.equal(frames.filter(f=>f.group==='Floors & gardens').length,13)
   assert.equal(frames.filter(f=>f.group==='Furniture & equipment').length,19)
 })
@@ -169,15 +186,29 @@ test('open door clears its aperture, extends beyond the jamb, and preserves lint
     assert.ok(projecting>100)
   }
 })
-test('front-facing character poses have visibly defined eye whites',()=>{
-  for(const dir of ['se','sw']){
-    const f=byId('agent-neutral-'+dir)
-    let white=0
-    for(let y=12;y<=19;y++)for(let x=0;x<f.width;x++){
-      if(pixel(f,x,y).join(',')==='255,244,224,255') white++
+test('front-facing characters retain individually visible eyes and a curved mouth',()=>{
+  for(const f of frames.filter(f=>f.group==='Character base'&&['se','sw'].includes(f.orientation))){
+    const px=x=>f.orientation==='sw'?x:f.width-1-x
+    // Near eye, warm catchlight, and dark pupil; rear poses deliberately
+    // have no facial features. Glasses do not obscure the pupil.
+    assert.deepEqual(pixel(f,px(17),15),[246,216,185,255],f.id+' catchlight')
+    assert.deepEqual(pixel(f,px(17),16),[57,43,54,255],f.id+' pupil')
+    if(f.characterBase!=='builder'){
+      const corner=pixel(f,px(17),22), bottom=pixel(f,px(13),23)
+      assert.deepEqual(corner,bottom,f.id+' smile curve')
     }
-    assert.ok(white>=10)
   }
+})
+
+test('audio workstation has room for stereo speakers, display and mixer',()=>{
+  const f=byId('audio-workstation')
+  assert.deepEqual([f.width,f.height],[64,72])
+  assert.deepEqual(f.pivot,{x:32,y:56})
+  assert.deepEqual(f.footprint,[1,1])
+  const colors=new Set()
+  for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)colors.add(pixel(f,x,y).join(','))
+  for(const rgb of ['112,198,189,255','229,174,104,255','118,169,217,255','227,229,223,255','138,154,168,255'])
+    assert.ok(colors.has(rgb),rgb+' display, fader or speaker color')
 })
 
 test('eight distinct character bases have four directional poses and consistent feet pivots',()=>{

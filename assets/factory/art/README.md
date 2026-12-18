@@ -49,6 +49,16 @@ Five tall props use 64×72 canvases with (32,56) base pivots instead of
 64×64/(32,48); their logical footprints remain unchanged. The material
 review allows filtering categories and groups the four poses per base.
 
+Revision 4 refines exactly 21 sprites: the 16 front-facing poses have
+softer brows, smaller eyes with a warm catchlight and gently curved smiles;
+the four open/closed door views use a shared oak leaf with smoked glass,
+brass hardware, a raised casing and a matching threshold. The audio
+workstation now has a DAW waveform display, stereo nearfield monitors and
+a six-channel mixer with knobs and faders. Its 64×72 canvas has a (32,56)
+pivot; its logical footprint is unchanged. The remaining 53 sprite pixel
+hashes match revision 3. Rear views are unchanged, and the studio layout
+and runtime state remain untouched.
+
 ## Regeneration (optional)
 
 Normal application operation and npm tests do not require Python/Pillow.
@@ -64,6 +74,6 @@ python assets/factory/art/generate_materials.py --check
 Node tests decode the RGBA PNG, verify hard alpha, 2px transparent gutters,
 non-overlapping frames, per-frame and sheet hashes, and compatible door/wall
 pivots. Regression tests also check retained artwork hashes, clear door
-apertures, unchanged lintels, front-facing eye whites, distinct character
+apertures, unchanged lintels, front-facing eye and smile pixels, distinct character
 profiles and unclipped furniture silhouettes. The source generator
 has no external inputs.

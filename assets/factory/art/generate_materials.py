@@ -135,32 +135,59 @@ def wall_sprite(kind):
                 panel(.20,.46,25,46,"#ffffff")
                 panel(.54,.80,25,46,"#ffffff")
     else:
-        # Right hinge at the portal jamb. A true 90-degree inward swing
-        # projects up/right beyond the opening. The wider frame allows the
-        # whole leaf to fit; draw leaf first, then the frame in foreground.
+        # Identical oak-and-smoked-glass door leaf in either state.
+        # Local u=0 is the hinge; u=1 is the handle edge. Swing before
+        # painting the frame so the lintel never gets covered by the leaf.
+        hinge=p(.83,2)
+        end=(hinge[0]+21,hinge[1]-10) if kind=="door-open" else p(.17,2)
+        def q(u,z):
+            return round(hinge[0]+(end[0]-hinge[0])*u),round(hinge[1]+(end[1]-hinge[1])*u-z)
+        def leaf(u0,u1,z0,z1,col,outline=None):
+            d.polygon([q(u0,z0),q(u1,z0),q(u1,z1),q(u0,z1)],fill=col,outline=outline)
+        def grain(u0,z0,u1,z1,col):
+            d.line([q(u0,z0),q(u1,z1)],fill=col)
+        def draw_leaf():
+            leaf(0,1,0,46,"#815739",INK)
+            leaf(.05,.95,1,45,"#ab7950")
+            leaf(.13,.87,3,20,"#704a35", "#563a30")
+            leaf(.21,.79,5,18,"#936340")
+            grain(.25,17,.75,17,"#c29563")
+            grain(.27,6,.27,16,"#a87950")
+            leaf(.13,.87,23,42,"#493e3a",INK)
+            leaf(.22,.78,25,40,"#42677b")
+            leaf(.26,.74,27,38,"#5d8794")
+            grain(.25,38,.74,31,"#87a8ad")
+            grain(.25,35,.74,28,"#71949b")
+            grain(.20,40,.80,40,"#d1a36c")
+            grain(.13,22,.86,22,"#cf9f66")
+            grain(.06,2,.06,44,"#c28e58")
+            leaf(.79,.93,18,26,"#593f30")
+            leaf(.81,.91,19,25,"#ad854e")
+            grain(.74,23,.94,23,"#ffe2aa")
+            grain(.75,22,.93,22,"#d6ab69")
+            # Bevel on the free edge and small brass hinges.
+            grain(.99,1,.99,45,"#583a2f")
+            for z in (9,36):
+                grain(.02,z,.02,z+3,"#d5aa72")
         if kind=="door-open":
-            x,y=p(.83,2)
-            dx,dy=21,-10
-            leaf=[(x,y),(x,y-46),(x+dx,y+dy-46),(x+dx,y+dy)]
-            d.polygon(leaf,fill="#76553e",outline=INK)
-            d.polygon([(x+3,y-40),(x+dx-3,y+dy-40),(x+dx-3,y+dy-27),(x+3,y-27)],fill="#a27c55")
-            d.polygon([(x+3,y-20),(x+dx-3,y+dy-20),(x+dx-3,y+dy-5),(x+3,y-5)],fill="#654735")
-            d.line([(x+3,y-41),(x+dx-3,y+dy-41)],fill="#bd9566",width=2)
-            d.rectangle([x+dx-5,y+dy-25,x+dx-3,y+dy-23],fill=GOLD)
-        panel(0,.13,0,64,NAVY,INK)
-        panel(.87,1,0,64,NAVY,INK)
-        panel(.13,.87,50,64,NAVY,INK)
-        panel(.10,.90,48,52,"#9b704e",INK)
-        panel(.10,.17,0,50,"#8e6546",INK)
-        panel(.83,.90,0,50,"#654735",INK)
-        panel(.17,.83,0,2,"#c29a6d")
-        line(.11,51,.89,51,"#c29a6d")
+            draw_leaf()
+        # Recessed reveal, raised wood casing, lit header and metal threshold.
+        panel(0,.11,0,64,NAVY,INK)
+        panel(.89,1,0,64,NAVY,INK)
+        panel(.11,.89,50,64,NAVY,INK)
+        panel(0,1,60,64,"#50657c")
+        d.polygon([p(0,64),p(1,64),(54,20),(22,4)],fill="#7c8b9a")
+        line(.07,56,.93,56,"#354964")
+        panel(.08,.92,48,53,"#664630",INK)
+        panel(.10,.90,50,52,"#bd8c58")
+        panel(.10,.17,0,50,"#ab774b",INK)
+        panel(.83,.90,0,50,"#88603f",INK)
+        line(.12,3,.12,49,"#d6a46c")
+        line(.89,3,.89,49,"#c08a55")
+        panel(.17,.83,0,2,"#bca587")
+        line(.17,1,.83,1,"#e6d0a7")
         if kind=="door-closed":
-            panel(.17,.83,2,48,"#634b43",INK)
-            panel(.22,.78,26,43,"#8c6950")
-            panel(.24,.76,5,20,"#735541")
-            line(.22,27,.78,27,"#a17b56")
-            panel(.22,.34,22,25,GOLD)
+            draw_leaf()
     return image
 
 
@@ -193,7 +220,7 @@ class Iso:
 def furniture(id,title,draw,frame=(64,64),pivot=(32,48),footprint=[1,1]):
     # Tall vertical props require headroom, not cropping or resizing. Their
     # world-space base stays at the same logical center.
-    if id in {"shelf-books","lamp-floor","server-rack","board-planning","desk-dual-monitor"}:
+    if id in {"shelf-books","lamp-floor","server-rack","board-planning","desk-dual-monitor","audio-workstation"}:
         frame,pivot=(64,72),(32,56)
     s=Iso(*frame,pivot)
     draw(s)
@@ -368,24 +395,44 @@ def coffee_station(s):
 
 
 def audio_station(s):
-    for x,y in [(-.85,-.42),(.72,-.42),(-.85,.30),(.72,.30)]:
-        s.box(x,y,0,.12,.12,15,METAL)
-    s.box(-.90,-.48,14,1.80,.96,4,WOOD)
-    # Rear monitor speakers, each resting on the same tabletop.
-    for x in (-.74,.40):
-        s.box(x,-.44,18,.34,.29,12,DARK)
-        for z,r in [(22,2),(27,1)]:
-            px,py=s.p(x+.17,-.15,z)
-            s.d.ellipse([px-r,py-r,px+r,py+r],fill="#96a8b8",outline="#233347")
-    # Distinct control panel behind the keybed, then keyboard in front.
-    s.box(-.76,-.10,18,1.52,.52,3,DARK)
-    for x in (-.65,-.38,-.11,.16,.43):
-        s.box(x,-.08,21,.10,.10,1,("#8e9fac","#62798d","#526779"))
-    for i in range(14):
-        x=-.72+i*.103
-        s.poly([(x,.10,21),(x+.084,.10,21),(x+.084,.38,21),(x,.38,21)],"#e3e6e0")
-        if i%7 in (0,1,3,4,5):
-            s.poly([(x+.053,.10,22),(x+.11,.10,22),(x+.11,.23,22),(x+.053,.23,22)],INK)
+    # Broad studio desk, stereo nearfield speakers, DAW display and
+    # dedicated multichannel mixing surface. All equipment rests on the desk.
+    for x,y in [(-.88,-.39),(.77,-.39),(-.88,.34),(.77,.34)]:
+        s.box(x,y,0,.13,.13,17,METAL)
+    s.box(-.95,-.50,16,1.90,1.00,4,WOOD)
+    # Monitor stand plus 16:9 DAW display. The visible screen is a real
+    # vertical plane, not a frontal icon pasted over the isometric desk.
+    s.box(-.20,-.38,20,.40,.30,2,METAL)
+    s.box(-.06,-.32,22,.12,.10,5,DARK)
+    s.box(-.43,-.47,26,.86,.12,19,("#8396a7","#3b4b60","#25364a"))
+    def screen(x0,x1,z0,z1,col):
+        s.poly([(x0,-.35,z0),(x1,-.35,z0),(x1,-.35,z1),(x0,-.35,z1)],col)
+    screen(-.36,.36,28,43,"#102c43")
+    for z,col in [(40,"#70c6bd"),(35,"#e5ae68"),(30,"#76a9d9")]:
+        screen(-.32,.32,z-2,z+2,"#263f50")
+        wave=[(s.p(-.30+i*.075,-.35,z+v)) for i,v in enumerate([0,1,-1,2,-2,1,-1,1,0])]
+        s.d.line(wave,fill=col)
+    # Speaker cabinets with a distinct tweeter and larger woofer cone.
+    for x in (-.91,.52):
+        s.box(x,-.47,20,.39,.35,17,("#64758a","#2c3a4c","#1a293b"))
+        for z,r in [(31,2),(25,3)]:
+            px,py=s.p(x+.19,-.12,z)
+            s.d.ellipse((px-r,py-r,px+r,py+r),fill="#101a28",outline="#8a9aa8")
+            s.d.ellipse((px-1,py-1,px+1,py+1),fill="#658095")
+        px,py=s.p(x+.32,-.12,21)
+        s.d.point((px,py),fill=TEAL)
+    # Sloped console: upper bank of lit knobs and VU meters; lower bank
+    # of six long fader tracks with light caps, unmistakably a mixer.
+    s.box(-.82,-.02,20,1.64,.46,3,("#51677b","#263748","#1c2b3e"))
+    s.poly([(-.82,-.02,25),(.82,-.02,25),(.82,.43,23),(-.82,.43,23)],"#263b4c",INK)
+    for i in range(6):
+        x=-.69+i*.275
+        s.box(x,.01,25,.10,.10,1,("#b0bdc2","#587286","#506171"))
+        px,py=s.p(x+.05,.14,24)
+        s.d.point((px,py),fill=TEAL if i%3 else GOLD)
+        s.d.line([s.p(x+.05,.20,24),s.p(x+.05,.40,23)],fill="#0d1a27",width=1)
+        y=.24+(i%3)*.065
+        s.poly([(x-.03,y,24),(x+.13,y,24),(x+.13,y+.07,24),(x-.03,y+.07,24)],"#e3e5df")
 
 
 def drafting_table(s):
@@ -533,25 +580,33 @@ def chibi(direction, base="neutral"):
         poly([(24,12),(26,15),(25,21),(21,25),(17,25),(21,21),(22,15)],shade)
         poly([(5,9),(9,5),(14,4),(21,5),(25,8),(27,12),(25,15),(22,12),(19,10),(15,9),(12,13),(7,15),(5,17),(4,13)],hairmid,INK)
         poly([(7,8),(12,5),(18,5),(22,7),(20,8),(14,7),(10,10),(6,12)],hairlight)
-        # Separate brows, cream sclera and dark pupils. No single dark blob.
-        rect(8,14,12,14,hair)
-        rect(16,13,20,13,hair)
-        rect(8,16,12,18,"#fff4e0")
-        rect(16,15,20,17,"#fff4e0")
-        rect(9,16,10,18,"#132136")
-        rect(17,15,18,17,"#132136")
-        rect(9,16,9,16,"#a3ced5")
-        rect(17,15,17,15,"#a3ced5")
-        rect(13,18,14,20,shade)
-        rect(12,20,14,20,light)
-        rect(8,20,10,20,"#e5a17f")
-        rect(18,20,20,20,"#e5a17f")
-        rect(13,22,17,22,"#70434a")
-        rect(14,23,16,23,"#ffd2a5")
+        # Soft facial features at the native 32px scale: the far eye
+        # is narrower, the nearer eye has a small warm catchlight.
+        rect(10,14,12,14,hairmid)
+        rect(17,13,19,13,hairmid)
+        for x,y,w in [(10,16,2),(17,15,3)]:
+            rect(x-1,y+1,x-1,y+1,"#e8c9ac")
+            rect(x,y,x+w-1,y+2,"#392b36")
+            rect(x+w-1,y+1,x+w-1,y+2,"#65464b")
+            rect(x,y,x,y,"#f6d8b9")
+        rect(13,19,13,19,shade)
+        rect(13,20,14,20,light)
+        rect(9,20,10,20,shade)
+        rect(19,19,20,19,shade)
+        smile="#934f4b" if base in ("neutral","coder","designer","artist") else "#75443d"
+        # A gentle closed smile for most, a slightly broader smile for
+        # the more expressive profiles; no long straight frown.
+        rect(12,22,12,22,smile)
+        rect(13,23,16,23,smile)
+        rect(17,22,17,22,smile)
+        if base in ("designer","sound","qa","artist"):
+            rect(13,22,16,22,"#bc7865")
+            rect(14,23,15,23,"#e3a18b")
+        rect(14,25,15,25,light)
         poly([(24,15),(27,15),(28,18),(26,21),(24,20)],shade,INK)
         rect(25,17,26,18,light)
     # Hairstyle silhouettes and readable role-neutral accessories. The
-    # original neutral pixels are left untouched.
+    # rear-facing pixels are retained while front expressions are refined.
     if feature in ("bob","long-hair"):
         # Back hair continues past the jaw, and front side locks frame the face.
         if back:
@@ -581,19 +636,21 @@ def chibi(direction, base="neutral"):
     elif feature=="beard":
         if not back:
             poly([(7,21),(10,23),(14,24),(18,24),(22,21),(22,24),(19,27),(14,28),(9,26)],hairmid,INK)
-            rect(13,23,17,23,"#efd0af")
+            rect(12,23,17,24,skin)
+            rect(13,24,16,24,"#74453c")
+            rect(17,23,17,23,"#74453c")
             rect(14,26,18,26,hairlight)
         poly([(5,8),(9,4),(15,2),(23,3),(27,8),(26,12),(4,12)],"#4d5b50",INK)
         rect(6,9,25,10,"#879279")
     if feature in ("glasses","silver") and not back:
         # Rim tracks the two eye regions; clear sclera/pupils remain visible.
-        for x,y in [(7,15),(15,14)]:
-            rect(x,y,x+6,y,"#263946")
-            rect(x,y+4,x+6,y+4,"#263946")
-            rect(x,y,x,y+4,"#263946")
-            rect(x+6,y,x+6,y+4,"#263946")
-        rect(13,16,15,16,"#263946")
-        rect(22,16,25,16,"#263946")
+        for x,y in [(8,15),(15,14)]:
+            rect(x+1,y,x+5,y,"#635c59")
+            rect(x+1,y+4,x+5,y+4,"#635c59")
+            rect(x,y+1,x,y+3,"#635c59")
+            rect(x+6,y+1,x+6,y+3,"#635c59")
+        rect(14,16,15,16,"#635c59")
+        rect(21,15,24,15,"#635c59")
     if feature=="headphones":
         poly([(3,12),(3,8),(8,3),(15,1),(23,2),(28,7),(29,12),(27,12),(26,8),(22,5),(15,4),(9,5),(6,9),(6,12)],"#566d83",INK)
         poly([(2,13),(5,12),(8,15),(8,21),(6,23),(3,21)],"#27374d",INK)
