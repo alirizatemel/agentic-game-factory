@@ -31,7 +31,7 @@ The architecture document gives each milestone's completion criteria.
 - Step 13 — Offices, doors and interactions.
 - Step 14 — Agent characters and animations. **Owner approved.**
 - Step 15 — Time-based dynamic lighting. **Owner approved.**
-- Step 16 — Weather and window effects.
+- Step 16 — Weather and window effects. **Owner approved.**
 - Step 17 — Success, production and risk effects.
 
 Each step needs explicit owner acceptance before starting the next.

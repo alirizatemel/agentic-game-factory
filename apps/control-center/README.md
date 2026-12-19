@@ -1,4 +1,4 @@
-# Control Center — Step 16
+# Control Center — Step 17
 
 Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
 From this directory:
@@ -50,7 +50,7 @@ category filters and eight grouped character bases. The review-only **Character 
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15: owner approved local-clock and local fixture lighting on 2026-12-19. Step 16 awaits owner visual acceptance.
+Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15: owner approved local-clock and local fixture lighting on 2026-12-19. Step 16: owner approved outdoor snow and anchored storm effects on 2026-12-19. Step 17 awaits owner visual acceptance.
 
 See [map generation and layers](../../assets/factory/README.md).
 
@@ -253,3 +253,28 @@ provider parsing and request contracts. Browser smoke uses intercepted
 provider responses to verify success/failure without a real weather
 request or location disclosure. Real provider availability on the owner's
 network is not verified in the sandbox.
+
+
+### Office production, success and risk effects (Step 17)
+
+All effects derive from the current mock snapshot, not elapsed task time.
+**Mock scenario** selects Mixed overview, Production, Completed work or
+Risk & blocked work. No simulated task progresses automatically. The
+Completed count is a count of completed agents in the current example,
+not a cumulative XP/score. Initial mixed state includes a quiet success
+marker; switch from Production to Completed work to see the one-shot
+1.6-second pixel sparkle burst. Re-selecting an office does not replay it.
+Amber cycling dots show activity, not completion percentage. A persistent
+mint check means success; a red exclamation means failure; a copper lock
+means budget blocked; violet paper means review; blue hourglass means
+waiting; grey pause means paused. Idle/offline offices have no signal.
+Signals are anchored to the office workstation, independent of the local
+walking demonstration and rendered independently of day/night or weather.
+No real backend events, approved artifacts or provider executions are
+asserted; these examples do not authorize anything.
+**Status signals** hides the office overlays independently of Room labels.
+The directory, room details and summary remain accessible textual state
+views. Disabling Animation cancels bursts and keeps static symbols, including
+on future scenario changes. Original atlas, geometry, doors and weather
+remain unchanged. Real handoff/success events must be wired to the backend
+contract later; there is no automatic handoff or live task transition.

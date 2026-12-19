@@ -6,7 +6,7 @@ import motionUrl from '../../../../assets/factory/art/characters/cozy-motion.png
 import { studioGeometry as plan } from './factoryMap'
 import { buildComposition, placementDepth } from './studioComposition'
 import type { Placement } from './studioComposition'
-import type { AgentSnapshot, AgentStatus } from '../domain/snapshot'
+import type { AgentSnapshot } from '../domain/snapshot'
 import { corners, extent, project } from './isometric'
 import type { Bounds, Point } from './isometric'
 import { fitCamera, resizeCamera, transformCamera, panCamera, screenToWorld } from './camera'
@@ -26,6 +26,8 @@ import type { GlowRaster } from './fixtureLighting'
 import { weatherLighting } from './weather'
 import type { WeatherKind } from './weather'
 import { WeatherRenderer } from './weatherRenderer'
+import { statusColors } from './statusEffects'
+import { StatusRenderer } from './statusRenderer'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -36,10 +38,7 @@ const world = { x: groundExtent.x - 16, y: groundExtent.y - 72,
 const composition = buildComposition(plan)
 const frames = materialAtlas.frames as Record<string, {pivot:{x:number;y:number}}>
 type DepthSurface = HitSurface & { depth:number; order?:number }
-const statusColors: Record<AgentStatus, number> = {
-  idle: 0x70b7f4, working: 0xffcd82, awaiting_review: 0xb9a1ff,
-  failed: 0xff737d, offline: 0x647d97, paused: 0xaabbd0, budget_blocked: 0xff737d,
-}
+
 
 export class StudioScene extends Phaser.Scene {
   private selection?: Phaser.GameObjects.Graphics
@@ -73,6 +72,8 @@ export class StudioScene extends Phaser.Scene {
   private fixtureTextures=new Set<string>()
   private weather:WeatherKind='clear'
   private weatherRenderer?:WeatherRenderer
+  private statusRenderer?:StatusRenderer
+  private showSignals=true
 
   constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void, private readonly onDemoPhase: (phase: DemoPose['phase']|'blocked') => void) {
     super('studio')
@@ -124,6 +125,10 @@ export class StudioScene extends Phaser.Scene {
       if(item.kind==='character'&&item.roomId)this.characterSurfaces.set(item.roomId,surface)
       }
     }
+    this.statusRenderer=new StatusRenderer(this,new Map([...this.characterHomes].map(([id,home])=>[id,project(home.x,home.y,tile)])))
+    this.statusRenderer.setMotion(this.motionEnabled)
+    this.statusRenderer.setShown(this.showSignals)
+    this.statusRenderer.setSnapshot(this.agents)
     this.selection = this.add.graphics().setDepth(-9000)
     this.labels = this.add.container().setDepth(100000)
     this.surfaces.sort((a,b)=>a.depth-b.depth).reverse()
@@ -148,6 +153,8 @@ export class StudioScene extends Phaser.Scene {
       this.doors.clear()
       this.surfaces = []
       this.labelSurfaces = []
+      this.statusRenderer?.destroy()
+      this.statusRenderer=undefined
       this.weatherRenderer?.destroy()
       this.weatherRenderer=undefined
       this.lightingRenderer?.destroy()
@@ -314,9 +321,15 @@ export class StudioScene extends Phaser.Scene {
   }
 
   setSnapshot(agents: readonly AgentSnapshot[], selectedId: string | null) {
+    const previous=this.agents
     this.agents = agents
     this.selectedId = selectedId
-    if (this.ready) this.redraw()
+    if (this.ready) {
+      // In particular, an offline agent must not freeze in a former work cel.
+      for(const agent of agents)if(agent.id!==this.demo?.agentId&&previous.find(a=>a.id===agent.id)?.status!==agent.status)this.restoreCharacter(agent.id)
+      this.statusRenderer?.setSnapshot(agents)
+      this.redraw()
+    }
   }
 
   setDoors(states: DoorStates) {
@@ -373,11 +386,14 @@ export class StudioScene extends Phaser.Scene {
 
   setMotionEnabled(enabled: boolean) {
     this.motionEnabled=enabled
+    this.statusRenderer?.setMotion(enabled)
     if(!enabled&&this.ready) {
       this.setDemo(null)
       for(const id of this.characters.keys())this.restoreCharacter(id)
     }
   }
+
+  setSignalsVisible(visible:boolean){this.showSignals=visible;this.statusRenderer?.setShown(visible)}
 
   setSceneVisible(visible: boolean) { this.sceneVisible=visible }
 
@@ -417,6 +433,7 @@ export class StudioScene extends Phaser.Scene {
     const dt=Math.min(100,Math.max(0,delta))
     this.elapsed+=dt
     this.weatherRenderer?.update(dt)
+    this.statusRenderer?.update(dt)
     let i=0
     for(const [id,sprite] of this.characters) {
       if(this.demo?.agentId===id)continue

@@ -1,4 +1,4 @@
-export type AgentStatus = 'idle' | 'working' | 'awaiting_review' | 'failed' | 'offline' | 'paused' | 'budget_blocked'
+export type AgentStatus = 'idle' | 'working' | 'waiting' | 'success' | 'awaiting_review' | 'failed' | 'offline' | 'paused' | 'budget_blocked'
 export interface AgentSnapshot {
   id: string
   name: string
@@ -14,12 +14,13 @@ export interface FactorySnapshot {
   agents: readonly AgentSnapshot[]
 }
 export const statusLabels: Record<AgentStatus, string> = {
-  idle: 'Idle', working: 'Working', awaiting_review: 'Review required',
+  idle: 'Idle', working: 'Working', waiting: 'Waiting', success: 'Completed', awaiting_review: 'Review required',
   failed: 'Failed', offline: 'Offline', paused: 'Paused', budget_blocked: 'Budget blocked',
 }
 export function summarize(snapshot: FactorySnapshot) {
   return {
     working: snapshot.agents.filter(a => a.status === 'working').length,
+    completed: snapshot.agents.filter(a => a.status === 'success').length,
     reviews: snapshot.agents.filter(a => a.status === 'awaiting_review').length,
     issues: snapshot.agents.filter(a => a.status === 'failed' || a.status === 'budget_blocked').length,
   }

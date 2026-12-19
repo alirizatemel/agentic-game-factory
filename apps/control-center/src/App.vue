@@ -3,6 +3,8 @@ import { computed, ref, nextTick } from 'vue'
 import StudioViewport from './scene/StudioViewport.vue'
 import MaterialPreview from './art/MaterialPreview.vue'
 import { mockSnapshot } from './data/mock'
+import { MOCK_SCENARIOS, mockScenario } from './domain/mockScenarios'
+import type { MockScenario } from './domain/mockScenarios'
 import { findAgent, formatCost, statusLabels, summarize } from './domain/snapshot'
 import { studioGeometry as plan } from './scene/factoryMap'
 import { initialDoors, toggleDoor } from './scene/doors'
@@ -11,11 +13,12 @@ import { buildComposition } from './scene/studioComposition'
 import { planDemo, doorReserved } from './scene/agentMotion'
 import type { DemoPlan, DemoPose } from './scene/agentMotion'
 const composition=buildComposition(plan)
-const snapshot = mockSnapshot
-const summary = summarize(snapshot)
+const scenario = ref<MockScenario>('mixed')
+const snapshot = computed(() => mockScenario(mockSnapshot,scenario.value))
+const summary = computed(() => summarize(snapshot.value))
 const selectedId = ref<string | null>(null)
 const showMaterials = ref(false)
-const selected = computed(() => findAgent(snapshot, selectedId.value))
+const selected = computed(() => findAgent(snapshot.value, selectedId.value))
 const selectedRoom = computed(() => plan.rooms.find(room => room.id === selectedId.value))
 const sharedRooms = plan.rooms.filter(room => room.kind !== 'agent')
 const doors = ref(initialDoors(plan))
@@ -23,19 +26,23 @@ const doorMessage = ref('')
 const motionEnabled = ref(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 const demo = ref<DemoPlan|null>(null)
 const demoMessage=ref('')
+function changeScenario(){
+  if(demo.value)stopDemo()
+  demoMessage.value=''
+}
 function startDemo(id:string) {
   if(!motionEnabled.value||demo.value)return
   const result=planDemo(plan,composition,id,doors.value)
   if(!result.ok){
     demoMessage.value=result.reason==='closed'
-      ? 'Open the '+result.doors.map(id=>roomName(plan.rooms.find(r=>r.id===id)!,snapshot.agents)).join(' and ')+' door'+(result.doors.length>1?'s':'')+' first.'
+      ? 'Open the '+result.doors.map(id=>roomName(plan.rooms.find(r=>r.id===id)!,snapshot.value.agents)).join(' and ')+' door'+(result.doors.length>1?'s':'')+' first.'
       : 'No clear route to Director Review.'
     return
   }
   demo.value=result.plan
   demoMessage.value='Demo: '+agentName(id)+' walking to Director Review.'
 }
-function agentName(id:string){return snapshot.agents.find(a=>a.id===id)?.name??id}
+function agentName(id:string){return snapshot.value.agents.find(a=>a.id===id)?.name??id}
 function stopDemo(){
   if(!demo.value)return
   const name=agentName(demo.value.agentId)
@@ -60,11 +67,11 @@ function changeDoor(id: string) {
   const room=plan.rooms.find(r=>r.id===id)
   if(!room)return
   if(doorReserved(demo.value,id)&&doors.value[id]==='open'){
-    doorMessage.value=roomName(room,snapshot.agents)+' door stays open until the demo returns.'
+    doorMessage.value=roomName(room,snapshot.value.agents)+' door stays open until the demo returns.'
     return
   }
   doors.value=toggleDoor(plan,doors.value,id)
-  doorMessage.value=roomName(room,snapshot.agents)+' door '+(doors.value[id]==='open'?'opened':'closed')+'.'
+  doorMessage.value=roomName(room,snapshot.value.agents)+' door '+(doors.value[id]==='open'?'opened':'closed')+'.'
 }
 const detailHeading = ref<HTMLElement | null>(null)
 let previousFocus: HTMLElement | null = null
@@ -91,6 +98,7 @@ async function closeDetail() {
     </header>
     <section class="metrics" aria-label="Mock operation summary">
       <div><span>Working</span><strong>{{ summary.working }}</strong></div>
+      <div><span>Completed</span><strong class="completed-total">{{ summary.completed }}</strong></div>
       <div><span>Reviews</span><strong>{{ summary.reviews }}</strong></div>
       <div><span>Issues</span><strong>{{ summary.issues }}</strong></div>
       <div><span>Recorded cost</span><strong>{{ formatCost(snapshot.recordedCostUsd) }}</strong></div>
@@ -103,7 +111,14 @@ async function closeDetail() {
         </div>
         <MaterialPreview v-if="showMaterials" />
         <div v-show="!showMaterials">
-        <p class="eyebrow">Factory floor</p><h2 id="scene-title">Studio scene</h2>
+        <div class="studio-heading">
+          <div><p class="eyebrow">Factory floor</p><h2 id="scene-title">Studio scene</h2></div>
+          <label class="scenario-control">Mock scenario
+            <select v-model="scenario" aria-label="Mock scenario" @change="changeScenario">
+              <option v-for="(label,key) in MOCK_SCENARIOS" :key="key" :value="key">{{ label }}</option>
+            </select>
+          </label>
+        </div>
         <StudioViewport :agents="snapshot.agents" :selected-id="selectedId" :doors="doors" :motion-enabled="motionEnabled" :demo="demo" :scene-visible="!showMaterials" :demo-message="demoMessage" @select="selectRoom" @toggle-door="changeDoor" @motion="changeMotion" @stop-demo="stopDemo" @demo-phase="onDemoPhase" />
         <p class="door-message" role="status" aria-live="polite">{{ doorMessage }}</p>
         <h2>Agent directory</h2>
@@ -128,7 +143,7 @@ async function closeDetail() {
         <h2 id="agent-heading" ref="detailHeading" tabindex="-1">{{ roomName(selectedRoom,snapshot.agents) }}</h2>
         <template v-if="selected">
           <p class="status" :data-status="selected.status">{{ statusLabels[selected.status] }}</p>
-          <h3>Current task</h3><p>{{ selected.currentTask ?? 'No task' }}</p>
+          <h3>{{ selected.status === 'success' ? 'Last completed task' : 'Current task' }}</h3><p>{{ selected.currentTask ?? 'No task' }}</p>
         </template>
         <p v-else-if="selectedRoom.kind === 'director'">Reserved for director reviews and approvals.</p>
         <p v-else-if="selectedRoom.kind === 'support'">Reserved for infrastructure and build support.</p>
@@ -145,6 +160,6 @@ async function closeDetail() {
         <p class="muted">Door changes and motion are local demos. Execution and approvals are not connected.</p>
       </aside>
     </main>
-    <footer>Foundation UI · Step 16 · Offline by default · No paid provider calls</footer>
+    <footer>Foundation UI · Step 17 · Offline by default · No paid provider calls</footer>
   </div>
 </template>

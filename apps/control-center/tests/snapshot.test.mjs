@@ -7,6 +7,6 @@ const fixture = { schemaVersion:1, mode:'mock', projectName:'Demo', cursor:0, re
   {id:'c',name:'C',status:'budget_blocked',currentTask:null},
   {id:'d',name:'D',status:'offline',currentTask:null},
 ]}
-test('summary reflects states',()=>assert.deepEqual(summarize(fixture),{working:1,reviews:1,issues:1}))
+test('summary reflects states',()=>assert.deepEqual(summarize(fixture),{working:1,completed:0,reviews:1,issues:1}))
 test('missing cost is not zero',()=>{assert.equal(formatCost(null),'Unknown');assert.equal(formatCost(0),'$0.00')})
 test('selection handles unknown and null',()=>{assert.equal(findAgent(fixture,'a')?.name,'A');assert.equal(findAgent(fixture,'missing'),undefined);assert.equal(findAgent(fixture,null),undefined)})

@@ -19,6 +19,7 @@ const weather=ref<WeatherKind>('clear')
 const ready = ref(false)
 const failed = ref(false)
 const showLabels = ref(true)
+const showSignals=ref(true)
 const zoom = ref(1)
 const minZoom = ref(1)
 const lightingChoice=ref<'local'|keyof typeof LIGHTING_PRESETS|'custom'>('local')
@@ -89,6 +90,7 @@ onBeforeUnmount(() => {
   game = undefined
   scene = undefined
 })
+function toggleSignals(){showSignals.value=!showSignals.value;scene?.setSignalsVisible(showSignals.value)}
 function toggleLabels() {
   showLabels.value = !showLabels.value
   scene?.setLabelsVisible(showLabels.value)
@@ -147,6 +149,7 @@ function onKey(event: KeyboardEvent) {
       <output class="camera-zoom" aria-label="Native pixel zoom">{{ Math.round(zoom * 100) }}%</output>
       <button type="button" :disabled="!ready" @click="scene?.resetView()">Fit view</button>
       <button type="button" :disabled="!ready" :aria-pressed="showLabels" @click="toggleLabels">Room labels</button>
+      <button type="button" :disabled="!ready" :aria-pressed="showSignals" @click="toggleSignals">Status signals</button>
       <button type="button" :disabled="!ready" :aria-pressed="motionEnabled" @click="emit('motion',!motionEnabled)">Animation</button>
       <button v-if="demo" type="button" @click="emit('stopDemo')">Stop demo</button>
       <span>Scroll or pinch to zoom · Drag to pan</span>
@@ -168,6 +171,15 @@ function onKey(event: KeyboardEvent) {
       <output class="lighting-time" aria-label="Studio lighting time">{{lightingChoice==='local'?'Local':'Preview'}} · {{lightingLabel}}</output>
     </div>
     <WeatherControls @weather="weather=$event" />
+    <div v-if="showSignals" class="signal-legend" aria-label="Office status signals">
+      <span><i data-signal="working" aria-hidden="true">•••</i> Working</span>
+      <span><i data-signal="success" aria-hidden="true">✓</i> Completed</span>
+      <span><i data-signal="awaiting_review" aria-hidden="true">▤</i> Review required</span>
+      <span><i data-signal="failed" aria-hidden="true">!</i> Failed</span>
+      <span><i data-signal="budget_blocked" aria-hidden="true">▣</i> Budget blocked</span>
+      <span><i data-signal="waiting" aria-hidden="true">⌛</i> Waiting</span>
+      <span><i data-signal="paused" aria-hidden="true">Ⅱ</i> Paused</span>
+    </div>
     <div class="studio-canvas-wrap">
       <div ref="host" class="studio-canvas" :class="{ dragging, 'door-hover': doorHover && !dragging }" role="region" tabindex="0" aria-label="Interactive studio map. Arrow keys pan, plus and minus zoom, Home fits the map. Click a door to toggle it, or a room to inspect it. Use the room directory for keyboard-accessible door controls." @keydown="onKey"
         @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp"
