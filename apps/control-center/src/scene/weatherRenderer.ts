@@ -6,6 +6,8 @@ import { placementDepth } from './studioComposition'
 import { gardenParticles, gardenSurface, windowWeather } from './weatherArt'
 import type { Raster } from './weatherArt'
 import type { WeatherKind } from './weather'
+import { gardenSnowCap, isGardenProp, rotateOffset, stormAngle } from './gardenPropWeather'
+import type { GardenPropFrame } from './gardenPropWeather'
 
 /** Native-pixel effects; all display objects are visual-only, never hit surfaces. */
 export class WeatherRenderer {
@@ -18,6 +20,7 @@ export class WeatherRenderer {
   private bands=new Map<number,Phaser.GameObjects.Graphics>()
   private textures:string[]=[]
   private water=new Set<string>()
+  private props:{frame:GardenPropFrame;sprite:Phaser.GameObjects.Image;snow:Phaser.GameObjects.Image;seed:number;followers:{image:Phaser.GameObjects.Image;x:number;y:number;angle:number}[]}[]=[]
   constructor(private scene:Phaser.Scene,private plan:StudioGeometry,composition:readonly Placement[]){
     for(const p of composition)if(p.frame==='garden-water')this.water.add(Math.floor(p.x)+','+Math.floor(p.y))
     for(const garden of plan.gardens){
@@ -61,6 +64,32 @@ export class WeatherRenderer {
     entry.sprites.push(this.scene.add.image(sprite.x,sprite.y,key).setOrigin(sprite.originX,sprite.originY)
       .setDepth(placementDepth(item)+.1).setVisible(false))
   }
+  addProp(item:Placement,sprite:Phaser.GameObjects.Image,followers:Phaser.GameObjects.Image[]=[]){
+    if(!isGardenProp(item))return
+    const key='weather:snow:'+item.frame
+    if(!this.scene.textures.exists(key)){
+      const source=this.scene.textures.get('studio-materials'),f=source.get(item.frame)
+      const scratch=document.createElement('canvas');scratch.width=f.cutWidth;scratch.height=f.cutHeight
+      const ctx=scratch.getContext('2d',{willReadFrequently:true})!
+      ctx.drawImage(source.getSourceImage() as CanvasImageSource,f.cutX,f.cutY,f.cutWidth,f.cutHeight,0,0,f.cutWidth,f.cutHeight)
+      this.paint(this.createTexture(key,f.cutWidth,f.cutHeight),gardenSnowCap(item.frame,
+        {width:f.cutWidth,height:f.cutHeight,pixels:ctx.getImageData(0,0,f.cutWidth,f.cutHeight).data}))
+    }
+    const snow=this.scene.add.image(sprite.x,sprite.y,key).setOrigin(sprite.originX,sprite.originY)
+      .setDepth(placementDepth(item)+.05).setVisible(false)
+    this.props.push({frame:item.frame,sprite,snow,seed:(item.x*1.7+item.y*.9)%6.28,
+      followers:followers.map(image=>({image,x:image.x-sprite.x,y:image.y-sprite.y,angle:image.rotation}))})
+  }
+  private swayProps(storm:boolean){
+    for(const {frame,sprite,seed,followers} of this.props){
+      const radians=(storm?stormAngle(frame,this.elapsed,seed):0)*Math.PI/180
+      sprite.setRotation(radians)
+      for(const {image,x,y,angle} of followers){
+        const offset=rotateOffset(x,y,radians)
+        image.setPosition(sprite.x+offset.x,sprite.y+offset.y).setRotation(angle+radians)
+      }
+    }
+  }
   setLightPower(power:number){
     this.lampPower=power
     this.applyLightPower()
@@ -70,9 +99,12 @@ export class WeatherRenderer {
     const groundAlpha=1-this.lampPower*(this.kind==='snow'?.37:this.kind==='fog'?.25:0)
     for(const {sprite} of this.grounds)sprite.setAlpha(groundAlpha)
     for(const entry of this.windows.values())for(const sprite of entry.sprites)sprite.setAlpha(1-this.lampPower*.20)
+    for(const {snow} of this.props)snow.setAlpha(1-this.lampPower*.30)
   }
   setWeather(kind:WeatherKind){
     this.kind=kind;this.elapsed=0;this.lastFrame=-1
+    this.swayProps(false)
+    for(const {snow} of this.props)snow.setVisible(kind==='snow')
     for(const {garden,sprite,texture} of this.grounds){
       const visible=kind!=='clear'&&kind!=='cloudy';sprite.setVisible(visible)
       if(visible)this.paint(texture,gardenSurface(garden,this.plan.tile,kind,(x,y)=>this.water.has(Math.floor(x)+','+Math.floor(y))))
@@ -84,6 +116,7 @@ export class WeatherRenderer {
   update(delta:number){
     if(this.kind!=='rain'&&this.kind!=='snow'&&this.kind!=='storm')return
     this.elapsed+=Math.min(100,Math.max(0,delta))
+    if(this.kind==='storm')this.swayProps(true)
     // Weather cels at 12.5 fps, deliberate native pixel animation.
     const frame=Math.floor(this.elapsed/80)
     if(frame!==this.lastFrame){this.lastFrame=frame;this.render()}
@@ -128,6 +161,6 @@ export class WeatherRenderer {
   }
   destroy(){
     for(const key of this.textures)this.scene.textures.remove(key)
-    this.textures=[];this.bands.clear();this.windows.clear();this.grounds=[]
+    this.textures=[];this.bands.clear();this.windows.clear();this.grounds=[];this.props=[]
   }
 }

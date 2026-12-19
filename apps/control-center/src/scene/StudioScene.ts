@@ -104,7 +104,8 @@ export class StudioScene extends Phaser.Scene {
       const sprite=this.add.image(point.x,point.y,'studio-materials',item.frame)
         .setOrigin(pivot.x,pivot.y).setDepth(placementDepth(item))
       this.registerLight(sprite,'studio-materials',groupForPlacement(item))
-      if(isFixture(item.frame))this.createFixtureLights(item,point,sprite)
+      const fixtureFollowers=isFixture(item.frame)?this.createFixtureLights(item,point,sprite):undefined
+      this.weatherRenderer.addProp(item,sprite,fixtureFollowers)
       if(item.kind==='window')this.weatherRenderer.addWindow(item,sprite)
       if(item.kind==='character' && item.roomId) { this.characters.set(item.roomId,sprite);this.characterHomes.set(item.roomId,item) }
       if(item.kind==='door' && item.roomId && item.direction) this.doors.set(item.roomId,{sprite,axis:item.direction})
@@ -285,6 +286,7 @@ export class StudioScene extends Phaser.Scene {
       if(!key)return
       const image=this.add.image(x,y,key).setOrigin(ox,oy).setDepth(z)
       this.fixtureLights.push({image,strength})
+      return image
     }
     if(bounds){
       // Floor illumination is clipped to the room or garden and always
@@ -294,8 +296,8 @@ export class StudioScene extends Phaser.Scene {
     }
     const haloX=point.x+spec.emitter.x-sprite.displayOriginX
     const haloY=point.y+spec.emitter.y-sprite.displayOriginY
-    add(this.fixtureTexture('fixture-halo:'+frame,()=>fixtureHalo(frame)),haloX,haloY,depth-.1,spec.haloAlpha)
-    add(this.fixtureTexture('fixture-core:'+frame,()=>{
+    const halo=add(this.fixtureTexture('fixture-halo:'+frame,()=>fixtureHalo(frame)),haloX,haloY,depth-.1,spec.haloAlpha)
+    const core=add(this.fixtureTexture('fixture-core:'+frame,()=>{
       const source=this.textures.get('studio-materials'),f=source.get(frame)
       const scratch=document.createElement('canvas')
       scratch.width=f.cutWidth;scratch.height=f.cutHeight
@@ -303,6 +305,7 @@ export class StudioScene extends Phaser.Scene {
       ctx.drawImage(source.getSourceImage() as CanvasImageSource,f.cutX,f.cutY,f.cutWidth,f.cutHeight,0,0,f.cutWidth,f.cutHeight)
       return fixtureCore(f.cutWidth,f.cutHeight,ctx.getImageData(0,0,f.cutWidth,f.cutHeight).data)
     }),point.x,point.y,depth+.1,.94,sprite.originX,sprite.originY)
+    return [halo,core].filter((image):image is Phaser.GameObjects.Image=>!!image)
   }
 
   setLabelsVisible(visible: boolean) {

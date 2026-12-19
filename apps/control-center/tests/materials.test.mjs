@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { inflateSync } from 'node:zlib'
 import { windowWeather } from '../src/scene/weatherArt.ts'
+import { gardenSnowCap } from '../src/scene/gardenPropWeather.ts'
 
 const root = new URL('../../../assets/factory/art/', import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL('studio-materials.json', root)))
@@ -273,5 +274,29 @@ test('actual approved window masks confine every weather pixel to glazing on bot
       }
     }
     assert.deepEqual(pixels,original)
+  }
+})
+
+test('garden snow caps coat approved top surfaces without hiding silhouettes or lantern glass',()=>{
+  for(const id of ['plant-pot','bench-garden','garden-stone','garden-lantern']){
+    const f=byId(id),source={width:f.width,height:f.height,pixels:new Uint8ClampedArray(f.width*f.height*4)}
+    for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){
+      const i=((f.y+y)*decoded.width+f.x+x)*4
+      source.pixels.set(decoded.out.subarray(i,i+4),(y*f.width+x)*4)
+    }
+    const cap=gardenSnowCap(id,source),colors=new Set()
+    let count=0,opaque=0
+    for(let i=0;i<source.pixels.length;i+=4){
+      if(source.pixels[i+3])opaque++
+      if(!cap.pixels[i+3])continue
+      count++;assert.equal(source.pixels[i+3],255)
+      colors.add(cap.pixels.slice(i,i+3).join(','))
+      const y=Math.floor(i/4/f.width)
+      if(id==='garden-lantern'){assert.ok(y<20||y>=24&&y<=31||y>=41&&y<=49);assert.ok(![185,231].includes(source.pixels[i]))}
+      if(id==='plant-pot')assert.ok(y<=37)
+    }
+    assert.ok(count>=75&&count<opaque*.6,id+' coverage '+count)
+    assert.ok(colors.size>=2,id+' tonal shading')
+    assert.deepEqual(cap,gardenSnowCap(id,source))
   }
 })

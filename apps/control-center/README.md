@@ -215,7 +215,11 @@ lighting, and lamp intensity still follows the clock. Snow and rain fall
 only over the two projected garden footprints, with native-pixel snow
 cover, wet paving, ripples, and pond treatment. Fog is a localized soft
 mist; cloud and storm palettes darken exterior light. Storm has heavier
-rain, deliberately no flashing lightning. Existing window-mask sprites
+rain, deliberately no flashing lightning. Snow caps coat exposed surfaces
+of all 24 garden props (plants, benches, stones, lanterns), excluding indoor
+furniture. Storm gusts sway the same props around their fixed ground pivots;
+plants sway most, benches and stones least. Lantern halos and cores follow
+the motion while floor light stays anchored. Existing window-mask sprites
 confine rain trails, condensation and frost to the glass. Weather is
 visual only, does not affect room selection/doors/navigation, and pauses
 with the Animation toggle (including reduced-motion default). Weather

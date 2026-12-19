@@ -9,6 +9,7 @@ import { WEATHER_KINDS, weatherFromCode, weatherLighting } from '../src/scene/we
 import { gardenParticles, gardenSurface, windowWeather } from '../src/scene/weatherArt.ts'
 import { parseCities, parseCurrentWeather, searchCities, readCityWeather, WEATHER_REFRESH_MS } from '../src/weather/weatherService.ts'
 const plan=decodeGeometry(JSON.parse(readFileSync(new URL('../../../assets/factory/factory-studio.tmj',import.meta.url))))
+import { isGardenProp, stormAngle, rotateOffset } from '../src/scene/gardenPropWeather.ts'
 test('documented WMO codes map safely to six weather conditions',()=>{
   const groups={clear:[0,1],cloudy:[2,3],fog:[45,48],rain:[51,53,55,56,57,61,63,65,66,67,80,81,82],snow:[71,73,75,77,85,86],storm:[95,96,99]}
   for(const [kind,codes] of Object.entries(groups))for(const code of codes)assert.equal(weatherFromCode(code),kind)
@@ -96,4 +97,37 @@ test('explicit city requests use only free service endpoints, no account or API 
   assert.equal(WEATHER_REFRESH_MS,900000)
   await assert.rejects(readCityWeather(cities[0],controller.signal,async()=>({ok:false})))
   await assert.rejects(searchCities('',controller.signal,fetcher))
+})
+
+test('outdoor prop weather includes all 24 garden objects but no indoor furniture',()=>{
+  const placements=buildComposition(plan)
+  const props=placements.filter(isGardenProp)
+  assert.equal(props.length,24)
+  assert.equal(props.filter(p=>p.frame==='garden-lantern').length,4)
+  assert.equal(props.filter(p=>p.frame==='bench-garden').length,3)
+  assert.equal(props.filter(p=>p.frame==='garden-stone').length,4)
+  assert.equal(props.filter(p=>p.frame==='plant-pot').length,13)
+  assert.ok(placements.some(p=>p.kind==='furniture'&&p.frame==='plant-pot'))
+  assert.ok(props.every(p=>plan.gardens.some(g=>contains(g,p))))
+})
+test('storm gusts start at rest, move smoothly and vary by object mass without moving the pivot',()=>{
+  const frames=['plant-pot','garden-lantern','bench-garden','garden-stone'],peaks=[]
+  for(const frame of frames){
+    assert.equal(stormAngle(frame,0,0),0)
+    let max=0,min=0,previous=0
+    for(let t=16;t<=10000;t+=16){
+      const value=stormAngle(frame,t,2.4)
+      assert.ok(Math.abs(value-previous)<.8)
+      max=Math.max(max,value);min=Math.min(min,value);previous=value
+    }
+    assert.ok(max>0&&min<0)
+    peaks.push(max)
+  }
+  assert.ok(peaks[0]>peaks[1]&&peaks[1]>peaks[2]&&peaks[2]>peaks[3])
+  assert.ok(peaks[0]<8)
+  assert.notEqual(stormAngle('plant-pot',1000,0),stormAngle('plant-pot',1000,3))
+  assert.deepEqual(rotateOffset(0,0,.1),{x:0,y:0})
+  assert.deepEqual(rotateOffset(4,-32,0),{x:4,y:-32})
+  const offset=rotateOffset(4,-32,.1)
+  assert.ok(Math.abs(Math.hypot(offset.x,offset.y)-Math.hypot(4,32))<1e-9)
 })
