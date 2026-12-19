@@ -6,9 +6,10 @@ import { StudioScene } from './StudioScene'
 import { MAX_ZOOM, ZOOM_STEP, wheelZoomFactor } from './camera'
 import { CameraGesture } from './cameraGesture'
 import type { Point } from './isometric'
+import type { DoorStates } from './doors'
 
-const props = defineProps<{ agents: readonly AgentSnapshot[]; selectedId: string | null }>()
-const emit = defineEmits<{ select: [id: string] }>()
+const props = defineProps<{ agents: readonly AgentSnapshot[]; selectedId: string | null; doors: DoorStates }>()
+const emit = defineEmits<{ select: [id: string]; toggleDoor: [id: string] }>()
 const host = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
 const failed = ref(false)
@@ -17,6 +18,7 @@ const zoom = ref(1)
 const minZoom = ref(1)
 const gesture = new CameraGesture()
 const dragging = ref(false)
+const doorHover = ref(false)
 let game: Phaser.Game | undefined
 let scene: StudioScene | undefined
 let observer: ResizeObserver | undefined
@@ -26,8 +28,9 @@ onMounted(() => {
   if (!element) return
   try {
     scene = new StudioScene(id => emit('select', id), () => { ready.value = true }, () => { failed.value = true },
-      view => { zoom.value = view.zoom; minZoom.value = view.minZoom })
+      view => { zoom.value = view.zoom; minZoom.value = view.minZoom }, id => emit('toggleDoor', id))
     scene.setSnapshot(props.agents, props.selectedId)
+    scene.setDoors(props.doors)
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: element, scene,
       width: Math.max(1, element.clientWidth), height: Math.max(1, element.clientHeight),
@@ -45,6 +48,7 @@ onMounted(() => {
   }
 })
 watch(() => [props.agents, props.selectedId] as const, ([agents, id]) => scene?.setSnapshot(agents, id))
+watch(() => props.doors, states => scene?.setDoors(states))
 onBeforeUnmount(() => {
   gesture.reset()
   observer?.disconnect()
@@ -66,10 +70,12 @@ function onPointerDown(event: PointerEvent) {
   host.value.setPointerCapture(event.pointerId)
   gesture.begin(event.pointerId, screenPoint(event))
   dragging.value = gesture.active
+  doorHover.value = false
 }
 function onPointerMove(event: PointerEvent) {
   const change = gesture.move(event.pointerId, screenPoint(event))
   if (change) scene?.zoomBy(change.factor, change.from, change.to)
+  if (!gesture.active && event.pointerType === 'mouse') doorHover.value = !!scene?.doorAt(screenPoint(event))
 }
 function onPointerUp(event: PointerEvent) {
   const p = screenPoint(event)
@@ -82,10 +88,12 @@ function onPointerUp(event: PointerEvent) {
 function onPointerCancel(event: PointerEvent) {
   gesture.cancel(event.pointerId)
   dragging.value = gesture.active
+  doorHover.value = false
 }
 function onWheel(event: WheelEvent) {
   if (!ready.value || !event.deltaY || event.ctrlKey || event.metaKey) return
   event.preventDefault()
+  doorHover.value = false
   scene?.zoomBy(wheelZoomFactor(event.deltaY, event.deltaMode, host.value!.clientHeight), screenPoint(event))
 }
 function onKey(event: KeyboardEvent) {
@@ -109,12 +117,12 @@ function onKey(event: KeyboardEvent) {
       <span>Scroll or pinch to zoom · Drag to pan</span>
     </div>
     <div class="studio-canvas-wrap">
-      <div ref="host" class="studio-canvas" :class="{ dragging }" role="region" tabindex="0" aria-label="Interactive studio map. Arrow keys pan, plus and minus zoom, Home fits the map. Click an office or use the agent directory to select an agent." @keydown="onKey"
+      <div ref="host" class="studio-canvas" :class="{ dragging, 'door-hover': doorHover && !dragging }" role="region" tabindex="0" aria-label="Interactive studio map. Arrow keys pan, plus and minus zoom, Home fits the map. Click a door to toggle it, or a room to inspect it. Use the room directory for keyboard-accessible door controls." @keydown="onKey"
         @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp"
-        @pointercancel="onPointerCancel" @lostpointercapture="onPointerCancel" @wheel="onWheel" />
-      <p v-if="failed" class="studio-message" role="status">Unable to start the studio renderer. Use the agent directory below.</p>
+        @pointerleave="doorHover = false" @pointercancel="onPointerCancel" @lostpointercapture="onPointerCancel" @wheel="onWheel" />
+      <p v-if="failed" class="studio-message" role="status">Unable to start the studio renderer. Use the room directory below.</p>
       <p v-else-if="!ready" class="studio-message" role="status">Loading studio…</p>
     </div>
-    <div class="studio-legend"><span>Static studio composition · Door positions are decorative · Mock agent status</span></div>
+    <div class="studio-legend"><span>Click a door to open or close it · Click a room for details · Local demo only</span></div>
   </div>
 </template>

@@ -4,20 +4,35 @@ import StudioViewport from './scene/StudioViewport.vue'
 import MaterialPreview from './art/MaterialPreview.vue'
 import { mockSnapshot } from './data/mock'
 import { findAgent, formatCost, statusLabels, summarize } from './domain/snapshot'
+import { studioGeometry as plan } from './scene/factoryMap'
+import { initialDoors, toggleDoor } from './scene/doors'
+import { roomName } from './scene/roomInteraction'
 const snapshot = mockSnapshot
 const summary = summarize(snapshot)
 const selectedId = ref<string | null>(null)
 const showMaterials = ref(false)
 const selected = computed(() => findAgent(snapshot, selectedId.value))
+const selectedRoom = computed(() => plan.rooms.find(room => room.id === selectedId.value))
+const sharedRooms = plan.rooms.filter(room => room.kind !== 'agent')
+const doors = ref(initialDoors(plan))
+const doorMessage = ref('')
+function changeDoor(id: string) {
+  const room=plan.rooms.find(r=>r.id===id)
+  if(!room)return
+  doors.value=toggleDoor(plan,doors.value,id)
+  doorMessage.value=roomName(room,snapshot.agents)+' door '+(doors.value[id]==='open'?'opened':'closed')+'.'
+}
 const detailHeading = ref<HTMLElement | null>(null)
 let previousFocus: HTMLElement | null = null
-async function selectAgent(id: string) {
+async function selectRoom(id: string) {
+  if (!plan.rooms.some(room => room.id === id)) return
   previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
   selectedId.value = id
   await nextTick()
   detailHeading.value?.focus()
 }
 async function closeDetail() {
+  if (selectedId.value === null) return
   selectedId.value = null
   await nextTick()
   previousFocus?.focus()
@@ -45,24 +60,41 @@ async function closeDetail() {
         <MaterialPreview v-if="showMaterials" />
         <div v-show="!showMaterials">
         <p class="eyebrow">Factory floor</p><h2 id="scene-title">Studio scene</h2>
-        <StudioViewport :agents="snapshot.agents" :selected-id="selectedId" @select="selectAgent" />
+        <StudioViewport :agents="snapshot.agents" :selected-id="selectedId" :doors="doors" @select="selectRoom" @toggle-door="changeDoor" />
+        <p class="door-message" role="status" aria-live="polite">{{ doorMessage }}</p>
         <h2>Agent directory</h2>
         <div class="directory">
-          <button v-for="agent in snapshot.agents" :key="agent.id" type="button" :aria-pressed="selectedId === agent.id" @click="selectAgent(agent.id)">
+          <button v-for="agent in snapshot.agents" :key="agent.id" type="button" :aria-pressed="selectedId === agent.id" @click="selectRoom(agent.id)">
             <strong>{{ agent.name }}</strong><span class="status" :data-status="agent.status">{{ statusLabels[agent.status] }}</span>
           </button>
         </div>
+        <div class="shared-directory">
+          <h2>Shared rooms</h2>
+          <div class="directory">
+            <button v-for="room in sharedRooms" :key="room.id" type="button" :aria-pressed="selectedId === room.id" @click="selectRoom(room.id)">
+              <strong>{{ roomName(room,snapshot.agents) }}</strong><span class="status">{{ room.kind === 'director' ? 'Review room' : 'Support room' }}</span>
+            </button>
+          </div>
+        </div>
         </div>
       </section>
-      <aside v-if="selected && !showMaterials" class="details" aria-labelledby="agent-heading">
+      <aside v-if="selectedRoom && !showMaterials" class="details" aria-labelledby="agent-heading">
         <button type="button" class="close" @click="closeDetail">Close details</button>
-        <p class="eyebrow">Agent details · Mock</p>
-        <h2 id="agent-heading" ref="detailHeading" tabindex="-1">{{ selected.name }}</h2>
-        <p class="status" :data-status="selected.status">{{ statusLabels[selected.status] }}</p>
-        <h3>Current task</h3><p>{{ selected.currentTask ?? 'No task' }}</p>
-        <p class="muted">Read-only fixture. Execution and approvals are not connected.</p>
+        <p class="eyebrow">{{ selectedRoom.kind === 'agent' ? 'Agent office · Mock' : 'Shared room' }}</p>
+        <h2 id="agent-heading" ref="detailHeading" tabindex="-1">{{ roomName(selectedRoom,snapshot.agents) }}</h2>
+        <template v-if="selected">
+          <p class="status" :data-status="selected.status">{{ statusLabels[selected.status] }}</p>
+          <h3>Current task</h3><p>{{ selected.currentTask ?? 'No task' }}</p>
+        </template>
+        <p v-else-if="selectedRoom.kind === 'director'">Reserved for director reviews and approvals.</p>
+        <p v-else-if="selectedRoom.kind === 'support'">Reserved for infrastructure and build support.</p>
+        <div class="room-door">
+          <div><span class="muted">Corridor door</span><strong>{{ doors[selectedRoom.id] === 'open' ? 'Open' : 'Closed' }}</strong></div>
+          <button type="button" @click="changeDoor(selectedRoom.id)">{{ doors[selectedRoom.id] === 'open' ? 'Close door' : 'Open door' }}</button>
+        </div>
+        <p class="muted">Door changes are local to this demo. Execution and approvals are not connected.</p>
       </aside>
     </main>
-    <footer>Foundation UI · Step 12 · No network or paid provider calls</footer>
+    <footer>Foundation UI · Step 13 · No network or paid provider calls</footer>
   </div>
 </template>

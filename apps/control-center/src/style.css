@@ -8,3 +8,4 @@
 .studio-controls button[aria-pressed="true"]{border-color:var(--amber);color:#ffd89a}
 
 .camera-zoom{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;color:#e8edf4}.studio-canvas.dragging{cursor:grabbing}
+.studio-canvas.door-hover{cursor:pointer}.room-door{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;padding:12px;background:#0b1628;border:1px solid var(--border);border-radius:6px}.room-door button{background:#1b2b43;border:1px solid var(--border);border-radius:5px;padding:8px 12px;min-height:44px}.room-door button:hover{border-color:var(--amber)}.room-door strong{display:block;margin-top:4px}.room-door .muted{font-size:12px}.door-message{min-height:20px;color:var(--muted);font-size:13px;margin:0 0 12px}.shared-directory{margin-top:20px}

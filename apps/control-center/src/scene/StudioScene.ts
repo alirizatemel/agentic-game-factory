@@ -5,10 +5,14 @@ import { studioGeometry as plan } from './factoryMap'
 import { buildComposition, placementDepth } from './studioComposition'
 import type { Placement } from './studioComposition'
 import type { AgentSnapshot, AgentStatus } from '../domain/snapshot'
-import { contains, corners, extent, project, unproject } from './isometric'
+import { corners, extent, project } from './isometric'
 import type { Bounds, Point } from './isometric'
 import { fitCamera, resizeCamera, transformCamera, panCamera, screenToWorld } from './camera'
 import type { CameraView } from './camera'
+import { doorFrame, initialDoors } from './doors'
+import type { DoorStates } from './doors'
+import { pickRoomAction, pointInPolygon, roomName } from './roomInteraction'
+import type { HitSurface } from './roomInteraction'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -28,12 +32,16 @@ export class StudioScene extends Phaser.Scene {
   private labels?: Phaser.GameObjects.Container
   private showLabels = true
   private characters = new Map<string, Phaser.GameObjects.Image>()
+  private doorStates = initialDoors(plan)
+  private doors = new Map<string, {sprite: Phaser.GameObjects.Image; axis: 'x'|'y'}>()
+  private surfaces: (HitSurface & { depth: number })[] = []
+  private labelSurfaces: HitSurface[] = []
   private agents: readonly AgentSnapshot[] = []
   private selectedId: string | null = null
   private view?: CameraView
   private ready = false
 
-  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void) {
+  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void) {
     super('studio')
   }
 
@@ -66,10 +74,23 @@ export class StudioScene extends Phaser.Scene {
       const sprite=this.add.image(point.x,point.y,'studio-materials',item.frame)
         .setOrigin(pivot.x,pivot.y).setDepth(placementDepth(item))
       if(item.kind==='character' && item.roomId) this.characters.set(item.roomId,sprite)
+      if(item.kind==='door' && item.roomId && item.direction) this.doors.set(item.roomId,{sprite,axis:item.direction})
+      if(item.kind!=='floor') this.surfaces.push({
+        depth:placementDepth(item), roomId:item.roomId,
+        kind:item.kind==='door'?'door':item.roomId?'room':'other',
+        contains:p=>{
+          const x=Math.floor(p.x-sprite.x+sprite.displayOriginX)
+          const y=Math.floor(p.y-sprite.y+sprite.displayOriginY)
+          return x>=0&&y>=0&&x<sprite.width&&y<sprite.height&&
+            (this.textures.getPixelAlpha(x,y,'studio-materials',sprite.frame.name)??0)>0
+        },
+      })
     }
     this.selection = this.add.graphics().setDepth(-9000)
     this.labels = this.add.container().setDepth(100000)
+    this.surfaces.sort((a,b)=>a.depth-b.depth).reverse()
     this.ready = true
+    this.applyDoors()
     this.redraw()
     this.resetView()
     this.scale.on('resize', this.resizeView, this)
@@ -80,6 +101,9 @@ export class StudioScene extends Phaser.Scene {
       this.selection = undefined
       this.labels = undefined
       this.characters.clear()
+      this.doors.clear()
+      this.surfaces = []
+      this.labelSurfaces = []
     })
     this.onReady()
   }
@@ -95,6 +119,9 @@ export class StudioScene extends Phaser.Scene {
     g.fillStyle(0x26394e).fillPoints([pt(a),pt(b),pt(b,0,-12),pt(a,0,-12)],true)
     g.fillStyle(0x53677b).fillPoints([pt(a,0,-12),pt(b,0,-12),pt(b,axis?3:-3,-14),pt(a,axis?3:-3,-14)],true)
     g.lineStyle(1,0x162439).lineBetween(a.x,a.y,b.x,b.y)
+    const face=[pt(a),pt(b),pt(b,0,-12),pt(a,0,-12)]
+    const top=[pt(a,0,-12),pt(b,0,-12),pt(b,axis?3:-3,-14),pt(a,axis?3:-3,-14)]
+    this.surfaces.push({kind:'other',depth:placementDepth(item),contains:p=>pointInPolygon(p,face)||pointInPolygon(p,top)})
   }
 
   setLabelsVisible(visible: boolean) {
@@ -108,12 +135,28 @@ export class StudioScene extends Phaser.Scene {
     if (this.ready) this.redraw()
   }
 
+  setDoors(states: DoorStates) {
+    this.doorStates = states
+    if(this.ready) this.applyDoors()
+  }
+
+  private applyDoors() {
+    for(const [id,{sprite,axis}] of this.doors){
+      const frame=doorFrame(this.doorStates[id]??'closed',axis)
+      if(sprite.frame.name!==frame) {
+        const pivot=frames[frame].pivot
+        sprite.setFrame(frame).setOrigin(pivot.x,pivot.y)
+      }
+    }
+  }
+
   private redraw() {
     const g = this.selection
     const labels = this.labels
     if (!g || !labels) return
     g.clear()
     labels.removeAll(true)
+    this.labelSurfaces = []
     for (const room of plan.rooms) {
       const b = room.bounds
       const agent = this.agents.find(a => a.id === room.id)
@@ -124,7 +167,7 @@ export class StudioScene extends Phaser.Scene {
       }
       const character=this.characters.get(room.id)
       if(character) character.setAlpha(agent?.status === 'offline' ? .66 : 1)
-      const name = agent?.name ?? (room.id === 'review' ? 'Director Review' : room.id === 'server' ? 'Infrastructure' : room.id)
+      const name = roomName(room,this.agents)
       const color=agent?statusColors[agent.status]:0xaabbd0
       const label = this.add.text(p.x,p.y,name,{
         fontFamily:'Arial, sans-serif',fontSize:'17px',color:'#e8edf4',
@@ -133,6 +176,7 @@ export class StudioScene extends Phaser.Scene {
       }).setOrigin(.5)
       const dot=this.add.graphics().fillStyle(color,1).fillCircle(p.x-label.width/2+6,p.y,3.5)
       labels.add([label,dot])
+      this.labelSurfaces.unshift({kind:'room',roomId:room.id,contains:p=>label.getBounds().contains(p.x,p.y)})
     }
     for (const garden of plan.gardens) {
       const p = project(garden.x + garden.width / 2, garden.y + garden.height / 2, tile)
@@ -173,11 +217,24 @@ export class StudioScene extends Phaser.Scene {
     this.applyView(panCamera(this.view, world, dx, dy))
   }
 
+  private actionAt(p: Point) {
+    if (!this.ready || !this.view) return null
+    const point=screenToWorld(this.view,p)
+    if(this.showLabels) {
+      const label=this.labelSurfaces.find(s=>s.contains(point))
+      if(label?.roomId) return {type:'room',roomId:label.roomId} as const
+    }
+    return pickRoomAction(plan,point,this.surfaces)
+  }
+
+  doorAt(p: Point) {
+    const action=this.actionAt(p)
+    return action?.type==='door'?action.roomId:null
+  }
+
   selectPoint(p: Point) {
-    if (!this.ready || !this.view) return
-    const point = screenToWorld(this.view, p)
-    const logical = unproject(point.x, point.y, tile)
-    const room = plan.rooms.find(r => r.kind === 'agent' && contains(r.bounds, logical))
-    if (room && this.agents.some(a => a.id === room.id)) this.onSelect(room.id)
+    const action=this.actionAt(p)
+    if(action?.type==='door') this.onDoor(action.roomId)
+    else if(action?.type==='room') this.onSelect(action.roomId)
   }
 }

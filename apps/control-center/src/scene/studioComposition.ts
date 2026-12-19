@@ -1,5 +1,6 @@
 import type { StudioGeometry, StudioRoom } from './tiledGeometry'
 import type { Point } from './isometric'
+import { doorFrame, initialDoorState } from './doors.ts'
 
 type Edge = StudioRoom['door']['edge']
 export interface Placement extends Point {
@@ -39,7 +40,6 @@ export function edgePoint(room: StudioRoom, edge: Edge, segment: number): Point 
 }
 // A segment lies on a single canonical grid edge; two touching offices share it.
 const wallKey = (p: Point, axis: string) => axis + ':' + p.x + ',' + p.y
-const openDoors = new Set(['orchestrator','integration','qa','review','concept-artist','narrative','material-texture','sound-designer'])
 export function buildComposition(plan: StudioGeometry): Placement[] {
   const result: Placement[] = []
   const floor = (x: number, y: number, frame: string, roomId?: string) =>
@@ -62,7 +62,7 @@ export function buildComposition(plan: StudioGeometry): Placement[] {
         const door=room.door.edge===edge && segment===doorSegment
         const window=room.window.edge===edge && segment>=room.window.start && segment<=room.window.end
         const kind=door?'door':window?'window':back(edge)?'wall':'cutaway'
-        const frame=door?'door-'+(openDoors.has(room.id)?'open':'closed')+'-'+axis:window?'window-'+axis:'wall-'+axis
+        const frame=door?doorFrame(initialDoorState(room.id),axis):window?'window-'+axis:'wall-'+axis
         const existing=walls.get(id)
         // Shared office partition is a single low wall, never a doubled
         // facade. Canonical portal/window metadata has precedence.
