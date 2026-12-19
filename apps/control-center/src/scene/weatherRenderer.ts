@@ -6,8 +6,11 @@ import { placementDepth } from './studioComposition'
 import { gardenParticles, gardenSurface, windowWeather } from './weatherArt'
 import type { Raster } from './weatherArt'
 import type { WeatherKind } from './weather'
-import { gardenSnowCap, isGardenProp, rotateOffset, stormAngle } from './gardenPropWeather'
-import type { GardenPropFrame } from './gardenPropWeather'
+import { gardenSnowCap, isGardenProp, isFlexibleProp, stormAngle, stormBend, stormRowShift } from './gardenPropWeather'
+import type { GardenPropFrame, FlexiblePropFrame } from './gardenPropWeather'
+
+type BendCel={texture:Phaser.Textures.CanvasTexture;source:Phaser.Textures.Texture;sourceFrame:string;frame:FlexiblePropFrame;bend:number}
+type Follower={image:Phaser.GameObjects.Image;x:number;y:number;key:string;frame:string;ox:number;oy:number;core:boolean}
 
 /** Native-pixel effects; all display objects are visual-only, never hit surfaces. */
 export class WeatherRenderer {
@@ -20,7 +23,8 @@ export class WeatherRenderer {
   private bands=new Map<number,Phaser.GameObjects.Graphics>()
   private textures:string[]=[]
   private water=new Set<string>()
-  private props:{frame:GardenPropFrame;sprite:Phaser.GameObjects.Image;snow:Phaser.GameObjects.Image;seed:number;followers:{image:Phaser.GameObjects.Image;x:number;y:number;angle:number}[]}[]=[]
+  private props:{frame:GardenPropFrame;sprite:Phaser.GameObjects.Image;snow:Phaser.GameObjects.Image;seed:number;flex?:Phaser.GameObjects.Image;followers:Follower[]}[]=[]
+  private bendCels=new Map<string,BendCel>()
   constructor(private scene:Phaser.Scene,private plan:StudioGeometry,composition:readonly Placement[]){
     for(const p of composition)if(p.frame==='garden-water')this.water.add(Math.floor(p.x)+','+Math.floor(p.y))
     for(const garden of plan.gardens){
@@ -77,22 +81,66 @@ export class WeatherRenderer {
     }
     const snow=this.scene.add.image(sprite.x,sprite.y,key).setOrigin(sprite.originX,sprite.originY)
       .setDepth(placementDepth(item)+.05).setVisible(false)
-    this.props.push({frame:item.frame,sprite,snow,seed:(item.x*1.7+item.y*.9)%6.28,
-      followers:followers.map(image=>({image,x:image.x-sprite.x,y:image.y-sprite.y,angle:image.rotation}))})
+    const flex=isFlexibleProp(item.frame)?this.scene.add.image(sprite.x,sprite.y,sprite.texture.key,sprite.frame.name)
+      .setOrigin(sprite.originX,sprite.originY).setDepth(placementDepth(item)).setVisible(false):undefined
+    this.props.push({frame:item.frame,sprite,snow,flex,seed:(item.x*1.7+item.y*.9)%6.28,
+      followers:followers.map(image=>({image,x:image.x-sprite.x,y:image.y-sprite.y,
+        key:image.texture.key,frame:image.frame.name,ox:image.originX,oy:image.originY,
+        core:image.texture.key.startsWith('fixture-core:')}))})
+  }
+  private paintBend(cel:BendCel){
+    const f=cel.source.get(cel.sourceFrame),ctx=cel.texture.getContext()
+    const source=cel.source.getSourceImage() as CanvasImageSource
+    ctx.clearRect(0,0,f.cutWidth,f.cutHeight)
+    ctx.imageSmoothingEnabled=false
+    // Translate exact native rows, not the whole sprite. No fractional
+    // resampling, stretched base, or gap at the pot/pedestal joint.
+    for(let y=0;y<f.cutHeight;y++){
+      ctx.drawImage(source,f.cutX,f.cutY+y,f.cutWidth,1,stormRowShift(cel.frame,cel.bend,y),y,f.cutWidth,1)
+    }
+    cel.texture.refresh()
+  }
+  private bendKey(source:Phaser.Textures.Texture,sourceFrame:string,frame:FlexiblePropFrame,bend:number){
+    const key='weather:bend:'+source.key+':'+sourceFrame+':'+bend
+    if(!this.bendCels.has(key)){
+      const f=source.get(sourceFrame)
+      const cel={texture:this.createTexture(key,f.cutWidth,f.cutHeight),source,sourceFrame,frame,bend}
+      this.paintBend(cel);this.bendCels.set(key,cel)
+    }
+    return key
   }
   private swayProps(storm:boolean){
-    for(const {frame,sprite,seed,followers} of this.props){
-      const radians=(storm?stormAngle(frame,this.elapsed,seed):0)*Math.PI/180
-      sprite.setRotation(radians)
-      for(const {image,x,y,angle} of followers){
-        const offset=rotateOffset(x,y,radians)
-        image.setPosition(sprite.x+offset.x,sprite.y+offset.y).setRotation(angle+radians)
+    for(const {frame,sprite,seed,flex,followers} of this.props){
+      if(isFlexibleProp(frame)&&flex){
+        const bend=storm?stormBend(frame,this.elapsed,seed):0
+        sprite.setVisible(!bend);flex.setVisible(!!bend)
+        if(bend){
+          const key=this.bendKey(sprite.texture,sprite.frame.name,frame,bend)
+          if(flex.texture.key!==key)flex.setTexture(key).setOrigin(sprite.originX,sprite.originY)
+        }
+        for(const follower of followers){
+          const {image,x,y,key,frame:sourceFrame,ox,oy,core}=follower
+          if(core){
+            // Use the exact same row transform for emitting pixels,
+            // rather than rotating a detached glass/light overlay.
+            const next=bend?this.bendKey(this.scene.textures.get(key),sourceFrame,frame,bend):key
+            if(image.texture.key!==next)image.setTexture(next,bend?undefined:sourceFrame).setOrigin(ox,oy)
+          }else{
+            const emitterRow=Math.round(y+sprite.displayOriginY)
+            image.setPosition(sprite.x+x+stormRowShift(frame,bend,emitterRow),sprite.y+y)
+          }
+        }
+      }else{
+        sprite.setRotation((storm?stormAngle(frame,this.elapsed,seed):0)*Math.PI/180)
       }
     }
   }
   setLightPower(power:number){
     this.lampPower=power
     this.applyLightPower()
+    // The lighting atlas has just been recolored; refresh only the bounded
+    // set of already-created bend cels, including while motion is paused.
+    for(const cel of this.bendCels.values())this.paintBend(cel)
   }
   private applyLightPower(){
     // Snow/fog and glazing stay subdued under nighttime lighting.
@@ -161,6 +209,6 @@ export class WeatherRenderer {
   }
   destroy(){
     for(const key of this.textures)this.scene.textures.remove(key)
-    this.textures=[];this.bands.clear();this.windows.clear();this.grounds=[];this.props=[]
+    this.textures=[];this.bands.clear();this.windows.clear();this.grounds=[];this.props=[];this.bendCels.clear()
   }
 }

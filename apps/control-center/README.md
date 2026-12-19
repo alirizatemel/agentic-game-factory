@@ -217,8 +217,9 @@ cover, wet paving, ripples, and pond treatment. Fog is a localized soft
 mist; cloud and storm palettes darken exterior light. Storm has heavier
 rain, deliberately no flashing lightning. Snow caps coat exposed surfaces
 of all 24 garden props (plants, benches, stones, lanterns), excluding indoor
-furniture. Storm gusts sway the same props around their fixed ground pivots;
-plants sway most, benches and stones least. Lantern halos and cores follow
+furniture. Storm gusts bend foliage above completely stationary pots and
+flex lanterns slightly above their fixed pedestals using native-pixel rows.
+Benches and stones retain subtle sway. Lantern halos and cores follow
 the motion while floor light stays anchored. Existing window-mask sprites
 confine rain trails, condensation and frost to the glass. Weather is
 visual only, does not affect room selection/doors/navigation, and pauses

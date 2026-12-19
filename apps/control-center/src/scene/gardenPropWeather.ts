@@ -46,8 +46,8 @@ export function gardenSnowCap(frame:GardenPropFrame,source:Raster):Raster {
   return {width,height,pixels}
 }
 
-/** Shared, smooth gusts with a small local phase offset; degrees about the
- * ground pivot. Mass/stiffness are artistic, not a physical simulation. */
+/** Shared, smooth gusts with a small local phase offset; degrees for rigid
+ * objects and normalized wind input for flexible props. Mass/stiffness are artistic, not a physical simulation. */
 export function stormAngle(frame:GardenPropFrame,elapsedMs:number,seed:number):number {
   const t=Math.max(0,elapsedMs)/1000
   const onset=Math.min(1,t/.4)
@@ -55,7 +55,23 @@ export function stormAngle(frame:GardenPropFrame,elapsedMs:number,seed:number):n
   return SWAY[frame]*gust*onset
 }
 
-export function rotateOffset(x:number,y:number,radians:number){
-  const cos=Math.cos(radians),sin=Math.sin(radians)
-  return {x:x*cos-y*sin,y:x*sin+y*cos}
+// Native atlas coordinates. The plant's pot starts at row 34 and the
+// lantern's heavy pedestal at row 41. No pixel in those rows may move.
+const FLEX = {
+  'plant-pot': {anchor:34,top:11,travel:5},
+  'garden-lantern': {anchor:41,top:6,travel:3},
+} as const
+export type FlexiblePropFrame=keyof typeof FLEX
+export function isFlexibleProp(frame:GardenPropFrame):frame is FlexiblePropFrame {
+  return Object.hasOwn(FLEX,frame)
+}
+export function stormBend(frame:FlexiblePropFrame,elapsedMs:number,seed:number):number {
+  return Math.round(stormAngle(frame,elapsedMs,seed)/SWAY[frame]*FLEX[frame].travel)||0
+}
+/** Integer horizontal displacement per native row. The planted lower
+ * section is rigid, with progressively greater flex toward the tip. */
+export function stormRowShift(frame:FlexiblePropFrame,bend:number,y:number):number {
+  const {anchor,top}=FLEX[frame]
+  const height=Math.max(0,Math.min(1,(anchor-y)/(anchor-top)))
+  return Math.round(bend*height*height)||0
 }

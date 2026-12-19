@@ -204,10 +204,10 @@ export class StudioScene extends Phaser.Scene {
 
   private applyLighting() {
     this.cameras.main.setBackgroundColor(this.lighting.background)
-    this.weatherRenderer?.setLightPower(this.lighting.fixturePower)
     this.drawFoundation()
     this.lightingRenderer?.setProfile(this.lighting)
     for(const [sprite,{atlas,group}] of this.litSprites)this.lightingRenderer?.apply(sprite,atlas,group)
+    this.weatherRenderer?.setLightPower(this.lighting.fixturePower)
     for(const {graphics,item} of this.cutaways)this.drawCutaway(graphics,item)
     for(const light of this.lightPools)light.setAlpha(this.lighting.poolAlpha)
     for(const {image,strength} of this.fixtureLights){

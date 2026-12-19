@@ -9,7 +9,7 @@ import { WEATHER_KINDS, weatherFromCode, weatherLighting } from '../src/scene/we
 import { gardenParticles, gardenSurface, windowWeather } from '../src/scene/weatherArt.ts'
 import { parseCities, parseCurrentWeather, searchCities, readCityWeather, WEATHER_REFRESH_MS } from '../src/weather/weatherService.ts'
 const plan=decodeGeometry(JSON.parse(readFileSync(new URL('../../../assets/factory/factory-studio.tmj',import.meta.url))))
-import { isGardenProp, stormAngle, rotateOffset } from '../src/scene/gardenPropWeather.ts'
+import { isGardenProp, stormAngle, isFlexibleProp, stormBend, stormRowShift } from '../src/scene/gardenPropWeather.ts'
 test('documented WMO codes map safely to six weather conditions',()=>{
   const groups={clear:[0,1],cloudy:[2,3],fog:[45,48],rain:[51,53,55,56,57,61,63,65,66,67,80,81,82],snow:[71,73,75,77,85,86],storm:[95,96,99]}
   for(const [kind,codes] of Object.entries(groups))for(const code of codes)assert.equal(weatherFromCode(code),kind)
@@ -126,8 +126,27 @@ test('storm gusts start at rest, move smoothly and vary by object mass without m
   assert.ok(peaks[0]>peaks[1]&&peaks[1]>peaks[2]&&peaks[2]>peaks[3])
   assert.ok(peaks[0]<8)
   assert.notEqual(stormAngle('plant-pot',1000,0),stormAngle('plant-pot',1000,3))
-  assert.deepEqual(rotateOffset(0,0,.1),{x:0,y:0})
-  assert.deepEqual(rotateOffset(4,-32,0),{x:4,y:-32})
-  const offset=rotateOffset(4,-32,.1)
-  assert.ok(Math.abs(Math.hypot(offset.x,offset.y)-Math.hypot(4,32))<1e-9)
+})
+test('flexible weather cels keep pots and lantern pedestals pixel-stationary',()=>{
+  for(const [frame,anchor,top,max] of [['plant-pot',34,11,5],['garden-lantern',41,6,3]]){
+    assert.ok(isFlexibleProp(frame))
+    assert.equal(stormBend(frame,0,2),0)
+    const bends=new Set()
+    for(let t=0;t<10000;t+=16)bends.add(stormBend(frame,t,2))
+    assert.ok(Math.min(...bends)<0&&Math.max(...bends)>0)
+    for(let bend=-max;bend<=max;bend++){
+      assert.equal(stormRowShift(frame,bend,top),bend)
+      for(let y=anchor;y<64;y++)assert.equal(stormRowShift(frame,bend,y),0)
+      for(let y=0;y<63;y++){
+        assert.ok(Math.abs(stormRowShift(frame,bend,y)-stormRowShift(frame,bend,y+1))<=1)
+        assert.ok(Math.abs(stormRowShift(frame,bend,y))<=max)
+      }
+      assert.equal(stormRowShift(frame,0,top),0)
+    }
+  }
+  assert.ok(!isFlexibleProp('bench-garden')&&!isFlexibleProp('garden-stone'))
+  // The glowing glass and its halo are displaced by the same row
+  // function, not a whole-image rotation.
+  assert.equal(stormRowShift('garden-lantern',3,24),1)
+  assert.equal(stormRowShift('garden-lantern',3,38),0)
 })
