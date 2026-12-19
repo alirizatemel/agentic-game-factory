@@ -1,4 +1,4 @@
-# Control Center — Step 13
+# Control Center — Step 14
 
 Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
 From this directory:
@@ -19,13 +19,13 @@ portals, window runs, two gardens and connected hallways. The original
 Tiled tile layers remain the authoritative logical geometry, not the visual
 texture source. All 775 occupied cells use original floor sprites.
 
-Step 11 uses role-specific desks/equipment, static character poses, a Zen
+Step 11 uses role-specific desks/equipment, approved character bases, a Zen
 gravel/pool garden, and a green garden with a paved path and flower borders.
 Back walls and full-height door/window sprites use the atlas; shared and
 foreground solid walls are 12px cutaways, so the rooms stay readable. One
 physical segment per boundary; sprites are sorted by their ground-contact
 point. Eight doors start open and eight closed, preserving the approved initial scene. Step 13 makes all 16 interactive.
-Offline mock character poses are muted; they do not signal actual presence.
+Offline mock character poses are muted and static (except when explicitly chosen for the local walking demo); they do not signal actual presence.
 
 Click an office, its label, or a directory item to inspect it and highlight
 the corresponding room. Director Review and Infrastructure are selectable
@@ -46,12 +46,11 @@ Step 12 camera controls:
 - Toggle **Room labels** for an unobstructed art inspection.
 
 **Material preview** remains available at 1×/2×/3× (5× in the character filter), with transparency grid,
-category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated and approved. Step 13 adds a tested logical navigation graph; no moving agents, runtime
-walking collision, lighting/weather or live backend integration yet. No provider calls or hosted CI.
+category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated and approved. Step 14 adds local character animation and a single-agent demo walker over the tested logical navigation graph; no real agent movement, lighting/weather or live backend integration yet. No provider calls or hosted CI.
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13 awaits owner acceptance.
+Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14 awaits owner acceptance.
 
 See [map generation and layers](../../assets/factory/README.md).
 
@@ -97,9 +96,7 @@ from the Tiled walkability layer, canonical inside/outside portal pairs,
 current door states, and the one-cell furniture footprints. Closed or
 unknown doors block crossing in both directions; adjacent office walls,
 garden cells, gaps, and occupied furniture cells are never shortcuts.
-All 16 walk anchors can reach one another when doors are open. The planner
-is an independently tested foundation for Step 14, not yet a moving-agent
-controller; agents themselves are not collision obstacles.
+All 16 walk anchors can reach one another when doors are open. The planner is used by Step 14 for the explicitly triggered local walking demo; the other stationary agent cells are blocked for that route.
 
 Verified in headless Chromium: all 16 directory panels and reversible door
 controls, a direct closed-leaf/open-jamb click with frame swap, drag
@@ -107,3 +104,40 @@ suppression, room floor selection, Escape, zoom and view switching. A
 mobile emulation additionally verified pinch without toggling a door,
 room/door touch controls and fit reset. No page errors. Owner Windows
 visual acceptance remains pending.
+
+### Character animation and walking demo (Step 14)
+
+- **Material preview → Character animation** lets you inspect all eight
+  characters, four directions and idle/work/walk cels at 5×; pause or pick
+  any individual frame. The separate 32×48 motion atlas contains 288 cels
+  (2 idle, 3 work, 4 walk per direction). Approved source cels, face pixels
+  and material atlas are unchanged. Work gestures are restrained standing
+  poses, not detailed seated typing or hand/tool interaction.
+- The scene animates mock working agents facing their workstation, other
+  non-offline agents idle, and keeps offline poses still. Use **Animation**
+  to disable motion. Initial state respects browser/OS reduced-motion
+  preference; the user may explicitly enable it. Motion pauses when the
+  material gallery is visible.
+- Choose an agent office → **Demo walk to review & back**. Open its door
+  and the Director Review door first if needed. The agent walks from its
+  exact approved home cell to the review walk anchor, pauses, and returns.
+  The demo is manual, not a simulated job or approval. It reserves both
+  portal doors until completion, ignores attempted closure, and avoids
+  other stationary agent cells, all furniture, walls, and gardens.
+- One demo at a time; **Stop demo** or disabling Animation resets the
+  agent to the approved home position and releases doors. The normal
+  camera remains user-controlled. No automatic walking for job statuses.
+- Direction and depth follow the logical foot position each step;
+  transparent-pixel room/character/door hit testing follows the moving
+  sprite. No multi-agent dynamic collision, live handoffs, or persistent
+  activity. Walks are grid-based, not continuous physics.
+
+Run `npm test` and `npm run build`. The motion Cels are reproducible with
+`python assets/factory/art/characters/generate_motion.py --check` from the repo
+root (Pillow authoring tool only; ordinary app users do not need it).
+
+Headless Chromium verification passed: reduced-motion default, blocked closed
+door, opened door and full walking round trip, reserved door controls,
+stop/reset, animation gallery direction/mode/play/pause/frame selection, and
+no browser page errors. Owner review on the actual Windows browser remains
+pending.

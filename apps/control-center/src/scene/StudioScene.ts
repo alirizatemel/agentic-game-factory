@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
 import materialAtlas from '../../../../assets/factory/art/studio-materials.phaser.json'
 import materialUrl from '../../../../assets/factory/art/studio-materials.png?url'
+import motionAtlas from '../../../../assets/factory/art/characters/cozy-motion.phaser.json'
+import motionUrl from '../../../../assets/factory/art/characters/cozy-motion.png?url'
 import { studioGeometry as plan } from './factoryMap'
 import { buildComposition, placementDepth } from './studioComposition'
 import type { Placement } from './studioComposition'
@@ -13,6 +15,8 @@ import { doorFrame, initialDoors } from './doors'
 import type { DoorStates } from './doors'
 import { pickRoomAction, pointInPolygon, roomName } from './roomInteraction'
 import type { HitSurface } from './roomInteraction'
+import { baseFromFrame, demoPose, idleFrameIndex, motionFrame, routeStillOpen, workFrameIndex } from './agentMotion'
+import type { DemoPlan, DemoPose, Direction, Motion } from './agentMotion'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -22,6 +26,7 @@ const world = { x: groundExtent.x - 16, y: groundExtent.y - 72,
   width: groundExtent.width + 32, height: groundExtent.height + 88 }
 const composition = buildComposition(plan)
 const frames = materialAtlas.frames as Record<string, {pivot:{x:number;y:number}}>
+type DepthSurface = HitSurface & { depth:number; order?:number }
 const statusColors: Record<AgentStatus, number> = {
   idle: 0x70b7f4, working: 0xffcd82, awaiting_review: 0xb9a1ff,
   failed: 0xff737d, offline: 0x647d97, paused: 0xaabbd0, budget_blocked: 0xff737d,
@@ -32,26 +37,36 @@ export class StudioScene extends Phaser.Scene {
   private labels?: Phaser.GameObjects.Container
   private showLabels = true
   private characters = new Map<string, Phaser.GameObjects.Image>()
+  private characterHomes = new Map<string, Placement>()
+  private characterSurfaces = new Map<string, DepthSurface>()
+  private motionEnabled = true
+  private sceneVisible = true
+  private elapsed = 0
+  private demoElapsed = 0
+  private demo: DemoPlan | null = null
+  private phase: DemoPose['phase'] | null = null
   private doorStates = initialDoors(plan)
   private doors = new Map<string, {sprite: Phaser.GameObjects.Image; axis: 'x'|'y'}>()
-  private surfaces: (HitSurface & { depth: number })[] = []
+  private surfaces: DepthSurface[] = []
   private labelSurfaces: HitSurface[] = []
   private agents: readonly AgentSnapshot[] = []
   private selectedId: string | null = null
   private view?: CameraView
   private ready = false
 
-  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void) {
+  constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void, private readonly onDemoPhase: (phase: DemoPose['phase']|'blocked') => void) {
     super('studio')
   }
 
   preload() {
     this.load.atlas('studio-materials', materialUrl, materialAtlas)
+    this.load.atlas('cozy-motion', motionUrl, motionAtlas)
   }
 
   create() {
     if (!this.textures.exists('studio-materials') ||
-        this.textures.get('studio-materials').getFrameNames().length !== Object.keys(materialAtlas.frames).length) {
+        this.textures.get('studio-materials').getFrameNames().length !== Object.keys(materialAtlas.frames).length ||
+        !this.textures.exists('cozy-motion') || this.textures.get('cozy-motion').getFrameNames().length!==Object.keys(motionAtlas.frames).length) {
       this.onError(); return
     }
     // A subtle foundation under the exact footprints, drawn below the
@@ -73,22 +88,27 @@ export class StudioScene extends Phaser.Scene {
       if(!pivot) { this.onError(); return }
       const sprite=this.add.image(point.x,point.y,'studio-materials',item.frame)
         .setOrigin(pivot.x,pivot.y).setDepth(placementDepth(item))
-      if(item.kind==='character' && item.roomId) this.characters.set(item.roomId,sprite)
+      if(item.kind==='character' && item.roomId) { this.characters.set(item.roomId,sprite);this.characterHomes.set(item.roomId,item) }
       if(item.kind==='door' && item.roomId && item.direction) this.doors.set(item.roomId,{sprite,axis:item.direction})
-      if(item.kind!=='floor') this.surfaces.push({
+      if(item.kind!=='floor') {
+        const surface: DepthSurface = {
         depth:placementDepth(item), roomId:item.roomId,
         kind:item.kind==='door'?'door':item.roomId?'room':'other',
         contains:p=>{
           const x=Math.floor(p.x-sprite.x+sprite.displayOriginX)
           const y=Math.floor(p.y-sprite.y+sprite.displayOriginY)
           return x>=0&&y>=0&&x<sprite.width&&y<sprite.height&&
-            (this.textures.getPixelAlpha(x,y,'studio-materials',sprite.frame.name)??0)>0
+            (this.textures.getPixelAlpha(x,y,sprite.texture.key,sprite.frame.name)??0)>0
         },
-      })
+      }
+      this.surfaces.push(surface)
+      if(item.kind==='character'&&item.roomId)this.characterSurfaces.set(item.roomId,surface)
+      }
     }
     this.selection = this.add.graphics().setDepth(-9000)
     this.labels = this.add.container().setDepth(100000)
     this.surfaces.sort((a,b)=>a.depth-b.depth).reverse()
+    this.surfaces.forEach((s,i)=>s.order=i)
     this.ready = true
     this.applyDoors()
     this.redraw()
@@ -101,6 +121,9 @@ export class StudioScene extends Phaser.Scene {
       this.selection = undefined
       this.labels = undefined
       this.characters.clear()
+      this.characterHomes.clear()
+      this.characterSurfaces.clear()
+      this.demo=null
       this.doors.clear()
       this.surfaces = []
       this.labelSurfaces = []
@@ -166,7 +189,7 @@ export class StudioScene extends Phaser.Scene {
         g.lineStyle(4, 0xffcd82, 1).strokePoints(vertices(b), true)
       }
       const character=this.characters.get(room.id)
-      if(character) character.setAlpha(agent?.status === 'offline' ? .66 : 1)
+      if(character) character.setAlpha(agent?.status === 'offline' && this.demo?.agentId!==room.id ? .66 : 1)
       const name = roomName(room,this.agents)
       const color=agent?statusColors[agent.status]:0xaabbd0
       const label = this.add.text(p.x,p.y,name,{
@@ -185,6 +208,78 @@ export class StudioScene extends Phaser.Scene {
       }).setOrigin(.5))
     }
     labels.setVisible(this.showLabels)
+  }
+
+  setMotionEnabled(enabled: boolean) {
+    this.motionEnabled=enabled
+    if(!enabled&&this.ready) {
+      this.setDemo(null)
+      for(const id of this.characters.keys())this.restoreCharacter(id)
+    }
+  }
+
+  setSceneVisible(visible: boolean) { this.sceneVisible=visible }
+
+  setDemo(demo: DemoPlan | null) {
+    if(this.demo&&this.ready)this.restoreCharacter(this.demo.agentId)
+    this.demo=demo
+    this.demoElapsed=0
+    this.phase=null
+    if(demo&&this.ready)this.characters.get(demo.agentId)?.setAlpha(1)
+  }
+
+  private restoreCharacter(id: string) {
+    const home=this.characterHomes.get(id),sprite=this.characters.get(id)
+    if(!home||!sprite)return
+    const p=project(home.x,home.y,tile)
+    sprite.setTexture('studio-materials',home.frame).setOrigin(.5,46/48)
+      .setPosition(p.x,p.y).setDepth(placementDepth(home))
+      .setAlpha(this.agents.find(a=>a.id===id)?.status === 'offline' ? .66 : 1)
+    const surface=this.characterSurfaces.get(id)
+    if(surface)surface.depth=placementDepth(home)
+    this.surfaces.sort((a,b)=>b.depth-a.depth||(a.order??0)-(b.order??0))
+  }
+
+  private characterFrame(sprite: Phaser.GameObjects.Image, base:string,direction:Direction,mode:Motion,index:number) {
+    const key=motionFrame(base,direction,mode,index)
+    if(sprite.texture.key!=='cozy-motion'||sprite.frame.name!==key)
+      sprite.setTexture('cozy-motion',key).setOrigin(.5,46/48)
+  }
+
+  update(_time: number, delta: number) {
+    if(!this.ready||!this.motionEnabled||!this.sceneVisible)return
+    // A resumed background tab does not teleport the walking agent.
+    const dt=Math.min(100,Math.max(0,delta))
+    this.elapsed+=dt
+    let i=0
+    for(const [id,sprite] of this.characters) {
+      if(this.demo?.agentId===id)continue
+      const agent=this.agents.find(a=>a.id===id)
+      const home=this.characterHomes.get(id)
+      if(!home||!agent||agent.status==='offline')continue
+      const working=agent.status==='working'
+      this.characterFrame(sprite,baseFromFrame(home.frame),working?'ne':'se',working?'work':'idle',
+        working?workFrameIndex(this.elapsed,i*97):idleFrameIndex(this.elapsed,i*173))
+      i++
+    }
+    if(!this.demo)return
+    const demo=this.demo
+    if(!routeStillOpen(demo,this.doorStates)){
+      this.setDemo(null);this.onDemoPhase('blocked');return
+    }
+    this.demoElapsed+=dt
+    const pose=demoPose(demo,this.demoElapsed)
+    const sprite=this.characters.get(demo.agentId),home=this.characterHomes.get(demo.agentId)
+    if(!sprite||!home){this.setDemo(null);this.onDemoPhase('blocked');return}
+    if(pose.phase==='complete'){this.setDemo(null);this.onDemoPhase('complete');return}
+    const p=project(pose.x,pose.y,tile)
+    const depth=placementDepth({...home,x:pose.x,y:pose.y})
+    sprite.setPosition(Math.round(p.x),Math.round(p.y)).setDepth(depth).setAlpha(1)
+    this.characterFrame(sprite,demo.base,pose.direction,pose.mode,pose.frame)
+    const surface=this.characterSurfaces.get(demo.agentId)
+    if(surface)surface.depth=depth
+    this.surfaces.sort((a,b)=>b.depth-a.depth||(a.order??0)-(b.order??0))
+    if(pose.phase!==this.phase){this.phase=pose.phase;this.onDemoPhase(pose.phase)}
   }
 
   private applyView(view: CameraView) {

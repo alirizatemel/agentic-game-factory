@@ -7,9 +7,10 @@ import { MAX_ZOOM, ZOOM_STEP, wheelZoomFactor } from './camera'
 import { CameraGesture } from './cameraGesture'
 import type { Point } from './isometric'
 import type { DoorStates } from './doors'
+import type { DemoPlan, DemoPose } from './agentMotion'
 
-const props = defineProps<{ agents: readonly AgentSnapshot[]; selectedId: string | null; doors: DoorStates }>()
-const emit = defineEmits<{ select: [id: string]; toggleDoor: [id: string] }>()
+const props = defineProps<{ agents: readonly AgentSnapshot[]; selectedId: string | null; doors: DoorStates; motionEnabled: boolean; demo: DemoPlan|null; sceneVisible: boolean; demoMessage: string }>()
+const emit = defineEmits<{ select: [id: string]; toggleDoor: [id: string]; motion: [enabled: boolean]; stopDemo: []; demoPhase: [phase: DemoPose['phase']|'blocked'] }>()
 const host = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
 const failed = ref(false)
@@ -28,9 +29,12 @@ onMounted(() => {
   if (!element) return
   try {
     scene = new StudioScene(id => emit('select', id), () => { ready.value = true }, () => { failed.value = true },
-      view => { zoom.value = view.zoom; minZoom.value = view.minZoom }, id => emit('toggleDoor', id))
+      view => { zoom.value = view.zoom; minZoom.value = view.minZoom }, id => emit('toggleDoor', id), phase=>emit('demoPhase',phase))
     scene.setSnapshot(props.agents, props.selectedId)
     scene.setDoors(props.doors)
+    scene.setMotionEnabled(props.motionEnabled)
+    scene.setDemo(props.demo)
+    scene.setSceneVisible(props.sceneVisible)
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: element, scene,
       width: Math.max(1, element.clientWidth), height: Math.max(1, element.clientHeight),
@@ -49,6 +53,9 @@ onMounted(() => {
 })
 watch(() => [props.agents, props.selectedId] as const, ([agents, id]) => scene?.setSnapshot(agents, id))
 watch(() => props.doors, states => scene?.setDoors(states))
+watch(() => props.demo, demo => scene?.setDemo(demo))
+watch(() => props.motionEnabled, enabled => scene?.setMotionEnabled(enabled))
+watch(() => props.sceneVisible, visible => scene?.setSceneVisible(visible))
 onBeforeUnmount(() => {
   gesture.reset()
   observer?.disconnect()
@@ -114,6 +121,8 @@ function onKey(event: KeyboardEvent) {
       <output class="camera-zoom" aria-label="Native pixel zoom">{{ Math.round(zoom * 100) }}%</output>
       <button type="button" :disabled="!ready" @click="scene?.resetView()">Fit view</button>
       <button type="button" :disabled="!ready" :aria-pressed="showLabels" @click="toggleLabels">Room labels</button>
+      <button type="button" :disabled="!ready" :aria-pressed="motionEnabled" @click="emit('motion',!motionEnabled)">Animation</button>
+      <button v-if="demo" type="button" @click="emit('stopDemo')">Stop demo</button>
       <span>Scroll or pinch to zoom · Drag to pan</span>
     </div>
     <div class="studio-canvas-wrap">
@@ -123,6 +132,7 @@ function onKey(event: KeyboardEvent) {
       <p v-if="failed" class="studio-message" role="status">Unable to start the studio renderer. Use the room directory below.</p>
       <p v-else-if="!ready" class="studio-message" role="status">Loading studio…</p>
     </div>
-    <div class="studio-legend"><span>Click a door to open or close it · Click a room for details · Local demo only</span></div>
+    <div class="studio-legend"><span>Click a door to open or close it · Click a room for details · Local demo only</span>
+      <span v-if="demoMessage" class="demo-message" role="status" aria-live="polite">{{ demoMessage }}</span></div>
   </div>
 </template>

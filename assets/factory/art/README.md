@@ -98,3 +98,21 @@ pivots. Regression tests also check retained artwork hashes, clear door
 apertures, unchanged lintels, front-facing eye and smile pixels, distinct character
 profiles and unclipped furniture silhouettes. The source generator
 has no external inputs.
+
+## Step 14 motion atlas
+
+`characters/generate_motion.py` uses the approved native Cozy Chibi bases
+to produce separate `cozy-motion.png`, `cozy-motion.json` and
+`cozy-motion.phaser.json`. Original atlas artwork/coordinates are untouched.
+288 32×48 cels: eight roles × four orientations × (2 idle + 3 work + 4 walk).
+Walk cels use integer offsets with separate leg clusters below the waist,
+preserve all pixels above row 38 and keep the feet pivot (16,46).
+Idle breath is a one-pixel upper-body shift; work uses small outer sleeve
+gestures. No anti-aliasing, new palette colors, independent face drawings,
+paid calls, or runtime image synthesis. Existing SW/NW reflected source
+poses retain their established asymmetry policy.
+
+```sh
+python assets/factory/art/characters/generate_motion.py
+python assets/factory/art/characters/generate_motion.py --check
+```
