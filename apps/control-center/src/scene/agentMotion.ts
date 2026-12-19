@@ -7,8 +7,8 @@ import type { Cell } from './navigation'
 export type Direction = 'ne'|'se'|'sw'|'nw'
 export type Motion = 'idle'|'work'|'walk'
 // 32 horizontal native pixels per tile; a 4-frame planted half-stride
-// moves the body exactly 8px, matching the contact foot’s 8px backward arc.
-export const STEP_MS=1280
+// moves the body exactly 4px, matching the compact contact foot’s backward arc.
+export const STEP_MS=2560
 export const REVIEW_MS=900
 export const WALK_FRAME_MS=80
 export const WALK_FRAME_COUNT=8

@@ -147,9 +147,12 @@ pending.
 Owner rejected the first four-cel walk because the knees stayed rigid.
 The replacement eight-cel gait uses separately posed hip, knee and ankle
 joints, contact/down/passing/up phases for each leg, opposing sleeve
-motion and a one-pixel body bob. The originally approved face pixels are
-translated together; the original idle and work cels are byte-identical.
+motion. After feedback on jitter and narrow, widely splayed legs, the head
+and shoulders now stay at identical pixel coordinates throughout the walk,
+with less sleeve travel, wider trousers/shoes, and a compact 15-pixel
+maximum lower-body silhouette. The original idle and work cels are byte-identical.
 The preview includes half-speed playback and individual gait-phase labels.
-Each 80 ms contact phase moves the character 2 native horizontal pixels
-(1 vertical pixel), matching the planted leg's backward arc. A tile now
-takes 1.28 seconds, so the walking demo is intentionally slower.
+Each 80 ms contact phase moves the character 1 native horizontal pixel
+(0.5 vertical pixel), matching the compact planted-leg arc. A tile takes
+2.56 seconds. World-space position is interpolated without pre-rounding;
+Phaser retains nearest-neighbor rendering and integer-zoom pixel snapping.

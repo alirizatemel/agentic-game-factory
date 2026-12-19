@@ -274,7 +274,9 @@ export class StudioScene extends Phaser.Scene {
     if(pose.phase==='complete'){this.setDemo(null);this.onDemoPhase('complete');return}
     const p=project(pose.x,pose.y,tile)
     const depth=placementDepth({...home,x:pose.x,y:pose.y})
-    sprite.setPosition(Math.round(p.x),Math.round(p.y)).setDepth(depth).setAlpha(1)
+    // Keep world-space interpolation continuous; Phaser handles pixel snapping
+    // at integer camera zoom. Pre-rounding causes unequal diagonal steps.
+    sprite.setPosition(p.x,p.y).setDepth(depth).setAlpha(1)
     this.characterFrame(sprite,demo.base,pose.direction,pose.mode,pose.frame)
     const surface=this.characterSurfaces.get(demo.agentId)
     if(surface)surface.depth=depth

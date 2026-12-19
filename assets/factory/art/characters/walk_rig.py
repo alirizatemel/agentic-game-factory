@@ -18,45 +18,43 @@ RIGS={
  'artist': {'se':(18,38,'0c0609','cda484','c79573','502820','763b2b'),'ne':(17,37,'090406','d3aa89','d1a786','4d2821','5b2e23')},
  'builder': {'se':(15,36,'0d060a','4b3a38','49393a','4a2d24','603f33'),'ne':(15,36,'0d070a','4b3a3a','49393a','462a26','4c312b')},
 }
-# One leg through a complete gait, relative to right-facing hip. A foot
-# planted on the ground trails from +4 to -4. During the swing, the knee
-# leads the ankle and the sole lifts; this explicitly bends and extends
-# the knee. Values: ankle horizontal, knee horizontal, knee lift, foot lift.
+# Compact step: the planted ankle travels four native pixels per half-cycle.
+# Keep the swing ankle close to the body; let the knee lead the raised foot.
+# Values: ankle horizontal, knee horizontal, knee lift, foot lift.
 GAIT=(
- ( 4, 2, 0,0),  # contact: heel ahead
- ( 2, 3, 0,0),  # down: weight over flexed front knee
- ( 0, 0, 0,0),  # passing: supporting leg vertical
- (-2,-1, 0,0),  # extension: toe behind
- (-4,-2, 0,0),  # rear toe releases
- (-2, 1,-1,2),  # knee swings forward, heel lifts behind it
- ( 1, 4,-1,3),  # passing swing: visibly bent knee
- ( 3, 3, 0,1),  # reaching forward, heel ready to touch
+ ( 2, 1, 0,0),  # contact
+ ( 1, 2, 0,0),  # down: supporting knee bends
+ ( 0, 0, 0,0),  # passing: supporting leg under the hip
+ (-1,-1, 0,0),  # extension
+ (-2,-1, 0,0),  # toe releases
+ (-1, 1,-1,2),  # swing: raised heel behind knee
+ ( 0, 2,-1,2),  # passing: knee leads the foot
+ ( 1, 1, 0,1),  # reach
 )
-BOB=(0,1,0,-1,0,1,0,-1)
 
 def rgba(h):return tuple(bytes.fromhex(h))+(255,)
 
 def limb(layer,hip,knee,ankle,edge,color,shade,boot,bootlight,sign,lift):
-    """Draw hinged thigh and shin as aligned native 5/3-pixel clusters."""
+    """Draw hinged thigh and shin as full 7/5-pixel trouser clusters."""
     d=ImageDraw.Draw(layer)
     pts=[hip,knee,ankle]
     # Round the knee on the native grid, with a dark perimeter. Drawing all
     # outer pixels before the fill keeps the crease continuous.
-    d.line(pts, fill=edge,width=5,joint='curve')
+    d.line(pts, fill=edge,width=7,joint='curve')
     kx,ky=knee
-    d.rectangle((kx-1,ky-1,kx+1,ky+1),fill=edge)
-    d.line(pts,fill=color,width=3,joint='curve')
+    d.rectangle((kx-2,ky-1,kx+2,ky+1),fill=edge)
+    d.line(pts,fill=color,width=5,joint='curve')
     d.point(knee,fill=color)
     # A single shaded bend at the back of the knee, and cuff at the ankle.
-    d.point((kx-sign,ky),fill=shade)
+    d.line([(kx-2*sign,ky),(kx-sign,ky+1)],fill=shade,width=1)
     ax,ay=ankle
     # The shoe stays rigid while the joint positions change. The toe points
     # toward travel, and a raised heel has a slightly angled sole.
-    shoe=[(-2,-1),(1,-1),(2,0),(3,1),(3,2),(-2,2)]
-    if lift>=2:shoe=[(-2,-1),(0,-2),(2,-1),(3,0),(2,2),(-1,2),(-2,1)]
+    shoe=[(-3,-1),(1,-1),(3,0),(3,2),(-3,2)]
+    if lift>=2:shoe=[(-3,-1),(0,-2),(2,-1),(3,0),(2,2),(-2,2),(-3,1)]
     d.polygon([(ax+sign*x,ay+y) for x,y in shoe],fill=edge)
-    d.line([(ax-sign,ay),(ax+sign,ay),(ax+2*sign,ay+1)],fill=boot,width=1)
-    d.line([(ax-sign,ay+1),(ax+sign,ay+1)],fill=bootlight,width=1)
+    d.line([(ax-2*sign,ay),(ax+2*sign,ay)],fill=boot,width=1)
+    d.line([(ax-2*sign,ay+1),(ax+2*sign,ay+1)],fill=bootlight,width=1)
 
 def torso_cel(src,seam,hip_y,bob,arm_phase,sign):
     """Keep the face/hair whole; opposing sleeves swing at their shoulders."""
@@ -95,25 +93,25 @@ def walk_cels(src,base,direction):
     tilt=1 if direction in ('se','sw') else -1
     cels=[]
     for index in range(8):
-        bob=BOB[index]
+        bob=0  # Anchor the head and torso in every walking cel.
         canvas=Image.new('RGBA',src.size)
         # Far leg first, then near leg so a passing foot can overlap naturally.
         for side in (1-near,near):
             phase=(index+(0 if side==near else 4))%8
             foot_x,knee_x,knee_lift,lift=GAIT[phase]
-            hx=seam+(-3 if side==0 else 2)
+            hx=seam+(-2 if side==0 else 2)
             hy=hip_y-1+bob
             # Different depth for the near / far foot. Isometric stride
             # shifts the sole along the projected diagonal.
-            ground=42+(1 if side==near else 0)
+            ground=42+(2 if side==near else 0)
             ay=ground+round(tilt*foot_x/2)-lift
             ax=hx+sign*foot_x
-            ky=hy+3+knee_lift
+            ky=min(hy+3+knee_lift,ay-1)
             knee=(hx+sign*knee_x,ky)
             ankle=(ax,ay)
             limb(canvas,(hx,hy),knee,ankle,edge,pant if side==near else shade,shade,boot,bootlight,sign,lift)
         # Arms oppose the forward leg; subtle motion, no digital rubber stretch.
-        arm_phase=(2,1,0,-1,-2,-1,0,1)[index]*(-1 if near==0 else 1)
+        arm_phase=(1,1,0,0,-1,-1,0,0)[index]*(-1 if near==0 else 1)
         canvas.alpha_composite(torso_cel(src,seam,hip_y,bob,arm_phase,sign))
         cels.append(canvas)
     return cels

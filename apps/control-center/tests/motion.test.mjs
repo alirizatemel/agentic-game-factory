@@ -66,10 +66,27 @@ test('416 original animation cels retain approved identity, native pivot, hard a
     else assert.equal(baseline,46)
     if((f.mode==='idle'||f.mode==='work')&&f.index===0)assert.deepEqual(raw,original)
     if(f.mode==='walk'){
-      const bob=[0,1,0,-1,0,1,0,-1][f.index]
-      const top=Math.max(0,-bob),rowBytes=32*4
-      // The complete head translates, but its pixels are never reauthored.
-      assert.deepEqual(raw.subarray((top+bob)*rowBytes,(28+bob)*rowBytes),original.subarray(top*rowBytes,28*rowBytes),f.id)
+      const rowBytes=32*4
+      // Head and shoulders remain anchored in all eight phases, not just
+      // color-identical after a vertical translation.
+      assert.deepEqual(raw.subarray(0,28*rowBytes),original.subarray(0,28*rowBytes),f.id)
+      // Lower-body silhouette may overlap in profile, but cannot splay out
+      // beyond the compact 15-pixel stance (including both shoes).
+      const xs=[]
+      for(let y=39;y<48;y++)for(let x=0;x<32;x++)if(raw[(y*32+x)*4+3])xs.push(x)
+      assert.ok(Math.max(...xs)-Math.min(...xs)+1<=15,f.id+' wide stance')
+      if(f.index===0||f.index===4){
+        // For the open contact stance, each shoe must be a substantial
+        // cluster, rather than a one-pixel line separated by a large gap.
+        for(let y=42;y<=45;y++){
+          const runs=[];let length=0
+          for(let x=0;x<=32;x++){
+            if(x<32&&raw[(y*32+x)*4+3])length++
+            else if(length){runs.push(length);length=0}
+          }
+          if(runs.length===2)assert.ok(runs.every(n=>n>=3),f.id+' thin leg')
+        }
+      }
       // A bent knee or swinging arm must never detach a pixel cluster.
       const pixels=new Set()
       for(let y=0;y<48;y++)for(let x=0;x<32;x++)if(raw[(y*32+x)*4+3])pixels.add(y*32+x)
@@ -148,8 +165,8 @@ test('frame sequences select only valid native atlas cels',()=>{
 
 test('walk cadence matches the isometric tile speed to the planted-foot offsets',()=>{
   assert.equal(WALK_FRAME_COUNT,8)
-  assert.equal(32*WALK_FRAME_MS/STEP_MS,2)
-  assert.equal(16*WALK_FRAME_MS/STEP_MS,1)
+  assert.equal(32*WALK_FRAME_MS/STEP_MS,1)
+  assert.equal(16*WALK_FRAME_MS/STEP_MS,.5)
   assert.deepEqual(Array.from({length:8},(_,i)=>walkFrameIndex(i*WALK_FRAME_MS)),[0,1,2,3,4,5,6,7])
   assert.equal(walkFrameIndex(WALK_FRAME_COUNT*WALK_FRAME_MS),0)
 })

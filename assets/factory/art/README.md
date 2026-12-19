@@ -107,8 +107,9 @@ to produce separate `cozy-motion.png`, `cozy-motion.json` and
 416 32×48 cels: eight roles × four orientations × (2 idle + 3 work + 8 walk).
 The revised walk uses the authored native-pixel `walk_rig.py` hip, knee, and
 ankle paths (contact, down, passing and up for each leg), rigid shoe shapes,
-opposing sleeves and a one-pixel whole-head bob. Head/face pixels are unchanged
-relative to the translated head; the feet pivot remains (16,46). Original
+restrained opposing sleeves, wider pant/shoe clusters and a compact stride.
+The head and shoulders remain anchored in all walking cels; the feet pivot
+remains (16,46). Original
 160 idle/work cels are unchanged.
 Idle breath is a one-pixel upper-body shift; work uses small outer sleeve
 gestures. No anti-aliasing, new palette colors, independent face drawings,
