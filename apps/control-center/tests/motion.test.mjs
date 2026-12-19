@@ -7,7 +7,7 @@ import { decodeGeometry } from '../src/scene/tiledGeometry.ts'
 import { buildComposition } from '../src/scene/studioComposition.ts'
 import { buildNavigation, cellKey } from '../src/scene/navigation.ts'
 import { initialDoors } from '../src/scene/doors.ts'
-import { planDemo, demoPose, demoDuration, directionBetween, motionFrame, idleFrameIndex, workFrameIndex, routeStillOpen, doorReserved, STEP_MS, REVIEW_MS } from '../src/scene/agentMotion.ts'
+import { planDemo, demoPose, demoDuration, directionBetween, motionFrame, idleFrameIndex, workFrameIndex, routeStillOpen, doorReserved, STEP_MS, REVIEW_MS, WALK_FRAME_COUNT, WALK_FRAME_MS, walkFrameIndex } from '../src/scene/agentMotion.ts'
 const root=new URL('../../../assets/factory/',import.meta.url)
 const plan=decodeGeometry(JSON.parse(readFileSync(new URL('factory-studio.tmj',root))))
 const placements=buildComposition(plan),initial=initialDoors(plan)
@@ -38,12 +38,15 @@ function extract(image,f){
   for(let y=0;y<f.height;y++)image.out.copy(rgba,y*f.width*4,((f.y+y)*image.width+f.x)*4,((f.y+y)*image.width+f.x+f.width)*4)
   return rgba
 }
-test('288 original animation cels retain approved identity, native pivot, hard alpha and exact frame hashes',()=>{
+test('416 original animation cels retain approved identity, native pivot, hard alpha and exact frame hashes',()=>{
   const a=decode('cozy-motion.png'),b=decode('cozy-characters.png')
   assert.equal(sha(a.png),manifest.sha256);assert.equal(sha(b.png),manifest.sourceSha256)
   assert.deepEqual([a.width,a.height],[manifest.width,manifest.height])
-  assert.equal(manifest.frames.length,288)
-  assert.equal(Object.keys(phaser.frames).length,288)
+  assert.equal(manifest.frames.length,416)
+  assert.equal(Object.keys(phaser.frames).length,416)
+  // All 160 previously approved non-walk motion cels are unchanged.
+  const retained=manifest.frames.filter(f=>f.mode!=='walk').map(f=>f.id+':'+f.rgbaSha256).join('\n')
+  assert.equal(sha(retained),'87a84e70fd2d5ddeffd99e0521366ca05b4aebe0508454509163ae9858bbfc80')
   const taken=new Set()
   for(const f of manifest.frames){
     assert.equal(f.width,32);assert.equal(f.height,48)
@@ -59,14 +62,33 @@ test('288 original animation cels retain approved identity, native pivot, hard a
       assert.ok(raw[i+3]===0||raw[i+3]===255)
       if(raw[i+3]){baseline=Math.floor(i/(32*4));assert.ok(palette.has(raw.subarray(i,i+4).toString('hex')))}
     }
-    assert.equal(baseline,46)
+    if(f.mode==='walk')assert.ok(baseline>=44&&baseline<=47)
+    else assert.equal(baseline,46)
     if((f.mode==='idle'||f.mode==='work')&&f.index===0)assert.deepEqual(raw,original)
-    if(f.mode==='walk')assert.deepEqual(raw.subarray(0,38*32*4),original.subarray(0,38*32*4))
+    if(f.mode==='walk'){
+      const bob=[0,1,0,-1,0,1,0,-1][f.index]
+      const top=Math.max(0,-bob),rowBytes=32*4
+      // The complete head translates, but its pixels are never reauthored.
+      assert.deepEqual(raw.subarray((top+bob)*rowBytes,(28+bob)*rowBytes),original.subarray(top*rowBytes,28*rowBytes),f.id)
+      // A bent knee or swinging arm must never detach a pixel cluster.
+      const pixels=new Set()
+      for(let y=0;y<48;y++)for(let x=0;x<32;x++)if(raw[(y*32+x)*4+3])pixels.add(y*32+x)
+      const first=pixels.values().next().value,queue=[first];pixels.delete(first)
+      for(let i=0;i<queue.length;i++){
+        const x=queue[i]%32,y=Math.floor(queue[i]/32)
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          if(x+dx<0||x+dx>=32||y+dy<0||y+dy>=48)continue
+          const next=(y+dy)*32+x+dx
+          if(pixels.delete(next))queue.push(next)
+        }
+      }
+      assert.equal(pixels.size,0,f.id+' disconnected pixels')
+    }
   }
   for(const f of base.frames){
     const poses=manifest.frames.filter(x=>x.base===f.id)
-    assert.equal(poses.length,9)
-    assert.equal(new Set(poses.filter(x=>x.mode==='walk').map(x=>x.rgbaSha256)).size,4)
+    assert.equal(poses.length,13)
+    assert.equal(new Set(poses.filter(x=>x.mode==='walk').map(x=>x.rgbaSha256)).size,8)
   }
 })
 test('every agent can walk from its original position to review and back without stepping on another agent or furniture',()=>{
@@ -120,5 +142,14 @@ test('frame sequences select only valid native atlas cels',()=>{
   for(let t=0;t<10000;t+=50){
     assert.ok(ids.has(motionFrame('neutral','se','idle',idleFrameIndex(t))))
     assert.ok(ids.has(motionFrame('coder','ne','work',workFrameIndex(t))))
+    assert.ok(ids.has(motionFrame('neutral','se','walk',walkFrameIndex(t))))
   }
+})
+
+test('walk cadence matches the isometric tile speed to the planted-foot offsets',()=>{
+  assert.equal(WALK_FRAME_COUNT,8)
+  assert.equal(32*WALK_FRAME_MS/STEP_MS,2)
+  assert.equal(16*WALK_FRAME_MS/STEP_MS,1)
+  assert.deepEqual(Array.from({length:8},(_,i)=>walkFrameIndex(i*WALK_FRAME_MS)),[0,1,2,3,4,5,6,7])
+  assert.equal(walkFrameIndex(WALK_FRAME_COUNT*WALK_FRAME_MS),0)
 })

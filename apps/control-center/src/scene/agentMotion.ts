@@ -6,9 +6,13 @@ import type { Cell } from './navigation'
 
 export type Direction = 'ne'|'se'|'sw'|'nw'
 export type Motion = 'idle'|'work'|'walk'
-export const STEP_MS=330
+// 32 horizontal native pixels per tile; a 4-frame planted half-stride
+// moves the body exactly 8px, matching the contact foot’s 8px backward arc.
+export const STEP_MS=1280
 export const REVIEW_MS=900
-export const WALK_FRAME_MS=165
+export const WALK_FRAME_MS=80
+export const WALK_FRAME_COUNT=8
+export function walkFrameIndex(elapsed:number){return Math.floor(Math.max(0,elapsed)/WALK_FRAME_MS)%WALK_FRAME_COUNT}
 export type DemoPlan = { agentId:string; base:string; path:Cell[]; doors:string[] }
 export type DemoResult = {ok:true;plan:DemoPlan}|{ok:false;reason:'unknown'|'closed'|'blocked';doors:string[]}
 export type DemoPose={x:number;y:number;direction:Direction;mode:'walk'|'idle';frame:number;phase:'outbound'|'review'|'returning'|'complete'}
@@ -56,7 +60,7 @@ export function demoPose(demo:DemoPlan,elapsed:number):DemoPose {
   const a=returning?path[path.length-1-index]:path[index]
   const b=returning?path[path.length-2-index]:path[index+1]
   return {x:a[0]+.5+(b[0]-a[0])*progress,y:a[1]+.5+(b[1]-a[1])*progress,
-    direction:directionBetween(a,b),mode:'walk',frame:Math.floor(legTime/WALK_FRAME_MS)%4,phase:returning?'returning':'outbound'}
+    direction:directionBetween(a,b),mode:'walk',frame:walkFrameIndex(legTime),phase:returning?'returning':'outbound'}
 }
 export function routeStillOpen(demo:DemoPlan,doors:DoorStates) {
   return demo.doors.every(id=>doors[id]==='open')

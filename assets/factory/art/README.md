@@ -104,9 +104,12 @@ has no external inputs.
 `characters/generate_motion.py` uses the approved native Cozy Chibi bases
 to produce separate `cozy-motion.png`, `cozy-motion.json` and
 `cozy-motion.phaser.json`. Original atlas artwork/coordinates are untouched.
-288 32×48 cels: eight roles × four orientations × (2 idle + 3 work + 4 walk).
-Walk cels use integer offsets with separate leg clusters below the waist,
-preserve all pixels above row 38 and keep the feet pivot (16,46).
+416 32×48 cels: eight roles × four orientations × (2 idle + 3 work + 8 walk).
+The revised walk uses the authored native-pixel `walk_rig.py` hip, knee, and
+ankle paths (contact, down, passing and up for each leg), rigid shoe shapes,
+opposing sleeves and a one-pixel whole-head bob. Head/face pixels are unchanged
+relative to the translated head; the feet pivot remains (16,46). Original
+160 idle/work cels are unchanged.
 Idle breath is a one-pixel upper-body shift; work uses small outer sleeve
 gestures. No anti-aliasing, new palette colors, independent face drawings,
 paid calls, or runtime image synthesis. Existing SW/NW reflected source

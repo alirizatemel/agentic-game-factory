@@ -1,13 +1,14 @@
 """Construct native-pixel motion cels from the approved Cozy Chibi bases.
 
-No face redraw or interpolation of colors. Leg cels use separate, stepped
-left/right pixel clusters with integer offsets and a one-pixel passing lift.
+No face redraw or interpolation of colors. Walk cels use the separately
+posed hip, knee and ankle joints in walk_rig.py.
 Upper-body breathing and work gestures are intentionally restrained.
 The approved base atlas and material atlas are never modified.
 """
 from pathlib import Path
 import argparse, hashlib, io, json
 from PIL import Image
+from walk_rig import walk_cels
 
 ROOT=Path(__file__).resolve().parent
 # Leg seam, in source coordinates, for the two independently drawn views.
@@ -16,24 +17,7 @@ SEAM={
  'sound':(16,17),'qa':(16,16),'artist':(17,18),'builder':(15,15),
 }
 W,H=32,48
-MODES={'idle':2,'work':3,'walk':4}
-
-def leg_cel(src,split,offsets,lifts,near):
-    # Pelvis and clothing above row 38 stay pixel-identical. Each leg is
-    # recomposed on the integer native grid; no bilinear resampling.
-    result=Image.new('RGBA',(W,H))
-    result.paste(src.crop((0,0,W,38)),(0,0))
-    for side in (1-near,near):
-        x0,x1=(0,split) if side==0 else (split,W)
-        source_bottom=max(y for y in range(38,47) for x in range(x0,x1) if src.getpixel((x,y))[3])
-        bottom=46-lifts[side]
-        for y in range(38,bottom+1):
-            sy=38+round((y-38)*(source_bottom-38)/max(1,bottom-38))
-            dx=round(offsets[side]*(y-38)/max(1,bottom-38))
-            for x in range(x0,x1):
-                color=src.getpixel((x,sy))
-                if color[3] and 0<=x+dx<W:result.putpixel((x+dx,y),color)
-    return result
+MODES={'idle':2,'work':3,'walk':8}
 
 def breath(src):
     # One integer pixel of torso compression, with shoes pinned to baseline.
@@ -64,18 +48,7 @@ def render():
         src=source.crop((f['x'],f['y'],f['x']+W,f['y']+H))
         split=SEAM[base][0 if direction in ('ne','nw') else 1]
         if direction in ('nw','sw'): split=W-split
-        right=direction in ('ne','se')
-        near=0 if direction in ('ne','se') else 1
-        # Contact A, passing A, contact B, passing B. Horizontal stride
-        # direction reverses on opposite poses. A lifted shoe never moves
-        # below the original ground-contact baseline.
-        sign=1 if right else -1
-        walk=[
-            leg_cel(src,split,(-2,2) if right else (1,-1),(0,1),near),
-            leg_cel(src,split,(0,sign),(0,2),near),
-            leg_cel(src,split,(1,-1) if right else (-2,2),(1,0),near),
-            leg_cel(src,split,(-sign,0),(2,0),near),
-        ]
+        walk=walk_cels(src,base,direction)
         poses={'idle':[src,breath(src)],'work':[src,work(src,0,split),work(src,1,split)],'walk':walk}
         for mode,images in poses.items():
             # If the smallest sleeve shape contains no independently visible
@@ -89,7 +62,7 @@ def render():
     for i,(id,img,base,mode,index) in enumerate(records):
         x,y=(i%columns)*34+1,(i//columns)*50+1
         assert img.size==(W,H) and img.getbbox()[0]>=0 and img.getbbox()[2]<=W
-        assert img.getbbox()[3]==47 and set(img.getchannel('A').get_flattened_data())=={0,255},id
+        assert (44<=img.getbbox()[3]<=48 if mode=='walk' else img.getbbox()[3]==47) and set(img.getchannel('A').get_flattened_data())=={0,255},id
         atlas.paste(img,(x,y))
         meta.append({'id':id,'base':base,'mode':mode,'index':index,'x':x,'y':y,'width':W,'height':H,'rgbaSha256':hashlib.sha256(img.tobytes()).hexdigest()})
         phaser[id]={'frame':{'x':x,'y':y,'w':W,'h':H},'rotated':False,'trimmed':False,

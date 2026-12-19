@@ -109,8 +109,8 @@ visual acceptance remains pending.
 
 - **Material preview → Character animation** lets you inspect all eight
   characters, four directions and idle/work/walk cels at 5×; pause or pick
-  any individual frame. The separate 32×48 motion atlas contains 288 cels
-  (2 idle, 3 work, 4 walk per direction). Approved source cels, face pixels
+  any individual frame. The separate 32×48 motion atlas contains 416 cels
+  (2 idle, 3 work, 8 walk per direction). Approved source cels, face pixels
   and material atlas are unchanged. Work gestures are restrained standing
   poses, not detailed seated typing or hand/tool interaction.
 - The scene animates mock working agents facing their workstation, other
@@ -141,3 +141,15 @@ door, opened door and full walking round trip, reserved door controls,
 stop/reset, animation gallery direction/mode/play/pause/frame selection, and
 no browser page errors. Owner review on the actual Windows browser remains
 pending.
+
+#### Walk revision — articulated knees
+
+Owner rejected the first four-cel walk because the knees stayed rigid.
+The replacement eight-cel gait uses separately posed hip, knee and ankle
+joints, contact/down/passing/up phases for each leg, opposing sleeve
+motion and a one-pixel body bob. The originally approved face pixels are
+translated together; the original idle and work cels are byte-identical.
+The preview includes half-speed playback and individual gait-phase labels.
+Each 80 ms contact phase moves the character 2 native horizontal pixels
+(1 vertical pixel), matching the planted leg's backward arc. A tile now
+takes 1.28 seconds, so the walking demo is intentionally slower.
