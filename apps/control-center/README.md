@@ -1,4 +1,4 @@
-# Control Center — Step 15
+# Control Center — Step 16
 
 Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
 From this directory:
@@ -46,11 +46,11 @@ Step 12 camera controls:
 - Toggle **Room labels** for an unobstructed art inspection.
 
 **Material preview** remains available at 1×/2×/3× (5× in the character filter), with transparency grid,
-category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated and approved. Step 14 adds local character animation and a single-agent demo walker over the tested logical navigation graph; no real agent movement or live backend integration yet. Step 15 adds local-clock lighting; weather remains deferred. No provider calls or hosted CI.
+category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated and approved. Step 14 adds local character animation and a single-agent demo walker over the tested logical navigation graph; no real agent movement or live backend integration yet. Step 15 adds local-clock and fixture lighting. Step 16 adds optional city weather and offline atmospheric previews. No paid provider calls or hosted CI.
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15 awaits owner visual acceptance.
+Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15: owner approved local-clock and local fixture lighting on 2026-12-19. Step 16 awaits owner visual acceptance.
 
 See [map generation and layers](../../assets/factory/README.md).
 
@@ -174,7 +174,7 @@ The fixed artistic landmarks are 04:45 night, 06:30 dawn, 09:00 day,
 15:30 day, 18:00 dusk, 20:30 night. Smoothstep interpolation across the
 24-hour cycle makes changes gradual, including midnight. These are not
 astronomically calculated sunrise/sunset times; geographical weather and
-window effects are Step 16.
+window effects are implemented in Step 16.
 
 The scene uses five bounded palette groups (office, corridor, garden,
 architecture, light fixtures). Runtime native-pixel atlas copies preserve
@@ -205,3 +205,46 @@ fixture intensity smoothly interpolates from zero to 65% at dawn, 82%
 at dusk, and 100% at night. The source atlas remains unchanged and the
 effects are independent of the animation toggle. This is a stylized local
 glow, not dynamic ray-traced lighting or shadows.
+
+### Weather and window effects (Step 16)
+
+**Studio scene → Weather** defaults to **Clear (offline)**. Cloudy, Rain,
+Snow, Fog, and Storm previews need no network. Weather combines with the
+existing local-clock palette; clear returns to the previously approved
+lighting, and lamp intensity still follows the clock. Snow and rain fall
+only over the two projected garden footprints, with native-pixel snow
+cover, wet paving, ripples, and pond treatment. Fog is a localized soft
+mist; cloud and storm palettes darken exterior light. Storm has heavier
+rain, deliberately no flashing lightning. Existing window-mask sprites
+confine rain trails, condensation and frost to the glass. Weather is
+visual only, does not affect room selection/doors/navigation, and pauses
+with the Animation toggle (including reduced-motion default). Weather
+effects are stylized; no physics or simulation of accumulated weather.
+
+**Live city weather** is optional, disabled on reload, and intended only
+for non-commercial use. Choose it, type a city, press **Search**, select the location, and
+press **Use city**. Only that explicit search and the selected city's
+rounded (~1 km) coordinates are sent to Open-Meteo; device geolocation
+is never requested. No API key, authentication, billing account or
+persistent location storage. The city search uses the
+[Open-Meteo geocoding API](https://open-meteo.com/en/docs/geocoding-api);
+current WMO weather codes come from the
+[forecast API](https://open-meteo.com/en/docs). Location data are based on
+[GeoNames](https://www.geonames.org/), weather data by
+[Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free endpoint for
+non-commercial prototyping only; see [terms](https://open-meteo.com/en/terms)).
+Current weather is requested once when enabled and every 15 minutes
+while active (96 maximum scheduled calls/day for a single session, plus
+explicit city changes). An eight-second timeout or provider failure
+returns to Clear fallback with a visible message; choosing any offline
+mode cancels the request and scheduled updates. The user's computer clock
+continues to control lighting independently of the selected city's weather.
+
+Acceptance: inspect all six conditions at Day and Night; zoom in to see
+the effects on the panes; toggle Animation; return to Clear. Choose live
+city mode and try a city search (e.g. Izmir); turn it off again. The 62-test
+suite covers WMO mapping, the exact approved pane masks, garden footprints,
+provider parsing and request contracts. Browser smoke uses intercepted
+provider responses to verify success/failure without a real weather
+request or location disclosure. Real provider availability on the owner's
+network is not verified in the sandbox.

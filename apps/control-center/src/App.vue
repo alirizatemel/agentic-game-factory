@@ -145,6 +145,6 @@ async function closeDetail() {
         <p class="muted">Door changes and motion are local demos. Execution and approvals are not connected.</p>
       </aside>
     </main>
-    <footer>Foundation UI · Step 15 · No network or paid provider calls</footer>
+    <footer>Foundation UI · Step 16 · Offline by default · No paid provider calls</footer>
   </div>
 </template>

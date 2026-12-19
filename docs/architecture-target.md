@@ -56,7 +56,7 @@ Initial HTTP contract candidates (not implemented): GET /projects/{id}/snapshot;
 
 Agents are role definitions plus runtime instances, capabilities and permissions. Candidate fixed roles: Orchestrator, Developer, Game Designer, Concept Artist, Environment Artist, 3D Asset, Material/Texture, Narrative, Sound, Integration, QA, Build, Cost Control, Documentation. Start with orchestrator and mock developer; inactive offices can appear offline. Review Room is a director interface, not an autonomous approval agent. Exact room count/layout is deferred to Step 05.
 Visual state is derived from backend events: idle, working, waiting, communicating, review required, success, failure, paused, offline, budget blocked. Communication movement requires a real handoff event; door state and success/risk indicators must not imply nonexistent operations. Atmospheric weather is separate from operational indicators.
-Design vocabulary: isometric pixel art, 16-bit management game, cutaway studio, shared hallway, open and closed doors, chibi agent sprites, midnight navy palette, warm amber lighting. Fixed map and accessible Vue detail panels; reduced-motion option. Local clock controls day/night; optional coarse location or selected city for weather, opt-out and neutral fallback; no precise location persistence. Weather provider not selected. No paid calls or automatic location permission prompts.
+Design vocabulary: isometric pixel art, 16-bit management game, cutaway studio, shared hallway, open and closed doors, chibi agent sprites, midnight navy palette, warm amber lighting. Fixed map and accessible Vue detail panels; reduced-motion option. Local clock controls day/night; optional coarse location or selected city for weather, opt-out and neutral fallback; no precise location persistence. Step 16 uses an optional city-selected Open-Meteo free non-commercial prototype adapter with a neutral offline fallback; no paid calls or automatic location permission prompts. Production/commercial weather provider remains undecided.
 
 ## Cost, security and review
 
@@ -71,4 +71,4 @@ Preserve existing seven CLI tests and mock semantics during refactor. New gates:
 
 ## Open decisions
 
-Approved: Python/FastAPI single backend; PostgreSQL-only queue initially; REST + SSE; modular monolith and separate workers. Exact package versions, identity provider, weather provider, hosting, storage vendor, office count and Jenkins configuration remain deferred. The public repo remains unchanged in visibility. Branch protection settings are not modified.
+Approved: Python/FastAPI single backend; PostgreSQL-only queue initially; REST + SSE; modular monolith and separate workers. Exact package versions, identity provider, production weather provider, hosting, storage vendor, office count and Jenkins configuration remain deferred. The public repo remains unchanged in visibility. Branch protection settings are not modified.

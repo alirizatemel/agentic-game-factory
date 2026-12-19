@@ -18,3 +18,9 @@
 .lighting-controls select,.lighting-controls input{min-height:40px;max-width:100%;border:1px solid var(--border);border-radius:4px;padding:8px 10px;background:#1b2b43;color:#e8edf4;color-scheme:dark;font:inherit}
 .lighting-controls select:focus-visible,.lighting-controls input:focus-visible{outline:3px solid #70b7f4;outline-offset:2px}
 .lighting-time{color:#ffd89a;font-variant-numeric:tabular-nums}
+
+.weather-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}
+.weather-controls input{max-width:190px;width:100%}.weather-controls select{max-width:min(290px,100%)}
+.weather-controls button{min-height:40px;background:#1b2b43;border:1px solid var(--border);border-radius:4px;padding:7px 12px}
+.weather-controls button:disabled{opacity:.5;cursor:default}.weather-attribution{flex-basis:100%;line-height:1.45;color:var(--muted)}
+.weather-attribution a{color:#a9d1ff}

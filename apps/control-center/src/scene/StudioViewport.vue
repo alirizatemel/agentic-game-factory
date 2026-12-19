@@ -8,11 +8,14 @@ import { CameraGesture } from './cameraGesture'
 import type { Point } from './isometric'
 import type { DoorStates } from './doors'
 import type { DemoPlan, DemoPose } from './agentMotion'
+import WeatherControls from '../weather/WeatherControls.vue'
+import type { WeatherKind } from './weather'
 import { LIGHTING_PRESETS, formatMinute, localMinute, parseMinute, phaseName } from './lighting'
 
 const props = defineProps<{ agents: readonly AgentSnapshot[]; selectedId: string | null; doors: DoorStates; motionEnabled: boolean; demo: DemoPlan|null; sceneVisible: boolean; demoMessage: string }>()
 const emit = defineEmits<{ select: [id: string]; toggleDoor: [id: string]; motion: [enabled: boolean]; stopDemo: []; demoPhase: [phase: DemoPose['phase']|'blocked'] }>()
 const host = ref<HTMLDivElement | null>(null)
+const weather=ref<WeatherKind>('clear')
 const ready = ref(false)
 const failed = ref(false)
 const showLabels = ref(true)
@@ -52,6 +55,7 @@ onMounted(() => {
     scene.setDemo(props.demo)
     scene.setSceneVisible(props.sceneVisible)
     scene.setLightingMinute(lightingMinute.value)
+    scene.setWeather(weather.value)
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: element, scene,
       width: Math.max(1, element.clientWidth), height: Math.max(1, element.clientHeight),
@@ -74,6 +78,7 @@ watch(() => props.demo, demo => scene?.setDemo(demo))
 watch(() => props.motionEnabled, enabled => scene?.setMotionEnabled(enabled))
 watch(() => props.sceneVisible, visible => scene?.setSceneVisible(visible))
 watch(lightingMinute, minute=>scene?.setLightingMinute(minute))
+watch(weather, kind=>scene?.setWeather(kind))
 onBeforeUnmount(() => {
   if(clockTimer)clearInterval(clockTimer)
   window.removeEventListener('focus',refreshClock)
@@ -162,6 +167,7 @@ function onKey(event: KeyboardEvent) {
       </label>
       <output class="lighting-time" aria-label="Studio lighting time">{{lightingChoice==='local'?'Local':'Preview'}} · {{lightingLabel}}</output>
     </div>
+    <WeatherControls @weather="weather=$event" />
     <div class="studio-canvas-wrap">
       <div ref="host" class="studio-canvas" :class="{ dragging, 'door-hover': doorHover && !dragging }" role="region" tabindex="0" aria-label="Interactive studio map. Arrow keys pan, plus and minus zoom, Home fits the map. Click a door to toggle it, or a room to inspect it. Use the room directory for keyboard-accessible door controls." @keydown="onKey"
         @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp"

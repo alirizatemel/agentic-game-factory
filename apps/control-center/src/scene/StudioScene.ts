@@ -23,6 +23,9 @@ import { LightingRenderer } from './lightingRenderer'
 import type { AtlasId } from './lightingRenderer'
 import { fixtureBounds, fixtureCore, fixtureFloor, fixtureHalo, FIXTURE_SPECS, isFixture } from './fixtureLighting'
 import type { GlowRaster } from './fixtureLighting'
+import { weatherLighting } from './weather'
+import type { WeatherKind } from './weather'
+import { WeatherRenderer } from './weatherRenderer'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -68,6 +71,8 @@ export class StudioScene extends Phaser.Scene {
   private lightPools:Phaser.GameObjects.Image[]=[]
   private fixtureLights:{image:Phaser.GameObjects.Image;strength:number}[]=[]
   private fixtureTextures=new Set<string>()
+  private weather:WeatherKind='clear'
+  private weatherRenderer?:WeatherRenderer
 
   constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void, private readonly onDemoPhase: (phase: DemoPose['phase']|'blocked') => void) {
     super('studio')
@@ -90,6 +95,7 @@ export class StudioScene extends Phaser.Scene {
     this.foundation=this.add.graphics().setDepth(-20000)
     this.drawFoundation()
     this.createLightPools()
+    this.weatherRenderer=new WeatherRenderer(this,plan,composition)
     for (const item of composition) {
       const point = project(item.x,item.y,tile)
       if(item.kind==='cutaway') { this.cutaway(item); continue }
@@ -99,6 +105,7 @@ export class StudioScene extends Phaser.Scene {
         .setOrigin(pivot.x,pivot.y).setDepth(placementDepth(item))
       this.registerLight(sprite,'studio-materials',groupForPlacement(item))
       if(isFixture(item.frame))this.createFixtureLights(item,point,sprite)
+      if(item.kind==='window')this.weatherRenderer.addWindow(item,sprite)
       if(item.kind==='character' && item.roomId) { this.characters.set(item.roomId,sprite);this.characterHomes.set(item.roomId,item) }
       if(item.kind==='door' && item.roomId && item.direction) this.doors.set(item.roomId,{sprite,axis:item.direction})
       if(item.kind!=='floor') {
@@ -122,6 +129,7 @@ export class StudioScene extends Phaser.Scene {
     this.surfaces.forEach((s,i)=>s.order=i)
     this.ready = true
     this.applyLighting()
+    this.weatherRenderer.setWeather(this.weather)
     this.applyDoors()
     this.redraw()
     this.resetView()
@@ -139,6 +147,8 @@ export class StudioScene extends Phaser.Scene {
       this.doors.clear()
       this.surfaces = []
       this.labelSurfaces = []
+      this.weatherRenderer?.destroy()
+      this.weatherRenderer=undefined
       this.lightingRenderer?.destroy()
       this.lightingRenderer=undefined
       this.litSprites.clear()
@@ -177,12 +187,23 @@ export class StudioScene extends Phaser.Scene {
     minute=normalizeMinute(minute)
     if(minute===this.lightingMinute)return
     this.lightingMinute=minute
-    this.lighting=lightingAt(minute)
+    this.lighting=weatherLighting(lightingAt(minute),this.weather)
     if(this.ready)this.applyLighting()
+  }
+
+  setWeather(kind:WeatherKind) {
+    if(this.weather===kind)return
+    this.weather=kind
+    this.lighting=weatherLighting(lightingAt(this.lightingMinute),kind)
+    if(this.ready){
+      this.applyLighting()
+      this.weatherRenderer?.setWeather(kind)
+    }
   }
 
   private applyLighting() {
     this.cameras.main.setBackgroundColor(this.lighting.background)
+    this.weatherRenderer?.setLightPower(this.lighting.fixturePower)
     this.drawFoundation()
     this.lightingRenderer?.setProfile(this.lighting)
     for(const [sprite,{atlas,group}] of this.litSprites)this.lightingRenderer?.apply(sprite,atlas,group)
@@ -392,6 +413,7 @@ export class StudioScene extends Phaser.Scene {
     // A resumed background tab does not teleport the walking agent.
     const dt=Math.min(100,Math.max(0,delta))
     this.elapsed+=dt
+    this.weatherRenderer?.update(dt)
     let i=0
     for(const [id,sprite] of this.characters) {
       if(this.demo?.agentId===id)continue

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { inflateSync } from 'node:zlib'
+import { windowWeather } from '../src/scene/weatherArt.ts'
 
 const root = new URL('../../../assets/factory/art/', import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL('studio-materials.json', root)))
@@ -249,5 +250,28 @@ test('furniture silhouettes do not touch or clip against frame edges',()=>{
   for(const id of ['shelf-books','lamp-floor','server-rack','board-planning','desk-dual-monitor']) {
     assert.deepEqual([byId(id).width,byId(id).height],[64,72])
     assert.deepEqual(byId(id).pivot,{x:32,y:56})
+  }
+})
+
+test('actual approved window masks confine every weather pixel to glazing on both orientations',()=>{
+  for(const axis of ['x','y']){
+    const f=byId('window-mask-'+axis),pixels=new Uint8ClampedArray(f.width*f.height*4)
+    for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){
+      const start=((f.y+y)*decoded.width+f.x+x)*4
+      pixels.set(decoded.out.subarray(start,start+4),(y*f.width+x)*4)
+    }
+    const original=new Uint8ClampedArray(pixels)
+    for(const kind of ['cloudy','rain','snow','fog','storm']){
+      for(const elapsed of [0,500]){
+        const overlay=windowWeather({width:f.width,height:f.height,pixels},kind,elapsed,73)
+        let visible=0
+        for(let i=3;i<pixels.length;i+=4){
+          if(!pixels[i])assert.equal(overlay.pixels[i],0,axis+' '+kind)
+          else if(overlay.pixels[i])visible++
+        }
+        assert.ok(visible>0)
+      }
+    }
+    assert.deepEqual(pixels,original)
   }
 })
