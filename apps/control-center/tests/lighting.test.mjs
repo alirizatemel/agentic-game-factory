@@ -54,3 +54,14 @@ test('every placed object receives a lighting group without changing its coordin
     assert.equal(characterLightAt(plan,{x:r.door.outside[0]+.5,y:r.door.outside[1]+.5}),'corridor')
   }
 })
+
+test('fixture power is zero during daylight and increases continuously through dawn, dusk and night',()=>{
+  for(let m=540;m<=930;m++)assert.equal(lightingAt(m).fixturePower,0)
+  const [dawn,dusk,night]=[390,1080,1380].map(m=>lightingAt(m).fixturePower)
+  assert.ok(dawn>.5&&dusk>dawn&&night>dusk)
+  for(let m=0;m<1440;m++){
+    const a=lightingAt(m).fixturePower,b=lightingAt(m+1).fixturePower
+    assert.ok(a>=0&&a<=1&&Math.abs(a-b)<.02)
+  }
+  assert.equal(lightingAt(0).fixturePower,lightingAt(1440).fixturePower)
+})

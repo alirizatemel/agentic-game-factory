@@ -6,31 +6,31 @@ import type { Point } from './isometric'
 export const DAY_MINUTES=1440
 export type LightingGroup='office'|'corridor'|'garden'|'architecture'|'fixture'
 export type Tone={dark:number;light:number}
-export type LightingProfile={background:number;poolAlpha:number;tones:Record<LightingGroup,Tone>}
+export type LightingProfile={background:number;poolAlpha:number;fixturePower:number;tones:Record<LightingGroup,Tone>}
 const tone=(dark:number,light:number):Tone=>({dark,light})
 const night:LightingProfile={
-  background:0x080f20,poolAlpha:.34,tones:{
+  background:0x080f20,poolAlpha:.34,fixturePower:1,tones:{
     office:tone(0x110e17,0xffd6a1),corridor:tone(0x0a1123,0xb8c7e7),
     garden:tone(0x050d20,0x728fc6),architecture:tone(0x070e20,0x9aaed3),
     fixture:tone(0x100d1b,0xffe0a5),
   },
 }
 const dawn:LightingProfile={
-  background:0x1c2538,poolAlpha:.21,tones:{
+  background:0x1c2538,poolAlpha:.21,fixturePower:.65,tones:{
     office:tone(0x181820,0xffe4bd),corridor:tone(0x121c2b,0xe1dbce),
     garden:tone(0x101c30,0xe3c5ba),architecture:tone(0x101726,0xd7c9c9),
     fixture:tone(0x15141b,0xffdfa9),
   },
 }
 const day:LightingProfile={
-  background:0x233449,poolAlpha:.045,tones:{
+  background:0x233449,poolAlpha:.045,fixturePower:0,tones:{
     office:tone(0x121a21,0xfff7ed),corridor:tone(0x142136,0xf1f5ff),
     garden:tone(0x15251e,0xf2fff3),architecture:tone(0x132238,0xecf4ff),
     fixture:tone(0x121a22,0xfff5dc),
   },
 }
 const dusk:LightingProfile={
-  background:0x251c30,poolAlpha:.25,tones:{
+  background:0x251c30,poolAlpha:.25,fixturePower:.82,tones:{
     office:tone(0x1b1422,0xffd2a4),corridor:tone(0x171729,0xd9c0cb),
     garden:tone(0x14152e,0xcaa0be),architecture:tone(0x141425,0xc7aac9),
     fixture:tone(0x1b1420,0xffdaa0),
@@ -71,6 +71,7 @@ export function lightingAt(minute:number):LightingProfile{
   return {
     background:mixColor(a.background,b.background,t),
     poolAlpha:a.poolAlpha+(b.poolAlpha-a.poolAlpha)*t,
+    fixturePower:a.fixturePower+(b.fixturePower-a.fixturePower)*t,
     tones:Object.fromEntries(LIGHTING_GROUPS.map(group=>[group,{
       dark:mixColor(a.tones[group].dark,b.tones[group].dark,t),
       light:mixColor(a.tones[group].light,b.tones[group].light,t),

@@ -21,6 +21,8 @@ import { characterLightAt, groupForPlacement, lightingAt, localMinute, normalize
 import type { LightingGroup } from './lighting'
 import { LightingRenderer } from './lightingRenderer'
 import type { AtlasId } from './lightingRenderer'
+import { fixtureBounds, fixtureCore, fixtureFloor, fixtureHalo, FIXTURE_SPECS, isFixture } from './fixtureLighting'
+import type { GlowRaster } from './fixtureLighting'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -64,6 +66,8 @@ export class StudioScene extends Phaser.Scene {
   private cutaways:{graphics:Phaser.GameObjects.Graphics;item:Placement}[]=[]
   private foundation?:Phaser.GameObjects.Graphics
   private lightPools:Phaser.GameObjects.Image[]=[]
+  private fixtureLights:{image:Phaser.GameObjects.Image;strength:number}[]=[]
+  private fixtureTextures=new Set<string>()
 
   constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void, private readonly onDemoPhase: (phase: DemoPose['phase']|'blocked') => void) {
     super('studio')
@@ -94,6 +98,7 @@ export class StudioScene extends Phaser.Scene {
       const sprite=this.add.image(point.x,point.y,'studio-materials',item.frame)
         .setOrigin(pivot.x,pivot.y).setDepth(placementDepth(item))
       this.registerLight(sprite,'studio-materials',groupForPlacement(item))
+      if(isFixture(item.frame))this.createFixtureLights(item,point,sprite)
       if(item.kind==='character' && item.roomId) { this.characters.set(item.roomId,sprite);this.characterHomes.set(item.roomId,item) }
       if(item.kind==='door' && item.roomId && item.direction) this.doors.set(item.roomId,{sprite,axis:item.direction})
       if(item.kind!=='floor') {
@@ -140,6 +145,9 @@ export class StudioScene extends Phaser.Scene {
       this.foundation=undefined
       this.cutaways=[]
       this.lightPools=[]
+      this.fixtureLights=[]
+      for(const key of this.fixtureTextures)this.textures.remove(key)
+      this.fixtureTextures.clear()
       this.textures.remove('office-light-pool')
     })
     this.onReady()
@@ -180,6 +188,9 @@ export class StudioScene extends Phaser.Scene {
     for(const [sprite,{atlas,group}] of this.litSprites)this.lightingRenderer?.apply(sprite,atlas,group)
     for(const {graphics,item} of this.cutaways)this.drawCutaway(graphics,item)
     for(const light of this.lightPools)light.setAlpha(this.lighting.poolAlpha)
+    for(const {image,strength} of this.fixtureLights){
+      image.setAlpha(strength*this.lighting.fixturePower).setVisible(this.lighting.fixturePower>0)
+    }
   }
 
   private drawFoundation() {
@@ -230,6 +241,47 @@ export class StudioScene extends Phaser.Scene {
       const p=project(b.x+b.width/2,b.y+b.height/2,tile)
       this.lightPools.push(this.add.image(p.x,p.y,'office-light-pool').setDepth(-9500).setAlpha(this.lighting.poolAlpha))
     }
+  }
+
+  private fixtureTexture(key:string,make:()=>GlowRaster) {
+    if(this.textures.exists(key))return key
+    const {width,height,pixels}=make()
+    const texture=this.textures.createCanvas(key,width,height)
+    if(!texture)return undefined
+    const ctx=texture.getContext(),data=ctx.createImageData(width,height)
+    data.data.set(pixels)
+    ctx.putImageData(data,0,0)
+    texture.refresh()
+    this.fixtureTextures.add(key)
+    return key
+  }
+
+  private createFixtureLights(item:Placement,point:Point,sprite:Phaser.GameObjects.Image) {
+    if(!isFixture(item.frame))return
+    const frame=item.frame,spec=FIXTURE_SPECS[frame],depth=placementDepth(item)
+    const bounds=fixtureBounds(plan,item)
+    const add=(key:string|undefined,x:number,y:number,z:number,strength:number,ox=.5,oy=.5)=>{
+      if(!key)return
+      const image=this.add.image(x,y,key).setOrigin(ox,oy).setDepth(z)
+      this.fixtureLights.push({image,strength})
+    }
+    if(bounds){
+      // Floor illumination is clipped to the room or garden and always
+      // rendered below walls, props and agents, even at the map edges.
+      add(this.fixtureTexture('fixture-floor:'+item.id,()=>fixtureFloor(frame,item,bounds,tile)),
+        point.x,point.y,-9490,spec.floorAlpha)
+    }
+    const haloX=point.x+spec.emitter.x-sprite.displayOriginX
+    const haloY=point.y+spec.emitter.y-sprite.displayOriginY
+    add(this.fixtureTexture('fixture-halo:'+frame,()=>fixtureHalo(frame)),haloX,haloY,depth-.1,spec.haloAlpha)
+    add(this.fixtureTexture('fixture-core:'+frame,()=>{
+      const source=this.textures.get('studio-materials'),f=source.get(frame)
+      const scratch=document.createElement('canvas')
+      scratch.width=f.cutWidth;scratch.height=f.cutHeight
+      const ctx=scratch.getContext('2d',{willReadFrequently:true})!
+      ctx.drawImage(source.getSourceImage() as CanvasImageSource,f.cutX,f.cutY,f.cutWidth,f.cutHeight,0,0,f.cutWidth,f.cutHeight)
+      return fixtureCore(f.cutWidth,f.cutHeight,ctx.getImageData(0,0,f.cutWidth,f.cutHeight).data)
+    }),point.x,point.y,depth+.1,.94,sprite.originX,sprite.originY)
   }
 
   setLabelsVisible(visible: boolean) {

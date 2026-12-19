@@ -188,7 +188,20 @@ original atlas pixels. No layout, character, navigation or animation changes.
 Acceptance: switch between all four presets with room labels off; zoom in
 to compare the office lighting and gardens. Set a custom time and return to
 automatic. Check the door controls and walking demo both by day and night.
-The local 50-test suite and production build pass. Browser smoke verifies
+The local 54-test suite and production build pass. Browser smoke verifies
 palette changes on actual rendered garden pixels, the clock/preview
 controls, door toggles, demo start/stop and untouched animation gallery.
 Owner visual acceptance remains pending.
+
+#### Local lamp illumination (Step 15 revision)
+
+The five approved floor lamps and four garden lanterns now emit light
+from their actual shade/glass pixels, with native amber halos and distinct
+ground pools centered at their positions. Ground pools are clipped to the
+containing room or garden and painted below furniture and walls. Emitter
+glows are depth ordered with the fixture and do not participate in hit
+tests. Daylight (09:00–15:30) keeps the prior scene exactly unchanged;
+fixture intensity smoothly interpolates from zero to 65% at dawn, 82%
+at dusk, and 100% at night. The source atlas remains unchanged and the
+effects are independent of the animation toggle. This is a stylized local
+glow, not dynamic ray-traced lighting or shadows.
