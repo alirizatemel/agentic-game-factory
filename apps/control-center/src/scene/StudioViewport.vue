@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { onMounted, onBeforeUnmount, ref, watch, computed } from 'vue'
 import Phaser from 'phaser'
 import type { AgentSnapshot } from '../domain/snapshot'
 import { StudioScene } from './StudioScene'
@@ -8,6 +8,7 @@ import { CameraGesture } from './cameraGesture'
 import type { Point } from './isometric'
 import type { DoorStates } from './doors'
 import type { DemoPlan, DemoPose } from './agentMotion'
+import { LIGHTING_PRESETS, formatMinute, localMinute, parseMinute, phaseName } from './lighting'
 
 const props = defineProps<{ agents: readonly AgentSnapshot[]; selectedId: string | null; doors: DoorStates; motionEnabled: boolean; demo: DemoPlan|null; sceneVisible: boolean; demoMessage: string }>()
 const emit = defineEmits<{ select: [id: string]; toggleDoor: [id: string]; motion: [enabled: boolean]; stopDemo: []; demoPhase: [phase: DemoPose['phase']|'blocked'] }>()
@@ -17,6 +18,17 @@ const failed = ref(false)
 const showLabels = ref(true)
 const zoom = ref(1)
 const minZoom = ref(1)
+const lightingChoice=ref<'local'|keyof typeof LIGHTING_PRESETS|'custom'>('local')
+const clockMinute=ref(localMinute())
+const customTime=ref(formatMinute(clockMinute.value))
+const lightingMinute=computed(()=>lightingChoice.value==='local'?clockMinute.value:
+  lightingChoice.value==='custom'?(parseMinute(customTime.value)??clockMinute.value):LIGHTING_PRESETS[lightingChoice.value])
+const lightingLabel=computed(()=>formatMinute(lightingMinute.value)+' · '+phaseName(lightingMinute.value))
+let clockTimer:ReturnType<typeof setInterval>|undefined
+function refreshClock(){clockMinute.value=localMinute()}
+function changeLightingChoice(){
+  if(lightingChoice.value==='local')refreshClock()
+}
 const gesture = new CameraGesture()
 const dragging = ref(false)
 const doorHover = ref(false)
@@ -25,6 +37,10 @@ let scene: StudioScene | undefined
 let observer: ResizeObserver | undefined
 
 onMounted(() => {
+  refreshClock()
+  clockTimer=setInterval(refreshClock,15000)
+  window.addEventListener('focus',refreshClock)
+  document.addEventListener('visibilitychange',refreshClock)
   const element = host.value
   if (!element) return
   try {
@@ -35,6 +51,7 @@ onMounted(() => {
     scene.setMotionEnabled(props.motionEnabled)
     scene.setDemo(props.demo)
     scene.setSceneVisible(props.sceneVisible)
+    scene.setLightingMinute(lightingMinute.value)
     game = new Phaser.Game({
       type: Phaser.AUTO, parent: element, scene,
       width: Math.max(1, element.clientWidth), height: Math.max(1, element.clientHeight),
@@ -56,7 +73,11 @@ watch(() => props.doors, states => scene?.setDoors(states))
 watch(() => props.demo, demo => scene?.setDemo(demo))
 watch(() => props.motionEnabled, enabled => scene?.setMotionEnabled(enabled))
 watch(() => props.sceneVisible, visible => scene?.setSceneVisible(visible))
+watch(lightingMinute, minute=>scene?.setLightingMinute(minute))
 onBeforeUnmount(() => {
+  if(clockTimer)clearInterval(clockTimer)
+  window.removeEventListener('focus',refreshClock)
+  document.removeEventListener('visibilitychange',refreshClock)
   gesture.reset()
   observer?.disconnect()
   game?.destroy(true)
@@ -124,6 +145,22 @@ function onKey(event: KeyboardEvent) {
       <button type="button" :disabled="!ready" :aria-pressed="motionEnabled" @click="emit('motion',!motionEnabled)">Animation</button>
       <button v-if="demo" type="button" @click="emit('stopDemo')">Stop demo</button>
       <span>Scroll or pinch to zoom · Drag to pan</span>
+    </div>
+    <div class="lighting-controls" aria-label="Studio lighting controls">
+      <label>Lighting
+        <select v-model="lightingChoice" @change="changeLightingChoice" aria-label="Lighting time">
+          <option value="local">Local time (automatic)</option>
+          <option value="dawn">Dawn preview</option>
+          <option value="day">Day preview</option>
+          <option value="dusk">Dusk preview</option>
+          <option value="night">Night preview</option>
+          <option value="custom">Custom time</option>
+        </select>
+      </label>
+      <label v-if="lightingChoice==='custom'">Preview time
+        <input v-model="customTime" type="time" aria-label="Custom lighting time" required />
+      </label>
+      <output class="lighting-time" aria-label="Studio lighting time">{{lightingChoice==='local'?'Local':'Preview'}} · {{lightingLabel}}</output>
     </div>
     <div class="studio-canvas-wrap">
       <div ref="host" class="studio-canvas" :class="{ dragging, 'door-hover': doorHover && !dragging }" role="region" tabindex="0" aria-label="Interactive studio map. Arrow keys pan, plus and minus zoom, Home fits the map. Click a door to toggle it, or a room to inspect it. Use the room directory for keyboard-accessible door controls." @keydown="onKey"

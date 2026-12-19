@@ -1,4 +1,4 @@
-# Control Center — Step 14
+# Control Center — Step 15
 
 Vue 3 + TypeScript + Vite and Phaser 4.3.0. Node 22.12+ and npm.
 From this directory:
@@ -46,11 +46,11 @@ Step 12 camera controls:
 - Toggle **Room labels** for an unobstructed art inspection.
 
 **Material preview** remains available at 1×/2×/3× (5× in the character filter), with transparency grid,
-category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated and approved. Step 14 adds local character animation and a single-agent demo walker over the tested logical navigation graph; no real agent movement, lighting/weather or live backend integration yet. No provider calls or hosted CI.
+category filters and eight grouped character bases. The review-only **Character study** filter compares three original alternative styles to two existing roles at 1× and 5×; the selected A style is integrated and approved. Step 14 adds local character animation and a single-agent demo walker over the tested logical navigation graph; no real agent movement or live backend integration yet. Step 15 adds local-clock lighting; weather remains deferred. No provider calls or hosted CI.
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14 awaits owner acceptance.
+Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15 awaits owner visual acceptance.
 
 See [map generation and layers](../../assets/factory/README.md).
 
@@ -103,7 +103,7 @@ controls, a direct closed-leaf/open-jamb click with frame swap, drag
 suppression, room floor selection, Escape, zoom and view switching. A
 mobile emulation additionally verified pinch without toggling a door,
 room/door touch controls and fit reset. No page errors. Owner Windows
-visual acceptance remains pending.
+visual acceptance recorded for Step 13.
 
 ### Character animation and walking demo (Step 14)
 
@@ -139,8 +139,7 @@ root (Pillow authoring tool only; ordinary app users do not need it).
 Headless Chromium verification passed: reduced-motion default, blocked closed
 door, opened door and full walking round trip, reserved door controls,
 stop/reset, animation gallery direction/mode/play/pause/frame selection, and
-no browser page errors. Owner review on the actual Windows browser remains
-pending.
+no browser page errors. Owner approved the final compact, stable eight-cel walk (Step 14).
 
 #### Walk revision — articulated knees
 
@@ -156,3 +155,40 @@ Each 80 ms contact phase moves the character 1 native horizontal pixel
 (0.5 vertical pixel), matching the compact planted-leg arc. A tile takes
 2.56 seconds. World-space position is interpolated without pre-rounding;
 Phaser retains nearest-neighbor rendering and integer-zoom pixel snapping.
+
+### Local-clock lighting (Step 15)
+
+Studio lighting follows the browser/device's **local clock**, including its
+timezone and daylight-saving setting. No location permission, weather
+request, network service, or provider fee is involved. The clock is checked
+every 15 seconds and again on window focus or visibility changes; lighting
+works independently of the animation toggle.
+
+Use **Studio scene → Lighting** to choose automatic local time, four
+presets (06:30 dawn, 12:00 day, 18:00 dusk, 23:00 night), or a custom HH:MM.
+Preview time is intentionally distinct from actual local time. Select
+**Local time (automatic)** to resume the clock. Lighting is visual only and
+does not imply agent work or any operational event.
+
+The fixed artistic landmarks are 04:45 night, 06:30 dawn, 09:00 day,
+15:30 day, 18:00 dusk, 20:30 night. Smoothstep interpolation across the
+24-hour cycle makes changes gradual, including midnight. These are not
+astronomically calculated sunrise/sunset times; geographical weather and
+window effects are Step 16.
+
+The scene uses five bounded palette groups (office, corridor, garden,
+architecture, light fixtures). Runtime native-pixel atlas copies preserve
+alpha and approved frame coordinates in both WebGL and Canvas, without
+changing the original assets or material preview. Amber floor light pools
+sit behind the room props, walls and sprites; garden colors become cooler
+after dark. The walker takes the light of the room/corridor it occupies.
+The UI and room labels remain unaffected, and hit tests always use the
+original atlas pixels. No layout, character, navigation or animation changes.
+
+Acceptance: switch between all four presets with room labels off; zoom in
+to compare the office lighting and gardens. Set a custom time and return to
+automatic. Check the door controls and walking demo both by day and night.
+The local 50-test suite and production build pass. Browser smoke verifies
+palette changes on actual rendered garden pixels, the clock/preview
+controls, door toggles, demo start/stop and untouched animation gallery.
+Owner visual acceptance remains pending.

@@ -12,3 +12,9 @@
 .room-demo{margin:0 0 16px}.room-demo button{width:100%;background:#1b2b43;border:1px solid var(--border);border-radius:5px;padding:10px 12px;min-height:44px}.room-demo button:disabled{opacity:.5;cursor:default}.room-demo small{display:block;color:var(--muted);margin-top:6px}.demo-message{color:#ffd89a;flex-basis:100%}
 
 .room-door button:disabled{opacity:.5;cursor:default}
+
+.lighting-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding:0 12px 10px;color:var(--muted);font-size:13px}
+.lighting-controls label{display:flex;align-items:center;gap:8px}
+.lighting-controls select,.lighting-controls input{min-height:40px;max-width:100%;border:1px solid var(--border);border-radius:4px;padding:8px 10px;background:#1b2b43;color:#e8edf4;color-scheme:dark;font:inherit}
+.lighting-controls select:focus-visible,.lighting-controls input:focus-visible{outline:3px solid #70b7f4;outline-offset:2px}
+.lighting-time{color:#ffd89a;font-variant-numeric:tabular-nums}

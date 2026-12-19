@@ -17,6 +17,10 @@ import { pickRoomAction, pointInPolygon, roomName } from './roomInteraction'
 import type { HitSurface } from './roomInteraction'
 import { baseFromFrame, demoPose, idleFrameIndex, motionFrame, routeStillOpen, workFrameIndex } from './agentMotion'
 import type { DemoPlan, DemoPose, Direction, Motion } from './agentMotion'
+import { characterLightAt, groupForPlacement, lightingAt, localMinute, normalizeMinute, shadeColor } from './lighting'
+import type { LightingGroup } from './lighting'
+import { LightingRenderer } from './lightingRenderer'
+import type { AtlasId } from './lightingRenderer'
 
 const tile = plan.tile
 const vertices = (b: Bounds) => corners(b, tile).map(p => new Phaser.Math.Vector2(p.x, p.y))
@@ -53,6 +57,13 @@ export class StudioScene extends Phaser.Scene {
   private selectedId: string | null = null
   private view?: CameraView
   private ready = false
+  private lightingMinute=localMinute()
+  private lighting=lightingAt(this.lightingMinute)
+  private lightingRenderer?:LightingRenderer
+  private litSprites=new Map<Phaser.GameObjects.Image,{atlas:AtlasId;group:LightingGroup}>()
+  private cutaways:{graphics:Phaser.GameObjects.Graphics;item:Placement}[]=[]
+  private foundation?:Phaser.GameObjects.Graphics
+  private lightPools:Phaser.GameObjects.Image[]=[]
 
   constructor(private readonly onSelect: (id: string) => void, private readonly onReady: () => void, private readonly onError: () => void, private readonly onCamera: (view: CameraView) => void, private readonly onDoor: (id: string) => void, private readonly onDemoPhase: (phase: DemoPose['phase']|'blocked') => void) {
     super('studio')
@@ -71,16 +82,10 @@ export class StudioScene extends Phaser.Scene {
     }
     // A subtle foundation under the exact footprints, drawn below the
     // native atlas floor. No tile/door/room coordinates are changed.
-    const foundation = this.add.graphics().setDepth(-20000)
-    for (const bounds of [...plan.rooms.map(r=>r.bounds), ...plan.corridors, ...plan.gardens]) {
-      const points = vertices(bounds)
-      foundation.fillStyle(0x172234).fillPoints(points.map(p=>new Phaser.Math.Vector2(p.x,p.y+8)),true)
-      for (const i of [1,2]) {
-        const a=points[i], b=points[i+1]
-        foundation.fillStyle(i===1?0x29384b:0x202d40).fillPoints([a,b,
-          new Phaser.Math.Vector2(b.x,b.y+8),new Phaser.Math.Vector2(a.x,a.y+8)],true)
-      }
-    }
+    this.lightingRenderer=new LightingRenderer(this,this.lighting)
+    this.foundation=this.add.graphics().setDepth(-20000)
+    this.drawFoundation()
+    this.createLightPools()
     for (const item of composition) {
       const point = project(item.x,item.y,tile)
       if(item.kind==='cutaway') { this.cutaway(item); continue }
@@ -88,6 +93,7 @@ export class StudioScene extends Phaser.Scene {
       if(!pivot) { this.onError(); return }
       const sprite=this.add.image(point.x,point.y,'studio-materials',item.frame)
         .setOrigin(pivot.x,pivot.y).setDepth(placementDepth(item))
+      this.registerLight(sprite,'studio-materials',groupForPlacement(item))
       if(item.kind==='character' && item.roomId) { this.characters.set(item.roomId,sprite);this.characterHomes.set(item.roomId,item) }
       if(item.kind==='door' && item.roomId && item.direction) this.doors.set(item.roomId,{sprite,axis:item.direction})
       if(item.kind!=='floor') {
@@ -98,7 +104,7 @@ export class StudioScene extends Phaser.Scene {
           const x=Math.floor(p.x-sprite.x+sprite.displayOriginX)
           const y=Math.floor(p.y-sprite.y+sprite.displayOriginY)
           return x>=0&&y>=0&&x<sprite.width&&y<sprite.height&&
-            (this.textures.getPixelAlpha(x,y,sprite.texture.key,sprite.frame.name)??0)>0
+            (this.textures.getPixelAlpha(x,y,this.litSprites.get(sprite)?.atlas??'studio-materials',sprite.frame.name)??0)>0
         },
       }
       this.surfaces.push(surface)
@@ -110,6 +116,7 @@ export class StudioScene extends Phaser.Scene {
     this.surfaces.sort((a,b)=>a.depth-b.depth).reverse()
     this.surfaces.forEach((s,i)=>s.order=i)
     this.ready = true
+    this.applyLighting()
     this.applyDoors()
     this.redraw()
     this.resetView()
@@ -127,6 +134,13 @@ export class StudioScene extends Phaser.Scene {
       this.doors.clear()
       this.surfaces = []
       this.labelSurfaces = []
+      this.lightingRenderer?.destroy()
+      this.lightingRenderer=undefined
+      this.litSprites.clear()
+      this.foundation=undefined
+      this.cutaways=[]
+      this.lightPools=[]
+      this.textures.remove('office-light-pool')
     })
     this.onReady()
   }
@@ -139,12 +153,83 @@ export class StudioScene extends Phaser.Scene {
     const b=project(item.x+(axis ? .5 : 0),item.y+(axis?0:.5),tile)
     const pt=(p:Point,dx=0,dy=0)=>new Phaser.Math.Vector2(p.x+dx,p.y+dy)
     const g=this.add.graphics().setDepth(placementDepth(item))
-    g.fillStyle(0x26394e).fillPoints([pt(a),pt(b),pt(b,0,-12),pt(a,0,-12)],true)
-    g.fillStyle(0x53677b).fillPoints([pt(a,0,-12),pt(b,0,-12),pt(b,axis?3:-3,-14),pt(a,axis?3:-3,-14)],true)
-    g.lineStyle(1,0x162439).lineBetween(a.x,a.y,b.x,b.y)
+    this.cutaways.push({graphics:g,item})
+    this.drawCutaway(g,item)
     const face=[pt(a),pt(b),pt(b,0,-12),pt(a,0,-12)]
     const top=[pt(a,0,-12),pt(b,0,-12),pt(b,axis?3:-3,-14),pt(a,axis?3:-3,-14)]
     this.surfaces.push({kind:'other',depth:placementDepth(item),contains:p=>pointInPolygon(p,face)||pointInPolygon(p,top)})
+  }
+
+  private registerLight(sprite:Phaser.GameObjects.Image,atlas:AtlasId,group:LightingGroup,frame=sprite.frame.name) {
+    this.litSprites.set(sprite,{atlas,group})
+    this.lightingRenderer?.apply(sprite,atlas,group,frame)
+  }
+
+  setLightingMinute(minute:number) {
+    minute=normalizeMinute(minute)
+    if(minute===this.lightingMinute)return
+    this.lightingMinute=minute
+    this.lighting=lightingAt(minute)
+    if(this.ready)this.applyLighting()
+  }
+
+  private applyLighting() {
+    this.cameras.main.setBackgroundColor(this.lighting.background)
+    this.drawFoundation()
+    this.lightingRenderer?.setProfile(this.lighting)
+    for(const [sprite,{atlas,group}] of this.litSprites)this.lightingRenderer?.apply(sprite,atlas,group)
+    for(const {graphics,item} of this.cutaways)this.drawCutaway(graphics,item)
+    for(const light of this.lightPools)light.setAlpha(this.lighting.poolAlpha)
+  }
+
+  private drawFoundation() {
+    const g=this.foundation
+    if(!g)return
+    g.clear()
+    const tone=this.lighting.tones.architecture
+    for (const bounds of [...plan.rooms.map(r=>r.bounds), ...plan.corridors, ...plan.gardens]) {
+      const points=vertices(bounds)
+      g.fillStyle(shadeColor(0x172234,tone)).fillPoints(points.map(p=>new Phaser.Math.Vector2(p.x,p.y+8)),true)
+      for (const i of [1,2]){
+        const a=points[i],b=points[i+1]
+        g.fillStyle(shadeColor(i===1?0x29384b:0x202d40,tone)).fillPoints([a,b,
+          new Phaser.Math.Vector2(b.x,b.y+8),new Phaser.Math.Vector2(a.x,a.y+8)],true)
+      }
+    }
+  }
+
+  private drawCutaway(g:Phaser.GameObjects.Graphics,item:Placement) {
+    const axis=item.direction==='x'
+    const a=project(item.x-(axis ? .5 : 0),item.y-(axis?0:.5),tile)
+    const b=project(item.x+(axis ? .5 : 0),item.y+(axis?0:.5),tile)
+    const pt=(p:Point,dx=0,dy=0)=>new Phaser.Math.Vector2(p.x+dx,p.y+dy)
+    const tone=this.lighting.tones.architecture
+    g.clear()
+    g.fillStyle(shadeColor(0x26394e,tone)).fillPoints([pt(a),pt(b),pt(b,0,-12),pt(a,0,-12)],true)
+    g.fillStyle(shadeColor(0x53677b,tone)).fillPoints([pt(a,0,-12),pt(b,0,-12),pt(b,axis?3:-3,-14),pt(a,axis?3:-3,-14)],true)
+    g.lineStyle(1,shadeColor(0x162439,tone)).lineBetween(a.x,a.y,b.x,b.y)
+  }
+
+  private createLightPools() {
+    // A native-pixel, quantized radial floor glow: shared texture, not a
+    // screen overlay. Radius 2.1 tiles fits inside each 5x5 office and depth
+    // places the light below walls, props and characters.
+    const w=192,h=96
+    const texture=this.textures.createCanvas('office-light-pool',w,h)
+    if(!texture)return
+    const ctx=texture.getContext(),pixels=ctx.createImageData(w,h)
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const r=Math.hypot((x+.5-w/2)/(w/2),(y+.5-h/2)/(h/2))
+      const a=Math.floor(Math.max(0,1-r*r)**2*16)/16
+      const i=(y*w+x)*4
+      pixels.data[i]=255;pixels.data[i+1]=174;pixels.data[i+2]=80;pixels.data[i+3]=Math.round(a*255)
+    }
+    ctx.putImageData(pixels,0,0)
+    texture.refresh()
+    for(const {bounds:b} of plan.rooms){
+      const p=project(b.x+b.width/2,b.y+b.height/2,tile)
+      this.lightPools.push(this.add.image(p.x,p.y,'office-light-pool').setDepth(-9500).setAlpha(this.lighting.poolAlpha))
+    }
   }
 
   setLabelsVisible(visible: boolean) {
@@ -232,7 +317,8 @@ export class StudioScene extends Phaser.Scene {
     const home=this.characterHomes.get(id),sprite=this.characters.get(id)
     if(!home||!sprite)return
     const p=project(home.x,home.y,tile)
-    sprite.setTexture('studio-materials',home.frame).setOrigin(.5,46/48)
+    this.registerLight(sprite,'studio-materials','office',home.frame)
+    sprite.setOrigin(.5,46/48)
       .setPosition(p.x,p.y).setDepth(placementDepth(home))
       .setAlpha(this.agents.find(a=>a.id===id)?.status === 'offline' ? .66 : 1)
     const surface=this.characterSurfaces.get(id)
@@ -240,10 +326,13 @@ export class StudioScene extends Phaser.Scene {
     this.surfaces.sort((a,b)=>b.depth-a.depth||(a.order??0)-(b.order??0))
   }
 
-  private characterFrame(sprite: Phaser.GameObjects.Image, base:string,direction:Direction,mode:Motion,index:number) {
+  private characterFrame(sprite: Phaser.GameObjects.Image, base:string,direction:Direction,mode:Motion,index:number,group:LightingGroup='office') {
     const key=motionFrame(base,direction,mode,index)
-    if(sprite.texture.key!=='cozy-motion'||sprite.frame.name!==key)
-      sprite.setTexture('cozy-motion',key).setOrigin(.5,46/48)
+    const lit=this.litSprites.get(sprite)
+    if(lit?.atlas!=='cozy-motion'||lit.group!==group||sprite.frame.name!==key){
+      this.registerLight(sprite,'cozy-motion',group,key)
+      sprite.setOrigin(.5,46/48)
+    }
   }
 
   update(_time: number, delta: number) {
@@ -277,7 +366,7 @@ export class StudioScene extends Phaser.Scene {
     // Keep world-space interpolation continuous; Phaser handles pixel snapping
     // at integer camera zoom. Pre-rounding causes unequal diagonal steps.
     sprite.setPosition(p.x,p.y).setDepth(depth).setAlpha(1)
-    this.characterFrame(sprite,demo.base,pose.direction,pose.mode,pose.frame)
+    this.characterFrame(sprite,demo.base,pose.direction,pose.mode,pose.frame,characterLightAt(plan,pose))
     const surface=this.characterSurfaces.get(demo.agentId)
     if(surface)surface.depth=depth
     this.surfaces.sort((a,b)=>b.depth-a.depth||(a.order??0)-(b.order??0))
