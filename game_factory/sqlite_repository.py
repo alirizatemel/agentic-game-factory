@@ -61,6 +61,10 @@ class SqliteWorkflowRepository:
         return self._job(self.db.execute(
             "SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
 
+    def has_unmet_dependencies(self, job_id: int) -> bool:
+        # SQLite remains the standalone Foundation prototype.
+        return False
+
     def create_job(self, key: str, brief: str, fixture: str) -> int:
         result = self.db.execute(
             "INSERT INTO jobs(request_key,brief,fixture,status) VALUES (?,?,?,'queued')",

@@ -1,0 +1,35 @@
+{
+  "key": "mansion-demo",
+  "name": "Project Mansion — local DAG demonstration",
+  "agents": [
+    {"key": "designer", "role": "Game Designer", "capabilities": ["design"]},
+    {"key": "developer", "role": "Developer", "capabilities": ["code"]},
+    {"key": "environment", "role": "Environment Artist", "capabilities": ["mock-assets"]},
+    {"key": "qa", "role": "QA", "capabilities": ["test"]}
+  ],
+  "tasks": [
+    {
+      "key": "design-brief",
+      "agent": "designer",
+      "brief": "Describe an original entrance hall with a subtle spatial anomaly."
+    },
+    {
+      "key": "implement-hall",
+      "agent": "developer",
+      "brief": "Draft a mock implementation plan for the hall.",
+      "depends_on": ["design-brief"]
+    },
+    {
+      "key": "mock-props",
+      "agent": "environment",
+      "brief": "Draft an original mock prop list for the hall.",
+      "depends_on": ["design-brief"]
+    },
+    {
+      "key": "qa-pass",
+      "agent": "qa",
+      "brief": "Draft a mock quality checklist for the hall.",
+      "depends_on": ["implement-hall", "mock-props"]
+    }
+  ]
+}

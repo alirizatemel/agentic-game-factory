@@ -37,6 +37,10 @@ class MemoryRepository:
         assert self.active is not None
         return self.jobs.get(job_id)
 
+    def has_unmet_dependencies(self, job_id):
+        assert self.active == "write"
+        return False
+
     def create_job(self, key, brief, fixture):
         assert self.active == "write"
         job_id = len(self.jobs) + 1

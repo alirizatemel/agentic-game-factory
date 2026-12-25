@@ -3,7 +3,7 @@ from dataclasses import asdict
 from typing import Any
 
 from .domain import (
-    Artifact, Job, JobStatus, JobNotFoundError, run_action, start_attempt,
+    Artifact, Job, JobStatus, JobNotFoundError, ConflictError, run_action, start_attempt,
     retry_status, review_status, validate_replay, validate_review_note,
     validate_submission,
 )
@@ -46,6 +46,8 @@ class WorkflowService:
                 repo.update_job(job_id, state, attempts)
                 repo.append_audit(job_id, "completed")
             elif action == "generate":
+                if repo.has_unmet_dependencies(job_id):
+                    raise ConflictError("task dependencies must complete before execution")
                 attempts = start_attempt(job)
                 repo.update_job(job_id, state, attempts)
                 repo.append_audit(job_id, "attempt_started", str(attempts))

@@ -70,6 +70,13 @@ See [PostgreSQL setup, migrations and acceptance checks](docs/backend-postgres.m
 for the database, DSN, migration command, integration tests, and CLI/API usage.
 No automatic SQLite data transfer or fallback occurs.
 
+## Project orchestration (Phase 3 / Step 21)
+
+PostgreSQL projects register immutable DAG plans with agents and tasks linked
+to Foundation jobs. See [project DAG quickstart](docs/backend-orchestration.md)
+for migration v2, the example plan, ready-task selection and review gates.
+No automatic dispatch or workers are running.
+
 ## Verify
 
 ```sh

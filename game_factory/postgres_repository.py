@@ -6,6 +6,7 @@ import psycopg
 
 from .domain import Artifact, AuditEntry, Job, JobStatus
 from .postgres_connection import DEFAULT_SCHEMA, connect_postgres, lock_foundation
+from .orchestration.domain import AgentSpec
 from .postgres_migrations import load_migrations, verify_history
 
 
@@ -38,6 +39,55 @@ class PostgresWorkflowRepository:
 
     def find_job(self, job_id: int) -> Job | None:
         return self._job(self.db.execute("SELECT * FROM jobs WHERE id=%s", (job_id,)).fetchone())
+
+    def has_unmet_dependencies(self, job_id: int) -> bool:
+        return self.db.execute(
+            """SELECT EXISTS (
+                SELECT 1 FROM tasks child
+                JOIN task_dependencies d ON d.project_id=child.project_id AND d.task_key=child.task_key
+                JOIN tasks parent ON parent.project_id=d.project_id AND parent.task_key=d.depends_on
+                JOIN jobs j ON j.id=parent.job_id
+                WHERE child.job_id=%s AND j.status <> 'complete'
+            ) AS blocked""", (job_id,)).fetchone()["blocked"]
+
+    def find_project(self, key: str) -> dict | None:
+        return self.db.execute(
+            "SELECT id,project_key AS key,name,plan_sha256 FROM projects WHERE project_key=%s",
+            (key,)).fetchone()
+
+    def create_project(self, key: str, name: str, digest: str) -> int:
+        return self.db.execute(
+            "INSERT INTO projects(project_key,name,plan_sha256) VALUES (%s,%s,%s) RETURNING id",
+            (key, name, digest)).fetchone()["id"]
+
+    def create_agent(self, project_id: int, agent: AgentSpec) -> None:
+        self.db.execute("INSERT INTO agents(project_id,agent_key,role,capabilities) VALUES (%s,%s,%s,%s)",
+                        (project_id, agent.key, agent.role, list(agent.capabilities)))
+
+    def create_task(self, project_id: int, key: str, agent: str, job_id: int) -> None:
+        self.db.execute("INSERT INTO tasks(project_id,task_key,agent_key,job_id) VALUES (%s,%s,%s,%s)",
+                        (project_id, key, agent, job_id))
+
+    def create_dependency(self, project_id: int, key: str, parent: str) -> None:
+        self.db.execute("INSERT INTO task_dependencies(project_id,task_key,depends_on) VALUES (%s,%s,%s)",
+                        (project_id, key, parent))
+
+    def list_agents(self, project_id: int) -> list[dict]:
+        rows = self.db.execute("SELECT agent_key AS key,role,capabilities FROM agents WHERE project_id=%s",
+                               (project_id,)).fetchall()
+        return sorted(rows, key=lambda row: row["key"])
+
+    def list_tasks(self, project_id: int) -> list[dict]:
+        rows = self.db.execute(
+            """SELECT t.task_key AS key,t.agent_key AS agent,t.job_id,j.brief,j.fixture,j.status,j.attempts
+               FROM tasks t JOIN jobs j ON j.id=t.job_id WHERE t.project_id=%s""",
+            (project_id,)).fetchall()
+        dependencies = {row["key"]: [] for row in rows}
+        for edge in self.db.execute(
+                "SELECT task_key,depends_on FROM task_dependencies WHERE project_id=%s", (project_id,)):
+            dependencies[edge["task_key"]].append(edge["depends_on"])
+        return [{**row, "depends_on": sorted(dependencies[row["key"]])}
+                for row in sorted(rows, key=lambda row: row["key"])]
 
     def create_job(self, key: str, brief: str, fixture: str) -> int:
         return self.db.execute(
