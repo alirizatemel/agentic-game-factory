@@ -28,6 +28,7 @@ class JobNotFoundError(WorkflowError):
 
 class JobStatus(StrEnum):
     QUEUED = "queued"
+    LEASED = "leased"
     AWAITING_REVIEW = "awaiting_review"
     APPROVED = "approved"
     REJECTED = "rejected"

@@ -1,5 +1,6 @@
 """FastAPI adapter over Foundation use cases. Local prototype, no network providers."""
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
@@ -11,11 +12,14 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..application import WorkflowService
+from ..workers.application import WorkerService
+from ..workers.ports import WorkerRepository
 from ..domain import ConflictError, JobNotFoundError, ValidationError, WorkflowError
 from ..sqlite_repository import open_repository
 from ..persistence import RepositoryFactory, StorageError
 from .contracts import (ApiError, ErrorEnvelope, Health, InputIssue, JobResult,
-                        JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult)
+                        JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult,
+                        ClaimWorker, HeartbeatWorker, ResultWorker, LeaseView, ClaimView, ResultReceipt)
 
 JobId = Annotated[int, ApiPath(gt=0, le=2**63 - 1)]
 ERRORS = {
@@ -139,5 +143,35 @@ def create_app(db_path: Path, *, repository_factory: RepositoryFactory | None = 
         with repository() as repo:
             return WorkflowService(repo).review(job_id, body.decision, body.sha256, body.note)
 
+    @contextmanager
+    def workers():
+        if repository_factory is None:
+            raise ConflictError("worker leases require PostgreSQL")
+        with repository() as repo:
+            if not isinstance(repo, WorkerRepository):
+                raise ConflictError("worker leases require PostgreSQL")
+            yield WorkerService(repo)
+
+    worker_api = APIRouter(prefix="/api/v1", tags=["local mock workers"])
+    worker_errors = error_contracts(403, 404, 409, 415, 422, 503)
+
+    @worker_api.post("/workers/claim", response_model=ClaimView, responses=worker_errors)
+    def claim_worker(body: ClaimWorker):
+        with workers() as service:
+            return service.claim(body.project, body.agent, body.worker, body.claim_key, body.lease_seconds)
+
+    @worker_api.post("/attempts/{attempt_id}/heartbeat", response_model=LeaseView,
+                     responses=worker_errors)
+    def heartbeat_worker(attempt_id: JobId, body: HeartbeatWorker):
+        with workers() as service:
+            return service.heartbeat(attempt_id, body.worker, body.fence)
+
+    @worker_api.post("/attempts/{attempt_id}/result", response_model=ResultReceipt,
+                     responses=worker_errors)
+    def result_worker(attempt_id: JobId, body: ResultWorker):
+        with workers() as service:
+            return service.result(attempt_id, body.worker, body.fence, body.outcome, body.sha256)
+
     app.include_router(jobs)
+    app.include_router(worker_api)
     return app

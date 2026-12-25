@@ -80,9 +80,9 @@ class PostgreSQLTest(unittest.TestCase):
             with self.repo():
                 pass
         self.assertFalse(self.schema_exists())
-        self.assertEqual(self.migrate()["newly_applied"], [1, 2])
+        self.assertEqual(self.migrate()["newly_applied"], [1, 2, 3])
         self.assertEqual(self.migrate()["newly_applied"], [])
-        self.assertEqual(check_schema(self.dsn, schema=self.schema)["current_version"], 2)
+        self.assertEqual(check_schema(self.dsn, schema=self.schema)["current_version"], 3)
         with self.connect() as db:
             row = db.execute("SELECT version,name,checksum FROM schema_migrations").fetchone()
             self.assertEqual(row["checksum"], load_migrations()[0].checksum)
@@ -96,7 +96,7 @@ class PostgreSQLTest(unittest.TestCase):
     def test_newer_history_rejected(self):
         self.migrate()
         with self.connect() as db:
-            db.execute("INSERT INTO schema_migrations(version,name,checksum) VALUES (3,'future','future')")
+            db.execute("INSERT INTO schema_migrations(version,name,checksum) VALUES (4,'future','future')")
         with self.assertRaises(MigrationError):
             self.migrate()
         with self.assertRaises(MigrationError):
@@ -106,7 +106,7 @@ class PostgreSQLTest(unittest.TestCase):
     def test_failed_migration_rolls_back_all_ddl_and_ledger(self):
         from game_factory.postgres_migrations import Migration, load_migrations
         statement = "CREATE TABLE probe(id integer); SELECT invalid_column FROM probe;"
-        broken = Migration(3, "broken", statement, hashlib.sha256(statement.encode()).hexdigest())
+        broken = Migration(4, "broken", statement, hashlib.sha256(statement.encode()).hexdigest())
         initial = load_migrations()
         with patch("game_factory.postgres_migrations.load_migrations", return_value=initial + (broken,)):
             with self.assertRaises(StorageError):
@@ -118,7 +118,7 @@ class PostgreSQLTest(unittest.TestCase):
                 self.migrate()
         with self.connect() as db:
             self.assertIsNone(db.execute("SELECT to_regclass('probe') AS probe").fetchone()["probe"])
-            self.assertEqual(db.execute("SELECT count(*) AS n FROM schema_migrations").fetchone()["n"], 2)
+            self.assertEqual(db.execute("SELECT count(*) AS n FROM schema_migrations").fetchone()["n"], 3)
 
     def test_reconnect_digest_review_replay_and_completion(self):
         self.migrate()

@@ -39,6 +39,8 @@ class WorkflowService:
         # require a leased attempt and execution outside the transaction.
         with repo.transaction():
             job = self._job(job_id)
+            if job.status == JobStatus.LEASED:
+                raise ConflictError("job is owned by a worker lease")
             action = run_action(job.status)
             state, attempts = job.status, job.attempts
             if action == "complete":

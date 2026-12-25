@@ -1,6 +1,6 @@
 """Version 1 contracts for the local Foundation HTTP prototype.
 
-These contracts describe jobs, not the future project/task/worker API.
+These contracts describe Foundation jobs and local mock worker coordination.
 """
 from typing import Annotated, Literal
 
@@ -110,3 +110,52 @@ class ApiError(BaseModel):
 
 class ErrorEnvelope(BaseModel):
     error: ApiError
+
+
+WorkerKey = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
+
+
+class ClaimWorker(RequestModel):
+    project: WorkerKey
+    agent: WorkerKey
+    worker: WorkerKey
+    claim_key: WorkerKey
+    lease_seconds: Annotated[int, Field(ge=1, le=300)] = 60
+
+
+class HeartbeatWorker(RequestModel):
+    worker: WorkerKey
+    fence: PositiveId
+
+
+class ResultWorker(HeartbeatWorker):
+    outcome: Literal["success", "retryable_failure"]
+    sha256: Digest | None = None
+
+
+class LeaseView(BaseModel):
+    attempt_id: PositiveId
+    job_id: PositiveId
+    fence: PositiveId
+    project: str
+    agent: str
+    task: str
+    worker: str
+    expires_at: str
+    brief: str
+    fixture: Fixture
+    replayed: bool
+
+
+class ClaimView(BaseModel):
+    lease: LeaseView | None
+
+
+class ResultReceipt(BaseModel):
+    attempt_id: PositiveId
+    job_id: PositiveId
+    fence: PositiveId
+    status: Literal["awaiting_review", "queued", "failed"]
+    outcome: Literal["success", "retryable_failure"]
+    sha256: Digest | None
+    replayed: bool

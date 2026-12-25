@@ -81,6 +81,65 @@
         "title": "AuditView",
         "type": "object"
       },
+      "ClaimView": {
+        "properties": {
+          "lease": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeaseView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lease"
+        ],
+        "title": "ClaimView",
+        "type": "object"
+      },
+      "ClaimWorker": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Agent",
+            "type": "string"
+          },
+          "claim_key": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Claim Key",
+            "type": "string"
+          },
+          "lease_seconds": {
+            "default": 60,
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Lease Seconds",
+            "type": "integer"
+          },
+          "project": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Project",
+            "type": "string"
+          },
+          "worker": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "agent",
+          "worker",
+          "claim_key"
+        ],
+        "title": "ClaimWorker",
+        "type": "object"
+      },
       "ErrorEnvelope": {
         "properties": {
           "error": {
@@ -115,6 +174,28 @@
           }
         },
         "title": "Health",
+        "type": "object"
+      },
+      "HeartbeatWorker": {
+        "additionalProperties": false,
+        "properties": {
+          "fence": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Fence",
+            "type": "integer"
+          },
+          "worker": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker",
+          "fence"
+        ],
+        "title": "HeartbeatWorker",
         "type": "object"
       },
       "InputIssue": {
@@ -167,6 +248,7 @@
       "JobStatus": {
         "enum": [
           "queued",
+          "leased",
           "awaiting_review",
           "approved",
           "rejected",
@@ -238,6 +320,189 @@
           "audit"
         ],
         "title": "JobView",
+        "type": "object"
+      },
+      "LeaseView": {
+        "properties": {
+          "agent": {
+            "title": "Agent",
+            "type": "string"
+          },
+          "attempt_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Attempt Id",
+            "type": "integer"
+          },
+          "brief": {
+            "title": "Brief",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "fence": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Fence",
+            "type": "integer"
+          },
+          "fixture": {
+            "enum": [
+              "success",
+              "fail-first",
+              "always-fail"
+            ],
+            "title": "Fixture",
+            "type": "string"
+          },
+          "job_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "replayed": {
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "worker": {
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "job_id",
+          "fence",
+          "project",
+          "agent",
+          "task",
+          "worker",
+          "expires_at",
+          "brief",
+          "fixture",
+          "replayed"
+        ],
+        "title": "LeaseView",
+        "type": "object"
+      },
+      "ResultReceipt": {
+        "properties": {
+          "attempt_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Attempt Id",
+            "type": "integer"
+          },
+          "fence": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Fence",
+            "type": "integer"
+          },
+          "job_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "success",
+              "retryable_failure"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "replayed": {
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "status": {
+            "enum": [
+              "awaiting_review",
+              "queued",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "job_id",
+          "fence",
+          "status",
+          "outcome",
+          "sha256",
+          "replayed"
+        ],
+        "title": "ResultReceipt",
+        "type": "object"
+      },
+      "ResultWorker": {
+        "additionalProperties": false,
+        "properties": {
+          "fence": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Fence",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "success",
+              "retryable_failure"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "worker": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Worker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker",
+          "fence",
+          "outcome"
+        ],
+        "title": "ResultWorker",
         "type": "object"
       },
       "ReviewJob": {
@@ -420,6 +685,214 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/attempts/{attempt_id}/heartbeat": {
+      "post": {
+        "operationId": "heartbeat_worker_api_v1_attempts__attempt_id__heartbeat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "maximum": 9223372036854775807,
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatWorker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaseView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Cross-origin mutation denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Workflow conflict"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "JSON required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "summary": "Heartbeat Worker",
+        "tags": [
+          "local mock workers"
+        ]
+      }
+    },
+    "/api/v1/attempts/{attempt_id}/result": {
+      "post": {
+        "operationId": "result_worker_api_v1_attempts__attempt_id__result_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "maximum": 9223372036854775807,
+              "title": "Attempt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultWorker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Cross-origin mutation denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Workflow conflict"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "JSON required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "summary": "Result Worker",
+        "tags": [
+          "local mock workers"
+        ]
+      }
+    },
     "/api/v1/jobs": {
       "post": {
         "operationId": "submit_job_api_v1_jobs_post",
@@ -780,6 +1253,97 @@
         "summary": "Run Job",
         "tags": [
           "mock jobs"
+        ]
+      }
+    },
+    "/api/v1/workers/claim": {
+      "post": {
+        "operationId": "claim_worker_api_v1_workers_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimWorker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Cross-origin mutation denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Workflow conflict"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "JSON required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "summary": "Claim Worker",
+        "tags": [
+          "local mock workers"
         ]
       }
     },

@@ -1,5 +1,6 @@
 """PostgreSQL implementation of the Foundation workflow repository port."""
 from contextlib import contextmanager
+from datetime import datetime
 from typing import Iterator
 
 import psycopg
@@ -88,6 +89,45 @@ class PostgresWorkflowRepository:
             dependencies[edge["task_key"]].append(edge["depends_on"])
         return [{**row, "depends_on": sorted(dependencies[row["key"]])}
                 for row in sorted(rows, key=lambda row: row["key"])]
+
+    def database_now(self) -> datetime:
+        return self.db.execute("SELECT clock_timestamp() AS now").fetchone()["now"]
+
+    _ATTEMPT_QUERY = """
+        SELECT a.*,p.project_key AS project,t.agent_key AS agent,t.task_key AS task
+        FROM worker_attempts a JOIN tasks t ON t.job_id=a.job_id
+        JOIN projects p ON p.id=t.project_id
+    """
+
+    def find_attempt(self, attempt_id: int) -> dict | None:
+        return self.db.execute(self._ATTEMPT_QUERY + " WHERE a.id=%s", (attempt_id,)).fetchone()
+
+    def find_claim(self, worker: str, claim_key: str) -> dict | None:
+        return self.db.execute(self._ATTEMPT_QUERY + " WHERE a.worker_key=%s AND a.claim_key=%s",
+                               (worker, claim_key)).fetchone()
+
+    def expired_attempts(self, project_id: int, agent: str, now: datetime) -> list[dict]:
+        return self.db.execute(self._ATTEMPT_QUERY +
+            " WHERE t.project_id=%s AND t.agent_key=%s AND a.state='active' AND a.expires_at<=%s ORDER BY a.id",
+            (project_id, agent, now)).fetchall()
+
+    def create_attempt(self, job_id: int, fence: int, worker: str, claim_key: str,
+                       seconds: int, now: datetime, expires: datetime) -> int:
+        return self.db.execute(
+            """INSERT INTO worker_attempts(job_id,fence,worker_key,claim_key,lease_seconds,
+                      claimed_at,expires_at,state) VALUES (%s,%s,%s,%s,%s,%s,%s,'active') RETURNING id""",
+            (job_id, fence, worker, claim_key, seconds, now, expires)).fetchone()["id"]
+
+    def renew_attempt(self, attempt_id: int, expires: datetime) -> None:
+        self.db.execute("UPDATE worker_attempts SET expires_at=%s WHERE id=%s AND state='active'",
+                        (expires, attempt_id))
+
+    def close_attempt(self, attempt_id: int, now: datetime, *, state: str,
+                      outcome: str | None = None, digest: str | None = None,
+                      result_status: str | None = None) -> None:
+        self.db.execute("""UPDATE worker_attempts SET state=%s,closed_at=%s,outcome=%s,
+                         result_sha256=%s,result_status=%s WHERE id=%s AND state='active'""",
+                        (state, now, outcome, digest, result_status, attempt_id))
 
     def create_job(self, key: str, brief: str, fixture: str) -> int:
         return self.db.execute(

@@ -131,7 +131,7 @@ class DagPostgresTest(unittest.TestCase):
         with self.assertRaises(MigrationError):
             with self.repo():
                 pass
-        self.assertEqual(self.migrate()["newly_applied"], [2])
+        self.assertEqual(self.migrate()["newly_applied"], [2, 3])
         with self.repo() as repo:
             self.assertEqual(WorkflowService(repo).show(key), before)
         self.assertEqual(self.migrate()["newly_applied"], [])

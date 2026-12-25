@@ -77,6 +77,13 @@ to Foundation jobs. See [project DAG quickstart](docs/backend-orchestration.md)
 for migration v2, the example plan, ready-task selection and review gates.
 No automatic dispatch or workers are running.
 
+## Local mock worker coordination (Phase 3 / Step 22)
+
+PostgreSQL migration v3 adds durable attempt leases and fencing. Local HTTP
+claim/heartbeat/result operations and a one-shot mock worker are documented in
+[worker lease quickstart](docs/backend-workers.md). No remote worker, paid
+provider, public hosting or autonomous polling is enabled.
+
 ## Verify
 
 ```sh

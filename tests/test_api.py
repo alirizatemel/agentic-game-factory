@@ -51,7 +51,9 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(health.headers.get("cache-control"), "no-store")
         schema = (await self.client.get("/openapi.json")).json()
         self.assertEqual(set(schema["paths"]), {"/health", "/api/v1/jobs", "/api/v1/jobs/{job_id}",
-                                                "/api/v1/jobs/{job_id}/run", "/api/v1/jobs/{job_id}/review"})
+                                                "/api/v1/jobs/{job_id}/run", "/api/v1/jobs/{job_id}/review",
+                                                "/api/v1/workers/claim", "/api/v1/attempts/{attempt_id}/heartbeat",
+                                                "/api/v1/attempts/{attempt_id}/result"})
         self.assertIn("201", schema["paths"]["/api/v1/jobs"]["post"]["responses"])
         contract = Path(__file__).resolve().parents[1] / "contracts" / "foundation-api-v1.openapi.json"
         self.assertEqual(schema, json.loads(contract.read_text(encoding="utf-8")))
