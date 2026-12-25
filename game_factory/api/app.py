@@ -1,0 +1,138 @@
+"""FastAPI adapter over Foundation use cases. Local prototype, no network providers."""
+import sqlite3
+from pathlib import Path
+from typing import Annotated
+from urllib.parse import urlsplit
+
+from fastapi import APIRouter, FastAPI, Path as ApiPath, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from ..application import WorkflowService
+from ..domain import ConflictError, JobNotFoundError, ValidationError, WorkflowError
+from ..sqlite_repository import open_repository
+from .contracts import (ApiError, ErrorEnvelope, Health, InputIssue, JobResult,
+                        JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult)
+
+JobId = Annotated[int, ApiPath(gt=0, le=2**63 - 1)]
+ERRORS = {
+    403: {"model": ErrorEnvelope, "description": "Cross-origin mutation denied"},
+    404: {"model": ErrorEnvelope, "description": "Job not found"},
+    409: {"model": ErrorEnvelope, "description": "Workflow conflict"},
+    415: {"model": ErrorEnvelope, "description": "JSON required"},
+    422: {"model": ErrorEnvelope, "description": "Validation failed"},
+    503: {"model": ErrorEnvelope, "description": "Storage unavailable"},
+}
+
+
+def error_contracts(*statuses: int):
+    return {status: ERRORS[status] for status in statuses}
+
+
+def error_response(status: int, code: str, message: str,
+                   issues: list[InputIssue] | None = None) -> JSONResponse:
+    error = ErrorEnvelope(error=ApiError(code=code, message=message, issues=issues or []))
+    return JSONResponse(status_code=status, content=error.model_dump(mode="json"),
+                        headers={"Cache-Control": "no-store"})
+
+
+def create_app(db_path: Path) -> FastAPI:
+    """Construct without creating a database; each synchronous use case owns
+    and closes one connection in the same executing thread.
+    """
+    app = FastAPI(title="Agentic Game Factory — Foundation API", version="0.1.0",
+                  description="Local development only. Mock jobs; no real AI or remote workers. "
+                              "No authentication yet; never expose this prototype.",
+                  debug=False, redoc_url=None)
+    db_path = Path(db_path).resolve()
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    @app.middleware("http")
+    async def local_mutation_guard(request: Request, call_next):
+        # No CORS. Require same-origin (when a browser supplies Origin) and
+        # explicit JSON so a cross-site simple form cannot trigger a mutation.
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            origin = request.headers.get("origin")
+            if origin is not None:
+                try:
+                    parsed = urlsplit(origin)
+                    same_origin = (parsed.scheme == request.url.scheme and
+                                   parsed.netloc == request.url.netloc and
+                                   not parsed.path and not parsed.query and not parsed.fragment)
+                except ValueError:
+                    same_origin = False
+                if not same_origin:
+                    return error_response(403, "cross_origin_denied", "Cross-origin mutations are disabled")
+            media = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+            if media != "application/json":
+                return error_response(415, "json_required", "Content-Type must be application/json")
+        response = await call_next(request)
+        if request.url.path.startswith("/api/") or request.url.path == "/health":
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(WorkflowError)
+    async def workflow_error(_request: Request, exc: WorkflowError):
+        if isinstance(exc, JobNotFoundError):
+            return error_response(404, "job_not_found", str(exc))
+        if isinstance(exc, ConflictError):
+            return error_response(409, "workflow_conflict", str(exc))
+        if isinstance(exc, ValidationError):
+            return error_response(422, "validation_failed", str(exc))
+        return error_response(400, "workflow_error", str(exc))
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_request: Request, exc: RequestValidationError):
+        # Do not echo submitted briefs/review notes or raw exception context.
+        issues = [InputIssue(location=list(e["loc"]), type=e["type"]) for e in exc.errors()]
+        return error_response(422, "validation_failed", "Request does not match the API contract", issues)
+
+    @app.exception_handler(sqlite3.Error)
+    async def storage_error(_request: Request, _exc: sqlite3.Error):
+        return error_response(503, "storage_unavailable", "Local storage is unavailable")
+
+    @app.exception_handler(HTTPException)
+    async def http_error(_request: Request, exc: HTTPException):
+        response = error_response(exc.status_code, "http_error", str(exc.detail))
+        if exc.headers:
+            response.headers.update(exc.headers)
+        return response
+
+    @app.get("/health", response_model=Health, tags=["health"])
+    def health():
+        # Liveness only: does not create/check the database.
+        return Health()
+
+    jobs = APIRouter(prefix="/api/v1/jobs", tags=["mock jobs"])
+
+    @jobs.post("", response_model=SubmitResult, status_code=201,
+               responses={200: {"model": SubmitResult, "description": "Idempotent replay"},
+                          **error_contracts(403, 409, 415, 422, 503)})
+    def submit_job(body: SubmitJob, response: Response):
+        with open_repository(db_path) as repo:
+            result = WorkflowService(repo).submit(body.key, body.brief, body.fixture)
+        if result["replayed"]:
+            response.status_code = 200
+        return result
+
+    @jobs.get("/{job_id}", response_model=JobView, responses=error_contracts(404, 422, 503))
+    def show_job(job_id: JobId):
+        with open_repository(db_path) as repo:
+            return WorkflowService(repo).show(job_id)
+
+    @jobs.post("/{job_id}/run", response_model=RunResult,
+               responses=error_contracts(403, 404, 409, 415, 422, 503))
+    def run_job(job_id: JobId, _body: RunJob):
+        with open_repository(db_path) as repo:
+            return WorkflowService(repo).run(job_id)
+
+    @jobs.post("/{job_id}/review", response_model=JobResult,
+               responses=error_contracts(403, 404, 409, 415, 422, 503))
+    def review_job(job_id: JobId, body: ReviewJob):
+        with open_repository(db_path) as repo:
+            return WorkflowService(repo).review(job_id, body.decision, body.sha256, body.note)
+
+    app.include_router(jobs)
+    return app

@@ -14,6 +14,18 @@ class WorkflowError(Exception):
     """A user-correctable workflow error."""
 
 
+class ValidationError(WorkflowError):
+    """Invalid workflow input."""
+
+
+class ConflictError(WorkflowError):
+    """A request conflicts with the current job or artifact state."""
+
+
+class JobNotFoundError(WorkflowError):
+    """A requested job does not exist."""
+
+
 class JobStatus(StrEnum):
     QUEUED = "queued"
     AWAITING_REVIEW = "awaiting_review"
@@ -59,16 +71,16 @@ class AuditEntry:
 
 def validate_submission(key: str, brief: str, fixture: str) -> None:
     if not key.strip() or not brief.strip():
-        raise WorkflowError("key and brief must not be blank")
+        raise ValidationError("key and brief must not be blank")
     if len(key) > 128 or len(brief) > 4096:
-        raise WorkflowError("key/brief exceeds maximum length (128/4096)")
+        raise ValidationError("key/brief exceeds maximum length (128/4096)")
     if fixture not in FIXTURES:
-        raise WorkflowError("unsupported mock fixture")
+        raise ValidationError("unsupported mock fixture")
 
 
 def validate_replay(job: Job, brief: str, fixture: str) -> None:
     if (job.brief, job.fixture) != (brief, fixture):
-        raise WorkflowError("request key already used with different inputs")
+        raise ConflictError("request key already used with different inputs")
 
 
 def run_action(status: JobStatus) -> RunAction:
@@ -81,7 +93,7 @@ def run_action(status: JobStatus) -> RunAction:
 
 def start_attempt(job: Job) -> int:
     if job.status != JobStatus.QUEUED or not 0 <= job.attempts < MAX_ATTEMPTS:
-        raise WorkflowError("job is not eligible for another attempt")
+        raise ConflictError("job is not eligible for another attempt")
     return job.attempts + 1
 
 
@@ -92,16 +104,16 @@ def retry_status(attempts: int) -> JobStatus:
 def validate_review_note(note: str) -> str:
     note = note.strip()
     if not note or len(note) > 1024:
-        raise WorkflowError("review requires a note of 1–1024 characters")
+        raise ValidationError("review requires a note of 1–1024 characters")
     return note
 
 
 def review_status(job: Job, artifact: Artifact | None, sha256: str,
                   decision: str) -> JobStatus:
     if job.status != JobStatus.AWAITING_REVIEW:
-        raise WorkflowError("job is not awaiting review")
+        raise ConflictError("job is not awaiting review")
     if artifact is None or sha256 != artifact.sha256:
-        raise WorkflowError("review hash does not match the artifact")
+        raise ConflictError("review hash does not match the artifact")
     if decision not in ("approve", "reject"):
-        raise WorkflowError("unsupported review decision")
+        raise ValidationError("unsupported review decision")
     return JobStatus.APPROVED if decision == "approve" else JobStatus.REJECTED

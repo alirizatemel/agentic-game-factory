@@ -39,11 +39,11 @@ Each step needs explicit owner acceptance before starting the next.
 ## Phase 3 — Backend and orchestration (Steps 18–28)
 
 The following is the working sequence for the already-approved architecture;
-only Step 18 is implemented here. Later scopes are reviewed one at a time.
+Steps 18 and 19 are implemented. Later scopes are reviewed one at a time.
 
 | Step | Scope | Acceptance gate |
 | --- | --- | --- |
-| 18 | Extract Foundation domain, application, repository and CLI boundaries | Existing CLI and database compatibility; domain, rollback and mock-only tests |
+| 18 | Extract Foundation domain, application, repository and CLI boundaries | Existing CLI and database compatibility; domain, rollback and mock-only tests — **Owner approved** |
 | 19 | FastAPI control-plane skeleton and typed contracts | Local-only health/API contracts and validation; no public deployment |
 | 20 | PostgreSQL persistence and versioned migrations | Repeatable migrations and restart-safe transactions |
 | 21 | Project, agent and dependency DAG | Missing/cyclic dependency rejection and ready-task selection |
@@ -55,6 +55,5 @@ only Step 18 is implemented here. Later scopes are reviewed one at a time.
 | 27 | Authentication and authorization | Director/worker/observer boundaries and redacted logs |
 | 28 | Control Center backend integration | Live snapshot/events, offline fallback and manual review gates |
 
-Step 18 is awaiting owner acceptance. All later implementation steps remain
-pending; no paid provider, public deployment, or actual remote worker runs
+Step 19 is awaiting owner acceptance. Steps 20–28 remain pending; no paid provider, public deployment, or actual remote worker runs
 are implied.

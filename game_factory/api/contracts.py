@@ -1,0 +1,112 @@
+"""Version 1 contracts for the local Foundation HTTP prototype.
+
+These contracts describe jobs, not the future project/task/worker API.
+"""
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from ..domain import JobStatus
+
+Fixture = Literal["success", "fail-first", "always-fail"]
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+PositiveId = Annotated[int, Field(gt=0, le=2**63 - 1)]
+
+
+class RequestModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class SubmitJob(RequestModel):
+    key: Annotated[str, Field(min_length=1, max_length=128)]
+    brief: Annotated[str, Field(min_length=1, max_length=4096)]
+    fixture: Fixture = "success"
+    provider: Literal["mock"] = "mock"
+
+    @field_validator("key", "brief")
+    @classmethod
+    def nonblank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value
+
+
+class RunJob(RequestModel):
+    """Explicit empty JSON command; no provider parameters accepted."""
+
+
+class ReviewJob(RequestModel):
+    decision: Literal["approve", "reject"]
+    sha256: Digest
+    note: Annotated[str, Field(min_length=1, max_length=1024)]
+
+    @field_validator("note")
+    @classmethod
+    def nonblank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value
+
+
+class Health(BaseModel):
+    status: Literal["ok"] = "ok"
+    mode: Literal["mock"] = "mock"
+    api_version: Literal["v1"] = "v1"
+
+
+class JobResult(BaseModel):
+    id: PositiveId
+    status: JobStatus
+
+
+class SubmitResult(JobResult):
+    replayed: bool
+
+
+class RunResult(JobResult):
+    attempts: Annotated[int, Field(ge=0)]
+
+
+class SceneBriefPayload(BaseModel):
+    schema_version: Literal[1]
+    kind: Literal["scene_brief"]
+    provider: Literal["mock"]
+    estimated_cost_usd: Literal[0]
+    brief: str
+    review_checklist: list[str]
+
+
+class ArtifactView(BaseModel):
+    payload: SceneBriefPayload
+    sha256: Digest
+
+
+class AuditView(BaseModel):
+    seq: PositiveId
+    event: str
+    detail: str | None
+    # Existing SQLite UTC timestamp format, kept to preserve CLI/API parity.
+    occurred_at: str
+
+
+class JobView(RunResult):
+    request_key: str
+    brief: str
+    fixture: Fixture
+    artifact: ArtifactView | None
+    audit: list[AuditView]
+
+
+class InputIssue(BaseModel):
+    location: list[str | int]
+    type: str
+
+
+class ApiError(BaseModel):
+    code: str
+    message: str
+    issues: list[InputIssue] = Field(default_factory=list)
+
+
+class ErrorEnvelope(BaseModel):
+    error: ApiError

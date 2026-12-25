@@ -40,8 +40,27 @@ returns exit code 1; a validation or state error returns 2.
 The original CLI and SQLite database still work. The domain and application
 are now separate from the storage and CLI layers, with no additional
 dependencies. See [backend boundaries and acceptance checks](docs/backend-foundation.md).
-The control center remains the approved mock-driven frontend; no HTTP server,
-PostgreSQL service or real provider is enabled by this refactor.
+The control center remains the approved mock-driven frontend. Step 19 adds
+an optional local-only FastAPI server; PostgreSQL and real providers remain deferred.
+
+## Run the local API (Phase 3 / Step 19)
+
+The HTTP server is optional; the existing CLI still uses only the standard
+library. On Windows PowerShell, from the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-api.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m game_factory.api
+```
+
+Open http://127.0.0.1:8000/docs for Swagger UI, or
+http://127.0.0.1:8000/health for liveness. The server binds to loopback only,
+uses the deterministic mock, and defaults to a separate
+`factory-api.sqlite3` file. It is **not authenticated**; never expose it.
+Swagger UI assets use the FastAPI default public CDN; the API and
+`/openapi.json` work without that CDN. See [API details](docs/backend-api.md).
 
 ## Verify
 

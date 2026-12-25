@@ -3,7 +3,7 @@ from dataclasses import asdict
 from typing import Any
 
 from .domain import (
-    Artifact, Job, JobStatus, WorkflowError, run_action, start_attempt,
+    Artifact, Job, JobStatus, JobNotFoundError, run_action, start_attempt,
     retry_status, review_status, validate_replay, validate_review_note,
     validate_submission,
 )
@@ -18,7 +18,7 @@ class WorkflowService:
     def _job(self, job_id: int) -> Job:
         job = self.repository.find_job(job_id)
         if job is None:
-            raise WorkflowError("job not found")
+            raise JobNotFoundError("job not found")
         return job
 
     def submit(self, key: str, brief: str, fixture: str = "success") -> dict[str, Any]:

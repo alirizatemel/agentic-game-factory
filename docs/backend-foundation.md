@@ -1,6 +1,6 @@
 # Backend foundation — Phase 3 / Step 18
 
-Owner accepted Phase 2 on 2026-12-25. Step 18 is ready for owner review.
+Owner accepted Phase 2 on 2026-12-25. Step 18 was accepted by the owner on 2026-12-25 after 18/18 Windows tests passed.
 The approved target architecture remains unchanged: Python/FastAPI,
 PostgreSQL, REST + SSE, modular monolith, separate workers, local Jenkins.
 
@@ -61,7 +61,7 @@ python -m unittest discover -s tests -v
   was opened after the change; `show` was byte-identical and the old
   artifact digest could still be reviewed and completed.
 
-No package installation, database migration, UI code change, GitHub Actions,
-paid provider request or hosted infrastructure is needed. Run the same
-suite on Windows for owner acceptance; Linux results do not substitute for
-an actual Windows run.
+Step 18 required no package installation, database migration, UI code change,
+GitHub Actions, paid provider request or hosted infrastructure. The owner
+verified all 18 tests on Windows (Python 3.14, 5.872 seconds) after the cleanup
+fix. For the optional local HTTP layer see [Step 19](backend-api.md).
