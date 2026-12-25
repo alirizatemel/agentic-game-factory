@@ -277,14 +277,16 @@ class EventPostgresTest(unittest.TestCase):
                 job = p["tasks"][0]["job_id"]
                 svc.run(job)
                 view = svc.show(job)
-                svc.review(job,"approve",view["artifact"]["sha256"],"PRIVATE-NOTE")
+                # Simulate the v4 review implementation before the registry existed.
+                with patch.object(repo,"validate_legacy_review"):
+                    svc.review(job,"approve",view["artifact"]["sha256"],"PRIVATE-NOTE")
                 svc.run(job)
                 before = svc.show(job)
                 claim = WorkerService(repo).claim("lease-demo","qa","worker-a","qa-one")["lease"]
         with self.assertRaises(MigrationError):
             with self.repo():
                 pass
-        self.assertEqual(self.migrate()["newly_applied"],[5])
+        self.assertEqual(self.migrate()["newly_applied"],[5,6])
         self.assertEqual(self.migrate()["newly_applied"],[])
         with self.repo() as repo:
             self.assertEqual(WorkflowService(repo).show(job),before)

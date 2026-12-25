@@ -82,6 +82,7 @@ class WorkflowService:
         repo = self.repository
         with repo.transaction():
             job = self._job(job_id)
+            repo.validate_legacy_review(job_id)
             state = review_status(job, repo.find_artifact(job_id), sha256, decision)
             repo.update_job(job_id, state, job.attempts)
             repo.append_audit(job_id, state.value, note)

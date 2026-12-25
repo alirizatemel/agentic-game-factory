@@ -88,8 +88,8 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m unittest discover -s tests -v
 ```
 
-Expected from v4: [5], repeat [], check version 5; from scratch: [1,2,3,4,5].
-Run all 90 tests without skips. Tests isolate their own random PostgreSQL
+With Step 25, expected from v5: [6], repeat [], check version 6; from scratch: [1,2,3,4,5,6].
+Run the full suite without skips. See [artifact registry](backend-artifacts.md) for new event kinds and the snapshot revision ID. Tests isolate their own random PostgreSQL
 schemas, including rollback, concurrent snapshot/order, retention, migration,
 redaction and replay checks.
 

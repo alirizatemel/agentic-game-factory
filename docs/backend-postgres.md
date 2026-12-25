@@ -50,11 +50,11 @@ From the repository root, use the existing Python virtual environment:
 ```
 
 On a new DB the first check **intentionally fails** without creating a schema.
-Step 20 originally applied migration 1. With Step 24 a fresh database
-applies `[1, 2, 3, 4, 5]`; an existing v4 database applies `[5]`. The second apply
-returns `newly_applied: []`, and final check returns `current_version: 5`.
-See [project DAG](backend-orchestration.md), [worker leases](backend-workers.md)
-[lifecycle controls](backend-lifecycle.md) and [project events](backend-events.md).
+Step 20 originally applied migration 1. With Step 25 a fresh database
+applies `[1, 2, 3, 4, 5, 6]`; an existing v5 database applies `[6]`. The second apply
+returns `newly_applied: []`, and final check returns `current_version: 6`.
+See [project DAG](backend-orchestration.md), [worker leases](backend-workers.md),
+[lifecycle controls](backend-lifecycle.md), [project events](backend-events.md) and [artifact registry](backend-artifacts.md).
 The PostgreSQL integration tests require `AGF_TEST_POSTGRES_DSN`; without it
 they explicitly skip. They create/tear down random test-only schemas,
 never the application schema. No extra database is created by the test suite.

@@ -89,8 +89,8 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m unittest discover -s tests -v
 ```
 
-Step 23 applied [4] to v3. With Step 24, existing v4 DB applies [5], fresh DB
-[1,2,3,4,5], second apply [] and check version 5. See [project events](backend-events.md). Full suite needs the explicit test DSN; the suite owns
+Step 23 applied [4] to v3. With Step 25, existing v5 DB applies [6], fresh DB
+[1,2,3,4,5,6], second apply [] and check version 6. See [artifact registry](backend-artifacts.md). Full suite needs the explicit test DSN; the suite owns
 random schemas and adjusts clock-related fields only in test schemas.
 
 ### Actual timeout, retry and cancellation smoke

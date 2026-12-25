@@ -142,7 +142,7 @@ class WorkerPostgresTest(unittest.TestCase):
         with self.assertRaises(MigrationError):
             with self.repo():
                 pass
-        self.assertEqual(self.migrate()["newly_applied"], [3, 4, 5])
+        self.assertEqual(self.migrate()["newly_applied"], [3, 4, 5, 6])
         self.assertEqual(self.migrate()["newly_applied"], [])
         with self.repo() as repo:
             self.assertEqual(WorkflowService(repo).show(job), before)

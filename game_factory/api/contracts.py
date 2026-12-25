@@ -222,6 +222,7 @@ class SnapshotTask(BaseModel):
     retry_waiting: bool
     ready: bool
     artifact_sha256: Digest | None
+    artifact_revision_id: PositiveId | None
     active_attempt: SnapshotAttempt | None
 
 
@@ -240,7 +241,8 @@ class ProjectEvent(BaseModel):
     project: str
     kind: Literal["project.baseline", "project.created", "project.paused", "project.resumed",
                   "agent.registered", "task.registered", "task.state_changed", "attempt.claimed",
-                  "attempt.renewed", "attempt.closed", "artifact.created"]
+                  "attempt.renewed", "attempt.closed", "artifact.created", "artifact.reviewed",
+                  "artifact.revision_requested"]
     task_key: str | None
     agent_key: str | None
     job_id: PositiveId | None
@@ -258,3 +260,46 @@ class EventPage(BaseModel):
     high_watermark: EventCursor
     retained_through: EventCursor
     has_more: bool
+
+
+class RevisionRequest(RequestModel):
+    sha256: Digest
+    note: Annotated[str, Field(min_length=1, max_length=1024)]
+
+
+class ArtifactRevision(BaseModel):
+    id: PositiveId
+    job_id: PositiveId
+    revision_no: Annotated[int, Field(ge=1, le=3)]
+    previous_id: PositiveId | None
+    attempt_number: Annotated[int, Field(ge=1, le=3)]
+    attempt_id: PositiveId | None
+    source: Literal["legacy", "direct", "worker"]
+    sha256: Digest
+    byte_length: Annotated[int, Field(ge=0)]
+    created_at: str | None
+    current: bool
+    decision: Literal["approve", "reject"] | None
+    reviewed_at: str | None
+    revision_requested_at: str | None
+
+
+class ArtifactHistory(BaseModel):
+    job_id: PositiveId
+    status: JobStatus
+    revisions: list[ArtifactRevision]
+
+
+class ArtifactContent(ArtifactRevision):
+    media_type: Literal["application/json"]
+    content: str
+
+
+class RevisionReceipt(BaseModel):
+    revision_id: PositiveId
+    sha256: Digest
+    replayed: bool
+
+
+class ReviewReceipt(RevisionReceipt):
+    decision: Literal["approve", "reject"]

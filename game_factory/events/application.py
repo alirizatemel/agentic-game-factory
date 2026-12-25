@@ -30,14 +30,16 @@ class EventService:
                 row["retry_waiting"] = (row["retry_not_before"] is not None and
                                         datetime.fromisoformat(row["retry_not_before"]) > as_of)
             tasks = readiness(raw, paused=project["paused"])
-            artifacts = {a["job_id"]: a["sha256"] for a in self.repo.list_snapshot_artifacts(pid)}
+            artifacts = {a["job_id"]: a for a in self.repo.list_snapshot_artifacts(pid)}
             leases = {a["job_id"]: a for a in self.repo.list_snapshot_leases(pid)}
             safe_tasks = []
             for row in tasks:
                 safe = {field: row[field] for field in (
                     "key", "agent", "job_id", "status", "attempts", "depends_on",
                     "unmet_dependencies", "retry_not_before", "retry_waiting", "ready")}
-                safe["artifact_sha256"] = artifacts.get(row["job_id"])
+                artifact = artifacts.get(row["job_id"])
+                safe["artifact_sha256"] = artifact["sha256"] if artifact else None
+                safe["artifact_revision_id"] = artifact["revision_id"] if artifact else None
                 safe["active_attempt"] = leases.get(row["job_id"])
                 safe_tasks.append(safe)
             return {"schema_version": SCHEMA_VERSION, "project": {

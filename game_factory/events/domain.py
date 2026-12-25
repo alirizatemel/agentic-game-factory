@@ -55,7 +55,9 @@ SAFE_PAYLOAD_FIELDS = {
     "attempt.claimed": ("fence", "attempt_state", "expires_at", "deadline_at"),
     "attempt.renewed": ("fence", "attempt_state", "expires_at", "deadline_at"),
     "attempt.closed": ("fence", "attempt_state", "expires_at", "deadline_at"),
-    "artifact.created": ("sha256",),
+    "artifact.created": ("sha256", "revision_id", "revision_no"),
+    "artifact.reviewed": ("sha256", "revision_id", "decision"),
+    "artifact.revision_requested": ("sha256", "revision_id"),
 }
 
 

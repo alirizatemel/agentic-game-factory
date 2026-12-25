@@ -55,6 +55,8 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
                                                 "/api/v1/workers/claim", "/api/v1/attempts/{attempt_id}/heartbeat",
                                                 "/api/v1/attempts/{attempt_id}/result", "/api/v1/projects/{project}/pause",
                                                 "/api/v1/projects/{project}/resume", "/api/v1/projects/{project}/reconcile",
+                                                "/api/v1/jobs/{job_id}/artifacts", "/api/v1/jobs/{job_id}/artifacts/{revision_id}",
+                                                "/api/v1/jobs/{job_id}/artifacts/{revision_id}/review", "/api/v1/jobs/{job_id}/artifacts/{revision_id}/revise",
                                                 "/api/v1/jobs/{job_id}/cancel", "/api/v1/projects/{project}/snapshot",
                                                 "/api/v1/projects/{project}/events", "/api/v1/projects/{project}/events/stream"})
         self.assertIn("201", schema["paths"]["/api/v1/jobs"]["post"]["responses"])

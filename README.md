@@ -97,6 +97,14 @@ redacted snapshot, and JSON/SSE replay with cursor recovery. See
 [project events and SSE](docs/backend-events.md) for local acceptance checks
 and the consumer contract. Control Center integration remains Step 28.
 
+## Immutable artifact registry (Phase 3 / Step 25)
+
+Migration v6 preserves immutable mock JSON outputs, digest-bound reviews and
+revision lineage. Rejected project or standalone PostgreSQL jobs may explicitly
+request a new revision within their original attempt budget. See
+[artifact registry](docs/backend-artifacts.md). SQLite retains its original
+single-artifact workflow. No real file uploads or external generation.
+
 ## Verify
 
 ```sh

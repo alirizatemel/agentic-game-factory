@@ -82,6 +82,10 @@ class SqliteWorkflowRepository:
         self.db.execute("UPDATE jobs SET status=?,attempts=? WHERE id=?",
                         (status.value, attempts, job_id))
 
+    def validate_legacy_review(self, job_id: int) -> None:
+        # SQLite has only one immutable artifact per job.
+        pass
+
     def find_artifact(self, job_id: int) -> Artifact | None:
         row = self.db.execute(
             "SELECT payload,sha256 FROM artifacts WHERE job_id=?", (job_id,)).fetchone()

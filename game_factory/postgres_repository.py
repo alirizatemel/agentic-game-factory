@@ -5,7 +5,7 @@ from typing import Iterator
 
 import psycopg
 
-from .domain import Artifact, AuditEntry, Job, JobStatus
+from .domain import Artifact, AuditEntry, ConflictError, Job, JobStatus
 from .postgres_connection import DEFAULT_SCHEMA, connect_postgres, lock_foundation
 from .orchestration.domain import AgentSpec
 from .postgres_migrations import load_migrations, verify_history
@@ -144,7 +144,7 @@ class PostgresWorkflowRepository:
                         (project_id, after, limit))]
 
     def list_snapshot_artifacts(self, project_id: int) -> list[dict]:
-        return self.db.execute("""SELECT a.job_id,a.sha256 FROM artifacts a JOIN tasks t
+        return self.db.execute("""SELECT a.job_id,a.sha256,a.revision_id FROM artifacts a JOIN tasks t
                         ON a.job_id=t.job_id WHERE t.project_id=%s""", (project_id,)).fetchall()
 
     def list_snapshot_leases(self, project_id: int) -> list[dict]:
@@ -209,6 +209,44 @@ class PostgresWorkflowRepository:
     def update_job(self, job_id: int, status: JobStatus, attempts: int) -> None:
         self.db.execute("UPDATE jobs SET status=%s,attempts=%s,retry_not_before=NULL WHERE id=%s",
                         (status.value, attempts, job_id))
+
+    def validate_legacy_review(self, job_id: int) -> None:
+        # Legacy hash-only review is safe only for a job's first revision.
+        if self.db.execute("SELECT EXISTS(SELECT 1 FROM artifact_revisions WHERE job_id=%s AND revision_no>1) AS revised",
+                           (job_id,)).fetchone()["revised"]:
+            raise ConflictError("revised jobs require a revision-specific review")
+
+    _REVISION_QUERY = """
+        SELECT r.*,octet_length(convert_to(r.payload,'UTF8')) AS byte_length,(a.revision_id IS NOT NULL) AS current,
+            v.decision,v.note AS review_note,v.reviewed_at,
+            q.note AS request_note,q.requested_at AS revision_requested_at
+        FROM artifact_revisions r
+        LEFT JOIN artifacts a ON a.revision_id=r.id
+        LEFT JOIN artifact_reviews v ON v.revision_id=r.id
+        LEFT JOIN artifact_revision_requests q ON q.revision_id=r.id
+    """
+
+    @staticmethod
+    def _revision(row):
+        if row is None:
+            return None
+        return {**row, **{field: row[field].isoformat() if row[field] else None
+                          for field in ("created_at","reviewed_at","revision_requested_at")}}
+
+    def list_revisions(self, job_id: int) -> list[dict]:
+        return [self._revision(row) for row in self.db.execute(
+            self._REVISION_QUERY + " WHERE r.job_id=%s ORDER BY r.revision_no", (job_id,))]
+
+    def get_revision(self, job_id: int, revision_id: int) -> dict | None:
+        return self._revision(self.db.execute(self._REVISION_QUERY + " WHERE r.job_id=%s AND r.id=%s",
+                                              (job_id,revision_id)).fetchone())
+
+    def request_revision(self, job_id: int, revision_id: int, note: str) -> None:
+        audit = self.db.execute("INSERT INTO audit(job_id,event,detail) VALUES (%s,'revision_requested',%s) RETURNING seq,occurred_at",
+                                (job_id,note)).fetchone()
+        self.db.execute("INSERT INTO artifact_revision_requests(revision_id,audit_seq,note,requested_at) VALUES (%s,%s,%s,%s)",
+                        (revision_id,audit["seq"],note,audit["occurred_at"]))
+        self.db.execute("DELETE FROM artifacts WHERE job_id=%s AND revision_id=%s",(job_id,revision_id))
 
     def find_artifact(self, job_id: int) -> Artifact | None:
         row = self.db.execute("SELECT payload,sha256 FROM artifacts WHERE job_id=%s", (job_id,)).fetchone()

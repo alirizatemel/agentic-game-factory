@@ -58,6 +58,9 @@ class MemoryRepository:
         assert self.active == "write"
         self.jobs[job_id] = replace(self.jobs[job_id], status=status, attempts=attempts)
 
+    def validate_legacy_review(self, job_id):
+        assert self.active == "write"
+
     def find_artifact(self, job_id):
         assert self.active is not None
         return self.artifacts.get(job_id)

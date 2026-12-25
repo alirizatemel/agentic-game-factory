@@ -13,6 +13,8 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..application import WorkflowService
+from ..artifacts.application import ArtifactService
+from ..artifacts.ports import ArtifactRepository
 from ..events.application import EventService
 from ..events.domain import CursorResetError
 from ..events.ports import EventRepository
@@ -27,7 +29,8 @@ from .contracts import (ApiError, ErrorEnvelope, Health, InputIssue, JobResult,
                         JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult,
                         ClaimWorker, HeartbeatWorker, ResultWorker, LeaseView, ClaimView, ResultReceipt,
                         ProjectControl, PauseView, CancelJob, CancelView, ReconcileView, WorkerKey,
-                        ProjectSnapshot, EventPage)
+                        ProjectSnapshot, EventPage, ArtifactHistory, ArtifactContent,
+                        RevisionRequest, RevisionReceipt, ReviewReceipt)
 
 JobId = Annotated[int, ApiPath(gt=0, le=2**63 - 1)]
 ERRORS = {
@@ -246,6 +249,38 @@ def create_app(db_path: Path, *, repository_factory: RepositoryFactory | None = 
                                  media_type="text/event-stream",
                                  headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
+    @contextmanager
+    def artifacts():
+        if repository_factory is None:
+            raise ConflictError("artifact registry requires PostgreSQL")
+        with repository() as repo:
+            if not isinstance(repo, ArtifactRepository):
+                raise ConflictError("artifact registry requires PostgreSQL")
+            yield ArtifactService(repo)
+
+    artifact_api = APIRouter(prefix="/api/v1/jobs", tags=["artifact registry"])
+
+    @artifact_api.get("/{job_id}/artifacts", response_model=ArtifactHistory, responses=read_errors)
+    def artifact_history(job_id: JobId):
+        with artifacts() as service:
+            return service.list(job_id)
+
+    @artifact_api.get("/{job_id}/artifacts/{revision_id}", response_model=ArtifactContent, responses=read_errors)
+    def artifact_content(job_id: JobId, revision_id: JobId):
+        with artifacts() as service:
+            return service.show(job_id, revision_id)
+
+    @artifact_api.post("/{job_id}/artifacts/{revision_id}/review", response_model=ReviewReceipt, responses=worker_errors)
+    def review_revision(job_id: JobId, revision_id: JobId, body: ReviewJob):
+        with artifacts() as service:
+            return service.review(job_id, revision_id, body.decision, body.sha256, body.note)
+
+    @artifact_api.post("/{job_id}/artifacts/{revision_id}/revise", response_model=RevisionReceipt, responses=worker_errors)
+    def request_revision(job_id: JobId, revision_id: JobId, body: RevisionRequest):
+        with artifacts() as service:
+            return service.revise(job_id, revision_id, body.sha256, body.note)
+
+    app.include_router(artifact_api)
     app.include_router(jobs)
     app.include_router(worker_api)
     app.include_router(event_api)
