@@ -13,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from ..application import WorkflowService
 from ..domain import ConflictError, JobNotFoundError, ValidationError, WorkflowError
 from ..sqlite_repository import open_repository
+from ..persistence import RepositoryFactory, StorageError
 from .contracts import (ApiError, ErrorEnvelope, Health, InputIssue, JobResult,
                         JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult)
 
@@ -38,7 +39,7 @@ def error_response(status: int, code: str, message: str,
                         headers={"Cache-Control": "no-store"})
 
 
-def create_app(db_path: Path) -> FastAPI:
+def create_app(db_path: Path, *, repository_factory: RepositoryFactory | None = None) -> FastAPI:
     """Construct without creating a database; each synchronous use case owns
     and closes one connection in the same executing thread.
     """
@@ -47,6 +48,9 @@ def create_app(db_path: Path) -> FastAPI:
                               "No authentication yet; never expose this prototype.",
                   debug=False, redoc_url=None)
     db_path = Path(db_path).resolve()
+
+    def repository():
+        return repository_factory() if repository_factory is not None else open_repository(db_path)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
     @app.middleware("http")
@@ -89,8 +93,9 @@ def create_app(db_path: Path) -> FastAPI:
         issues = [InputIssue(location=list(e["loc"]), type=e["type"]) for e in exc.errors()]
         return error_response(422, "validation_failed", "Request does not match the API contract", issues)
 
+    @app.exception_handler(StorageError)
     @app.exception_handler(sqlite3.Error)
-    async def storage_error(_request: Request, _exc: sqlite3.Error):
+    async def storage_error(_request: Request, _exc: Exception):
         return error_response(503, "storage_unavailable", "Local storage is unavailable")
 
     @app.exception_handler(HTTPException)
@@ -111,7 +116,7 @@ def create_app(db_path: Path) -> FastAPI:
                responses={200: {"model": SubmitResult, "description": "Idempotent replay"},
                           **error_contracts(403, 409, 415, 422, 503)})
     def submit_job(body: SubmitJob, response: Response):
-        with open_repository(db_path) as repo:
+        with repository() as repo:
             result = WorkflowService(repo).submit(body.key, body.brief, body.fixture)
         if result["replayed"]:
             response.status_code = 200
@@ -119,19 +124,19 @@ def create_app(db_path: Path) -> FastAPI:
 
     @jobs.get("/{job_id}", response_model=JobView, responses=error_contracts(404, 422, 503))
     def show_job(job_id: JobId):
-        with open_repository(db_path) as repo:
+        with repository() as repo:
             return WorkflowService(repo).show(job_id)
 
     @jobs.post("/{job_id}/run", response_model=RunResult,
                responses=error_contracts(403, 404, 409, 415, 422, 503))
     def run_job(job_id: JobId, _body: RunJob):
-        with open_repository(db_path) as repo:
+        with repository() as repo:
             return WorkflowService(repo).run(job_id)
 
     @jobs.post("/{job_id}/review", response_model=JobResult,
                responses=error_contracts(403, 404, 409, 415, 422, 503))
     def review_job(job_id: JobId, body: ReviewJob):
-        with open_repository(db_path) as repo:
+        with repository() as repo:
             return WorkflowService(repo).review(job_id, body.decision, body.sha256, body.note)
 
     app.include_router(jobs)

@@ -41,7 +41,8 @@ The original CLI and SQLite database still work. The domain and application
 are now separate from the storage and CLI layers, with no additional
 dependencies. See [backend boundaries and acceptance checks](docs/backend-foundation.md).
 The control center remains the approved mock-driven frontend. Step 19 adds
-an optional local-only FastAPI server; PostgreSQL and real providers remain deferred.
+an optional local-only FastAPI server; Step 20 adds optional PostgreSQL storage.
+Real providers remain deferred.
 
 ## Run the local API (Phase 3 / Step 19)
 
@@ -61,6 +62,13 @@ uses the deterministic mock, and defaults to a separate
 `factory-api.sqlite3` file. It is **not authenticated**; never expose it.
 Swagger UI assets use the FastAPI default public CDN; the API and
 `/openapi.json` work without that CDN. See [API details](docs/backend-api.md).
+
+## PostgreSQL persistence (Phase 3 / Step 20)
+
+SQLite remains the default; PostgreSQL is explicit and requires local setup.
+See [PostgreSQL setup, migrations and acceptance checks](docs/backend-postgres.md)
+for the database, DSN, migration command, integration tests, and CLI/API usage.
+No automatic SQLite data transfer or fallback occurs.
 
 ## Verify
 

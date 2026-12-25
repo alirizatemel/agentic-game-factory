@@ -102,6 +102,5 @@ contract changes:
 python -c "import json; from pathlib import Path; from game_factory.api.app import create_app; Path('contracts/foundation-api-v1.openapi.json').write_text(json.dumps(create_app(Path('factory-api.sqlite3')).openapi(), ensure_ascii=False, sort_keys=True, indent=2)+'\n', encoding='utf-8')"
 ```
 
-No paid API, hosted Actions or infrastructure is needed. Windows owner
-verification remains pending; Linux checks do not establish Windows runtime
-success.
+No paid API, hosted Actions or infrastructure is needed. Step 19 was owner-approved. Step 20 adds opt-in PostgreSQL with the same
+HTTP contract; see [PostgreSQL setup](backend-postgres.md).
