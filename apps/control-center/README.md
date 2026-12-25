@@ -50,7 +50,7 @@ category filters and eight grouped character bases. The review-only **Character 
 
 Step 07: owner ran tests (3 passed), typecheck and production build on Windows;
 lockfile is on main. Step 08: owner accepted the local visual check.
-Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15: owner approved local-clock and local fixture lighting on 2026-12-19. Step 16: owner approved outdoor snow and anchored storm effects on 2026-12-19. Step 17 awaits owner visual acceptance.
+Step 09: owner accepted the local visual check. Step 10: owner approved revision 4; Step 11: owner approved the furnished scene and Cozy Chibi A set after the final Studio lead SE smile refinement. Step 12: owner approved camera navigation on 2026-12-19. Step 13: owner approved room and door interactions on 2026-12-19. Step 14: owner approved the compact walk revision on 2026-12-19. Step 15: owner approved local-clock and local fixture lighting on 2026-12-19. Step 16: owner approved outdoor snow and anchored storm effects on 2026-12-19. Step 17: owner approved production, success and risk effects on 2026-12-25. Phase 2 is complete.
 
 See [map generation and layers](../../assets/factory/README.md).
 

@@ -1,6 +1,6 @@
 # Repository layout — Phase 1 / Step 03
 
-This is a staged monorepo, not a collection of installed services. Preserve the working Foundation CLI and its import path until the domain extraction step. Each placeholder README defines ownership; no empty packages, dependency installs or runtime services are implied.
+This is a staged monorepo, not a collection of installed services. Preserve the working Foundation CLI and its import path until the domain extraction step. Each placeholder README defines ownership; no empty packages, dependency installs or runtime services are implied. Step 18 separates the Foundation layers within the existing package; see [backend foundation](backend-foundation.md).
 
 | Path | Responsibility |
 | --- | --- |

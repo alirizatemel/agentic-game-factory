@@ -25,13 +25,36 @@ The architecture document gives each milestone's completion criteria.
 - **Milestone 6 / Project Mansion Prototype:** Review an original playable
   Windows reference build produced by the pipeline.
 
-## Phase 2 remaining frontend steps
+## Phase 2 — Frontend (owner approved 2026-12-25)
 
 - Step 12 — Camera, zoom and pan.
 - Step 13 — Offices, doors and interactions.
 - Step 14 — Agent characters and animations. **Owner approved.**
 - Step 15 — Time-based dynamic lighting. **Owner approved.**
 - Step 16 — Weather and window effects. **Owner approved.**
-- Step 17 — Success, production and risk effects.
+- Step 17 — Success, production and risk effects. **Owner approved.**
 
 Each step needs explicit owner acceptance before starting the next.
+
+## Phase 3 — Backend and orchestration (Steps 18–28)
+
+The following is the working sequence for the already-approved architecture;
+only Step 18 is implemented here. Later scopes are reviewed one at a time.
+
+| Step | Scope | Acceptance gate |
+| --- | --- | --- |
+| 18 | Extract Foundation domain, application, repository and CLI boundaries | Existing CLI and database compatibility; domain, rollback and mock-only tests |
+| 19 | FastAPI control-plane skeleton and typed contracts | Local-only health/API contracts and validation; no public deployment |
+| 20 | PostgreSQL persistence and versioned migrations | Repeatable migrations and restart-safe transactions |
+| 21 | Project, agent and dependency DAG | Missing/cyclic dependency rejection and ready-task selection |
+| 22 | Worker claim, lease and fencing | Exclusive claim, expiry, idempotent/stale completion checks |
+| 23 | Retry, timeout, cancellation and pause/resume | Bounded retries and safe dispatch/checkpoint control |
+| 24 | Event log/outbox, snapshot and SSE | Cursor ordering, reconnect and duplicate/gap recovery |
+| 25 | Artifact registry, review and revision lineage | Review bound to immutable digest and attempt lineage |
+| 26 | Budget reservation and cost ledger | Fail closed without approved limits; uncertain-cost reconciliation |
+| 27 | Authentication and authorization | Director/worker/observer boundaries and redacted logs |
+| 28 | Control Center backend integration | Live snapshot/events, offline fallback and manual review gates |
+
+Step 18 is awaiting owner acceptance. All later implementation steps remain
+pending; no paid provider, public deployment, or actual remote worker runs
+are implied.

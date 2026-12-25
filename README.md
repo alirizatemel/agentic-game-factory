@@ -35,6 +35,14 @@ a new key and `--fixture fail-first` or `--fixture always-fail`; each
 `run` consumes at most one generation attempt. Exhausting three attempts
 returns exit code 1; a validation or state error returns 2.
 
+## Backend foundation (Phase 3 / Step 18)
+
+The original CLI and SQLite database still work. The domain and application
+are now separate from the storage and CLI layers, with no additional
+dependencies. See [backend boundaries and acceptance checks](docs/backend-foundation.md).
+The control center remains the approved mock-driven frontend; no HTTP server,
+PostgreSQL service or real provider is enabled by this refactor.
+
 ## Verify
 
 ```sh
