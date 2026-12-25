@@ -39,7 +39,7 @@ Each step needs explicit owner acceptance before starting the next.
 ## Phase 3 — Backend and orchestration (Steps 18–28)
 
 The following is the working sequence for the already-approved architecture;
-Steps 18–22 are implemented. Later scopes are reviewed one at a time.
+Steps 18–23 are implemented. Later scopes are reviewed one at a time.
 
 | Step | Scope | Acceptance gate |
 | --- | --- | --- |
@@ -47,13 +47,13 @@ Steps 18–22 are implemented. Later scopes are reviewed one at a time.
 | 19 | FastAPI control-plane skeleton and typed contracts | Local-only health/API contracts and validation; no public deployment — **Owner approved** |
 | 20 | PostgreSQL persistence and versioned migrations | Repeatable migrations and restart-safe transactions — **Owner approved** |
 | 21 | Project, agent and dependency DAG | Missing/cyclic dependency rejection and ready-task selection — **Owner approved** |
-| 22 | Worker claim, lease and fencing | Exclusive claim, expiry, idempotent/stale completion checks — **Awaiting owner acceptance** |
-| 23 | Retry, timeout, cancellation and pause/resume | Bounded retries and safe dispatch/checkpoint control |
+| 22 | Worker claim, lease and fencing | Exclusive claim, expiry, idempotent/stale completion checks — **Owner approved** |
+| 23 | Retry, timeout, cancellation and pause/resume | Bounded retries and safe dispatch/checkpoint control — **Awaiting owner acceptance** |
 | 24 | Event log/outbox, snapshot and SSE | Cursor ordering, reconnect and duplicate/gap recovery |
 | 25 | Artifact registry, review and revision lineage | Review bound to immutable digest and attempt lineage |
 | 26 | Budget reservation and cost ledger | Fail closed without approved limits; uncertain-cost reconciliation |
 | 27 | Authentication and authorization | Director/worker/observer boundaries and redacted logs |
 | 28 | Control Center backend integration | Live snapshot/events, offline fallback and manual review gates |
 
-Step 22 is awaiting owner acceptance. Steps 23–28 remain pending; no paid provider, public deployment, or actual remote worker runs
+Step 23 is awaiting owner acceptance. Steps 24–28 remain pending; no paid provider, public deployment, or actual remote worker runs
 are implied.

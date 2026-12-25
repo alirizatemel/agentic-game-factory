@@ -37,6 +37,13 @@ class MemoryRepository:
         assert self.active is not None
         return self.jobs.get(job_id)
 
+    def dispatch_block_reason(self, job_id):
+        assert self.active == "write"
+        return None
+
+    def schedule_retry(self, job_id, seconds):
+        assert self.active == "write"
+
     def has_unmet_dependencies(self, job_id):
         assert self.active == "write"
         return False

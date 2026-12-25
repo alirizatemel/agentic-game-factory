@@ -41,6 +41,42 @@ class PostgresWorkflowRepository:
     def find_job(self, job_id: int) -> Job | None:
         return self._job(self.db.execute("SELECT * FROM jobs WHERE id=%s", (job_id,)).fetchone())
 
+    def dispatch_block_reason(self, job_id: int) -> str | None:
+        row = self.db.execute(
+            """SELECT p.paused, COALESCE(j.retry_not_before > clock_timestamp(),FALSE) AS waiting
+               FROM tasks t JOIN projects p ON p.id=t.project_id JOIN jobs j ON j.id=t.job_id
+               WHERE t.job_id=%s""", (job_id,)).fetchone()
+        if row is None:
+            return None
+        if row["paused"]:
+            return "project is paused"
+        if row["waiting"]:
+            return "task retry cooldown has not elapsed"
+        return None
+
+    def schedule_retry(self, job_id: int, seconds: int) -> None:
+        # Preserve immediate retry for standalone Foundation jobs.
+        self.db.execute("""UPDATE jobs SET retry_not_before=clock_timestamp()+%s*interval '1 second'
+                           WHERE id=%s AND status='queued' AND EXISTS
+                           (SELECT 1 FROM tasks WHERE job_id=%s)""", (seconds, job_id, job_id))
+
+    def is_project_job(self, job_id: int) -> bool:
+        return self.db.execute("SELECT EXISTS(SELECT 1 FROM tasks WHERE job_id=%s) AS present",
+                               (job_id,)).fetchone()["present"]
+
+    def set_project_paused(self, project_id: int, paused: bool) -> None:
+        self.db.execute("UPDATE projects SET paused=%s WHERE id=%s", (paused, project_id))
+
+    def append_project_control(self, project_id: int, event: str) -> None:
+        self.db.execute("INSERT INTO project_control_audit(project_id,event) VALUES (%s,%s)",
+                        (project_id, event))
+
+    def list_project_controls(self, project_id: int) -> list[dict]:
+        return [{**row, "occurred_at": row["occurred_at"].isoformat()}
+                for row in self.db.execute(
+                    "SELECT seq,event,occurred_at FROM project_control_audit WHERE project_id=%s ORDER BY seq",
+                    (project_id,))]
+
     def has_unmet_dependencies(self, job_id: int) -> bool:
         return self.db.execute(
             """SELECT EXISTS (
@@ -53,7 +89,7 @@ class PostgresWorkflowRepository:
 
     def find_project(self, key: str) -> dict | None:
         return self.db.execute(
-            "SELECT id,project_key AS key,name,plan_sha256 FROM projects WHERE project_key=%s",
+            "SELECT id,project_key AS key,name,plan_sha256,paused FROM projects WHERE project_key=%s",
             (key,)).fetchone()
 
     def create_project(self, key: str, name: str, digest: str) -> int:
@@ -80,14 +116,16 @@ class PostgresWorkflowRepository:
 
     def list_tasks(self, project_id: int) -> list[dict]:
         rows = self.db.execute(
-            """SELECT t.task_key AS key,t.agent_key AS agent,t.job_id,j.brief,j.fixture,j.status,j.attempts
+            """SELECT t.task_key AS key,t.agent_key AS agent,t.job_id,j.brief,j.fixture,j.status,j.attempts,j.retry_not_before,
+                      COALESCE(j.retry_not_before > statement_timestamp(),FALSE) AS retry_waiting
                FROM tasks t JOIN jobs j ON j.id=t.job_id WHERE t.project_id=%s""",
             (project_id,)).fetchall()
         dependencies = {row["key"]: [] for row in rows}
         for edge in self.db.execute(
                 "SELECT task_key,depends_on FROM task_dependencies WHERE project_id=%s", (project_id,)):
             dependencies[edge["task_key"]].append(edge["depends_on"])
-        return [{**row, "depends_on": sorted(dependencies[row["key"]])}
+        return [{**row, "retry_not_before": row["retry_not_before"].isoformat() if row["retry_not_before"] else None,
+                 "depends_on": sorted(dependencies[row["key"]])}
                 for row in sorted(rows, key=lambda row: row["key"])]
 
     def database_now(self) -> datetime:
@@ -106,17 +144,25 @@ class PostgresWorkflowRepository:
         return self.db.execute(self._ATTEMPT_QUERY + " WHERE a.worker_key=%s AND a.claim_key=%s",
                                (worker, claim_key)).fetchone()
 
-    def expired_attempts(self, project_id: int, agent: str, now: datetime) -> list[dict]:
-        return self.db.execute(self._ATTEMPT_QUERY +
-            " WHERE t.project_id=%s AND t.agent_key=%s AND a.state='active' AND a.expires_at<=%s ORDER BY a.id",
-            (project_id, agent, now)).fetchall()
+    def active_attempt(self, job_id: int) -> dict | None:
+        return self.db.execute(self._ATTEMPT_QUERY + " WHERE a.job_id=%s AND a.state='active'",
+                               (job_id,)).fetchone()
+
+    def expired_attempts(self, project_id: int, agent: str | None, now: datetime) -> list[dict]:
+        predicate = " WHERE t.project_id=%s AND a.state='active' AND a.expires_at<=%s"
+        params = [project_id, now]
+        if agent is not None:
+            predicate += " AND t.agent_key=%s"
+            params.append(agent)
+        return self.db.execute(self._ATTEMPT_QUERY + predicate + " ORDER BY a.id", params).fetchall()
 
     def create_attempt(self, job_id: int, fence: int, worker: str, claim_key: str,
-                       seconds: int, now: datetime, expires: datetime) -> int:
+                       seconds: int, now: datetime, expires: datetime, timeout: int, deadline: datetime) -> int:
         return self.db.execute(
             """INSERT INTO worker_attempts(job_id,fence,worker_key,claim_key,lease_seconds,
-                      claimed_at,expires_at,state) VALUES (%s,%s,%s,%s,%s,%s,%s,'active') RETURNING id""",
-            (job_id, fence, worker, claim_key, seconds, now, expires)).fetchone()["id"]
+                      claimed_at,expires_at,timeout_seconds,deadline_at,state)
+                      VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'active') RETURNING id""",
+            (job_id, fence, worker, claim_key, seconds, now, expires, timeout, deadline)).fetchone()["id"]
 
     def renew_attempt(self, attempt_id: int, expires: datetime) -> None:
         self.db.execute("UPDATE worker_attempts SET expires_at=%s WHERE id=%s AND state='active'",
@@ -135,7 +181,7 @@ class PostgresWorkflowRepository:
             (key, brief, fixture)).fetchone()["id"]
 
     def update_job(self, job_id: int, status: JobStatus, attempts: int) -> None:
-        self.db.execute("UPDATE jobs SET status=%s,attempts=%s WHERE id=%s",
+        self.db.execute("UPDATE jobs SET status=%s,attempts=%s,retry_not_before=NULL WHERE id=%s",
                         (status.value, attempts, job_id))
 
     def find_artifact(self, job_id: int) -> Artifact | None:

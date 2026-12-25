@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from ..domain import ConflictError, JobNotFoundError, JobStatus, ValidationError, retry_status, start_attempt
+from ..lifecycle.domain import DEFAULT_TIMEOUT_SECONDS, retry_delay_seconds, validate_timeout
 from ..orchestration.domain import validate_key, readiness
 from .domain import mock_result, require_live, validate_duration, validate_id, validate_result
 from .ports import WorkerRepository
@@ -34,6 +35,7 @@ class WorkerService:
                 "project": attempt["project"], "agent": attempt["agent"],
                 "task": attempt["task"], "worker": attempt["worker_key"],
                 "expires_at": attempt["expires_at"].isoformat(),
+                "deadline_at": attempt["deadline_at"].isoformat(),
                 "brief": job.brief, "fixture": job.fixture, "replayed": replayed}
 
     @staticmethod
@@ -43,29 +45,39 @@ class WorkerService:
                 "outcome": attempt["outcome"], "sha256": attempt["result_sha256"],
                 "replayed": replayed}
 
-    def _reap(self, project_id, agent, now):
+    def reap(self, project_id, agent, now):
+        """Called within the shared write transaction, never a nested one."""
+        counts = {"expired": 0, "timed_out": 0}
         for attempt in self.repo.expired_attempts(project_id, agent, now):
             job = self._job(attempt["job_id"])
             if job.status != JobStatus.LEASED or job.attempts != attempt["fence"]:
                 raise ConflictError("inconsistent active attempt")
             status = retry_status(job.attempts)
-            self.repo.close_attempt(attempt["id"], now, state="expired")
+            # Classify by the original limiting deadline, not sweep time.
+            kind = "timed_out" if attempt["expires_at"] >= attempt["deadline_at"] else "expired"
+            self.repo.close_attempt(attempt["id"], now, state=kind)
+            counts[kind] += 1
             self.repo.update_job(job.id, status, job.attempts)
-            self.repo.append_audit(job.id, "lease_expired", str(attempt["fence"]))
+            if status == JobStatus.QUEUED:
+                self.repo.schedule_retry(job.id, retry_delay_seconds(job.attempts))
+            self.repo.append_audit(job.id, "attempt_timed_out" if kind == "timed_out" else "lease_expired", str(attempt["fence"]))
             self.repo.append_audit(job.id, "retry_exhausted" if status == JobStatus.FAILED
-                                   else "retry_scheduled", "lease expired")
+                                   else "retry_scheduled", kind)
+        return counts
 
-    def claim(self, project, agent, worker, claim_key, lease_seconds=60):
+    def claim(self, project, agent, worker, claim_key, lease_seconds=60,
+              timeout_seconds=DEFAULT_TIMEOUT_SECONDS):
         for key in (project, agent, worker, claim_key):
             validate_key(key)
         validate_duration(lease_seconds)
+        validate_timeout(timeout_seconds)
         repo = self.repo
         with repo.transaction():
             now = repo.database_now()  # after acquiring the shared database lock
             previous = repo.find_claim(worker, claim_key)
             if previous is not None:
-                if (previous["project"], previous["agent"], previous["lease_seconds"]) != (
-                        project, agent, lease_seconds):
+                if (previous["project"], previous["agent"], previous["lease_seconds"], previous["timeout_seconds"]) != (
+                        project, agent, lease_seconds, timeout_seconds):
                     raise ConflictError("claim key already used with different inputs")
                 job = self._job(previous["job_id"])
                 require_live(previous, job, now)
@@ -75,16 +87,18 @@ class WorkerService:
                 raise JobNotFoundError("project not found")
             if agent not in {a["key"] for a in repo.list_agents(record["id"])}:
                 raise ValidationError("agent not found in project")
-            self._reap(record["id"], agent, now)
-            tasks = readiness(repo.list_tasks(record["id"]))
+            self.reap(record["id"], agent, now)
+            tasks = readiness(repo.list_tasks(record["id"]), paused=record["paused"])
             ready = next((t for t in tasks if t["agent"] == agent and t["ready"]), None)
             if ready is None:
                 return {"lease": None}
             job = self._job(ready["job_id"])
             fence = start_attempt(job)
             now = repo.database_now()
+            deadline = now + timedelta(seconds=timeout_seconds)
             id = repo.create_attempt(job.id, fence, worker, claim_key, lease_seconds, now,
-                                     now + timedelta(seconds=lease_seconds))
+                                     min(deadline, now + timedelta(seconds=lease_seconds)),
+                                     timeout_seconds, deadline)
             repo.update_job(job.id, JobStatus.LEASED, fence)
             repo.append_audit(job.id, "attempt_started", str(fence))
             repo.append_audit(job.id, "lease_claimed", str(fence))
@@ -99,7 +113,8 @@ class WorkerService:
             require_live(attempt, job, now)
             # Repeated heartbeats extend from the server clock, never accumulate
             # duration on top of the old expiry.
-            expires = max(attempt["expires_at"], now + timedelta(seconds=attempt["lease_seconds"]))
+            expires = min(attempt["deadline_at"], max(attempt["expires_at"],
+                          now + timedelta(seconds=attempt["lease_seconds"])))
             repo.renew_attempt(attempt_id, expires)
             return self._lease(repo.find_attempt(attempt_id), job, False)
 
@@ -132,6 +147,8 @@ class WorkerService:
                 repo.append_audit(job.id, "retry_exhausted" if status == JobStatus.FAILED
                                   else "retry_scheduled", "controlled mock failure")
             repo.update_job(job.id, status, job.attempts)
+            if status == JobStatus.QUEUED:
+                repo.schedule_retry(job.id, retry_delay_seconds(job.attempts))
             repo.close_attempt(attempt_id, now, state="accepted", outcome=outcome,
                                digest=sha256, result_status=status.value)
             return self._receipt(repo.find_attempt(attempt_id), False)

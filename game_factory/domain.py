@@ -34,6 +34,7 @@ class JobStatus(StrEnum):
     REJECTED = "rejected"
     COMPLETE = "complete"
     FAILED = "failed"
+    CANCELED = "canceled"
 
 
 @dataclass(frozen=True, slots=True)

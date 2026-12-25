@@ -1,6 +1,9 @@
 # Worker claim, lease and fencing (Phase 3 / Step 22)
 
-This step adds a PostgreSQL-only, loopback-only mock worker coordination API.
+Step 22 adds a PostgreSQL-only, loopback-only mock worker coordination API.
+Step 23 adds [lifecycle controls](backend-lifecycle.md): retry cooldown,
+absolute timeout, cancellation and pause/resume. The Step 22 rules below
+remain in force except for the documented lifecycle extensions.
 It does not introduce provider calls, autonomous polling, public access,
 authentication, or parallel remote execution. SQLite's legacy Foundation
 workflow remains available. The API routes exist in SQLite mode but reject
@@ -36,7 +39,8 @@ per job; uniqueness additionally protects (job, fence) and (worker, claim key).
   consumes the already recorded attempt; after the third attempt the job
   fails instead of being reclaimed. An expired lease is immediately rejected
   for heartbeat/result, but remains displayed as leased until reconciliation.
-  There is no background reaper. Step 23 will add lifecycle controls.
+  There is no background reaper. Step 23 adds explicit reconciliation and a
+  2/4-second cooldown before reclaim.
 - Result submission checks exact identity, fence and expiry, and validates
   the outcome/digest against the deterministic mock fixture. The worker runs
   the mock outside the database transaction; the server independently
@@ -91,8 +95,8 @@ git pull origin main
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-A v2 database applies [3], fresh database [1, 2, 3], second apply [].
-Check returns version 3. Full suite requires explicit test DSN; tests create
+Step 22 applied [3] to v2. With Step 23, current migration version is 4
+(fresh [1, 2, 3, 4], existing v3 [4], second apply []). Full suite requires explicit test DSN; tests create
 random test schemas and inject expiry only in those schemas.
 Never manipulate lease rows in an application database for testing.
 
@@ -138,6 +142,9 @@ With the API running and a queued ready task assigned to designer:
 $base = 'http://127.0.0.1:8000/api/v1'
 $old = (Invoke-RestMethod -Method Post -Uri "$base/workers/claim" -ContentType 'application/json' -Body (@{project=$projectKey;agent='designer';worker='worker-old';claim_key='claim-expiring';lease_seconds=1} | ConvertTo-Json)).lease
 Start-Sleep -Seconds 2
+# First claim after expiry reconciles it and returns no work during the cooldown.
+Invoke-RestMethod -Method Post -Uri "$base/projects/$projectKey/reconcile" -ContentType 'application/json' -Body '{}'
+Start-Sleep -Seconds 3
 $new = (Invoke-RestMethod -Method Post -Uri "$base/workers/claim" -ContentType 'application/json' -Body (@{project=$projectKey;agent='designer';worker='worker-new';claim_key='claim-replacement';lease_seconds=60} | ConvertTo-Json)).lease
 $old
 $new

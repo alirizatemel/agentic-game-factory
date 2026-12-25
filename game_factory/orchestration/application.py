@@ -12,7 +12,8 @@ class ProjectService:
 
     def _snapshot(self, project: dict) -> dict:
         return {**project, "agents": self.repo.list_agents(project["id"]),
-                "tasks": readiness(self.repo.list_tasks(project["id"]))}
+                "control_audit": self.repo.list_project_controls(project["id"]),
+                "tasks": readiness(self.repo.list_tasks(project["id"]), paused=project["paused"])}
 
     def apply(self, raw) -> dict:
         plan = parse_plan(raw)

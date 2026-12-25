@@ -121,6 +121,7 @@ class ClaimWorker(RequestModel):
     worker: WorkerKey
     claim_key: WorkerKey
     lease_seconds: Annotated[int, Field(ge=1, le=300)] = 60
+    timeout_seconds: Annotated[int, Field(ge=1, le=3600)] = 300
 
 
 class HeartbeatWorker(RequestModel):
@@ -142,6 +143,7 @@ class LeaseView(BaseModel):
     task: str
     worker: str
     expires_at: str
+    deadline_at: str
     brief: str
     fixture: Fixture
     replayed: bool
@@ -159,3 +161,29 @@ class ResultReceipt(BaseModel):
     outcome: Literal["success", "retryable_failure"]
     sha256: Digest | None
     replayed: bool
+
+    
+class ProjectControl(RequestModel):
+    """Explicit empty JSON command."""
+
+
+class PauseView(BaseModel):
+    project: str
+    paused: bool
+    changed: bool
+
+
+class CancelJob(RequestModel):
+    note: Annotated[str, Field(min_length=1, max_length=1024)]
+
+
+class CancelView(BaseModel):
+    id: PositiveId
+    status: Literal["canceled"]
+    changed: bool
+
+
+class ReconcileView(BaseModel):
+    project: str
+    expired: Annotated[int, Field(ge=0)]
+    timed_out: Annotated[int, Field(ge=0)]

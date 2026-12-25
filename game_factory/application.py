@@ -7,6 +7,7 @@ from .domain import (
     retry_status, review_status, validate_replay, validate_review_note,
     validate_submission,
 )
+from .lifecycle.domain import retry_delay_seconds
 from .mock_provider import MockProvider, RetryableError
 from .ports import WorkflowRepository
 
@@ -41,6 +42,8 @@ class WorkflowService:
             job = self._job(job_id)
             if job.status == JobStatus.LEASED:
                 raise ConflictError("job is owned by a worker lease")
+            if job.status == JobStatus.CANCELED:
+                raise ConflictError("job was canceled")
             action = run_action(job.status)
             state, attempts = job.status, job.attempts
             if action == "complete":
@@ -48,6 +51,9 @@ class WorkflowService:
                 repo.update_job(job_id, state, attempts)
                 repo.append_audit(job_id, "completed")
             elif action == "generate":
+                reason = repo.dispatch_block_reason(job_id)
+                if reason is not None:
+                    raise ConflictError(reason)
                 if repo.has_unmet_dependencies(job_id):
                     raise ConflictError("task dependencies must complete before execution")
                 attempts = start_attempt(job)
@@ -58,6 +64,8 @@ class WorkflowService:
                 except RetryableError as error:
                     state = retry_status(attempts)
                     repo.update_job(job_id, state, attempts)
+                    if state == JobStatus.QUEUED:
+                        repo.schedule_retry(job_id, retry_delay_seconds(attempts))
                     event = "retry_exhausted" if state == JobStatus.FAILED else "retry_scheduled"
                     repo.append_audit(job_id, event, str(error))
                 else:

@@ -54,9 +54,9 @@ git pull origin main
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-At Step 21 a v1 database applied `[2]`. With Step 22, see
-[worker leases](backend-workers.md) for migration version 3 and the explicit
-local worker commands. All PostgreSQL tests
+At Step 21 a v1 database applied `[2]`. With Step 23, see
+[lifecycle controls](backend-lifecycle.md) for migration version 4 and
+[worker leases](backend-workers.md) for explicit local worker commands. All PostgreSQL tests
 use random test schemas under the explicit test DSN. Never point the test DSN
 at production. Install the optional dependencies and set both DSNs for the
 full suite; without a test DSN the real database tests skip explicitly.
@@ -117,4 +117,5 @@ API can inspect/run/review these job IDs; Step 21 adds no project HTTP routes
 or project UI yet. The existing OpenAPI contract remains unchanged.
 
 Do not deploy the unauthenticated local prototype publicly. Step 22 adds [worker claim, lease expiry and fencing](backend-workers.md);
-retry/cancellation/pause and event streaming remain later steps.
+Step 23 adds [retry, timeout, cancellation and pause/resume](backend-lifecycle.md).
+Event streaming remains a later step.

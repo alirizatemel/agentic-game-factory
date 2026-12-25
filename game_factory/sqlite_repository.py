@@ -61,6 +61,12 @@ class SqliteWorkflowRepository:
         return self._job(self.db.execute(
             "SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
 
+    def dispatch_block_reason(self, job_id: int) -> str | None:
+        return None  # Standalone Foundation retains immediate retries.
+
+    def schedule_retry(self, job_id: int, seconds: int) -> None:
+        pass
+
     def has_unmet_dependencies(self, job_id: int) -> bool:
         # SQLite remains the standalone Foundation prototype.
         return False

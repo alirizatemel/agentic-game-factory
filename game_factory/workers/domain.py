@@ -30,7 +30,7 @@ def validate_result(outcome: str, sha256: str | None) -> None:
 
 
 def require_live(attempt: dict, job: Job, now: datetime) -> None:
-    if (attempt["state"] != "active" or attempt["expires_at"] <= now or
+    if (attempt["state"] != "active" or attempt["expires_at"] <= now or attempt["deadline_at"] <= now or
             job.status != JobStatus.LEASED or job.attempts != attempt["fence"]):
         raise ConflictError("lease is expired, closed or stale")
 

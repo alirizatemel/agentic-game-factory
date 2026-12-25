@@ -13,13 +13,15 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..application import WorkflowService
 from ..workers.application import WorkerService
+from ..lifecycle.application import LifecycleService
 from ..workers.ports import WorkerRepository
 from ..domain import ConflictError, JobNotFoundError, ValidationError, WorkflowError
 from ..sqlite_repository import open_repository
 from ..persistence import RepositoryFactory, StorageError
 from .contracts import (ApiError, ErrorEnvelope, Health, InputIssue, JobResult,
                         JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult,
-                        ClaimWorker, HeartbeatWorker, ResultWorker, LeaseView, ClaimView, ResultReceipt)
+                        ClaimWorker, HeartbeatWorker, ResultWorker, LeaseView, ClaimView, ResultReceipt,
+                        ProjectControl, PauseView, CancelJob, CancelView, ReconcileView, WorkerKey)
 
 JobId = Annotated[int, ApiPath(gt=0, le=2**63 - 1)]
 ERRORS = {
@@ -150,27 +152,48 @@ def create_app(db_path: Path, *, repository_factory: RepositoryFactory | None = 
         with repository() as repo:
             if not isinstance(repo, WorkerRepository):
                 raise ConflictError("worker leases require PostgreSQL")
-            yield WorkerService(repo)
+            yield repo
 
     worker_api = APIRouter(prefix="/api/v1", tags=["local mock workers"])
     worker_errors = error_contracts(403, 404, 409, 415, 422, 503)
 
     @worker_api.post("/workers/claim", response_model=ClaimView, responses=worker_errors)
     def claim_worker(body: ClaimWorker):
-        with workers() as service:
-            return service.claim(body.project, body.agent, body.worker, body.claim_key, body.lease_seconds)
+        with workers() as repo:
+            return WorkerService(repo).claim(body.project, body.agent, body.worker, body.claim_key,
+                                             body.lease_seconds, body.timeout_seconds)
 
     @worker_api.post("/attempts/{attempt_id}/heartbeat", response_model=LeaseView,
                      responses=worker_errors)
     def heartbeat_worker(attempt_id: JobId, body: HeartbeatWorker):
-        with workers() as service:
-            return service.heartbeat(attempt_id, body.worker, body.fence)
+        with workers() as repo:
+            return WorkerService(repo).heartbeat(attempt_id, body.worker, body.fence)
 
     @worker_api.post("/attempts/{attempt_id}/result", response_model=ResultReceipt,
                      responses=worker_errors)
     def result_worker(attempt_id: JobId, body: ResultWorker):
-        with workers() as service:
-            return service.result(attempt_id, body.worker, body.fence, body.outcome, body.sha256)
+        with workers() as repo:
+            return WorkerService(repo).result(attempt_id, body.worker, body.fence, body.outcome, body.sha256)
+
+    @worker_api.post("/projects/{project}/pause", response_model=PauseView, responses=worker_errors)
+    def pause_project(project: WorkerKey, _body: ProjectControl):
+        with workers() as repo:
+            return LifecycleService(repo).set_paused(project, True)
+
+    @worker_api.post("/projects/{project}/resume", response_model=PauseView, responses=worker_errors)
+    def resume_project(project: WorkerKey, _body: ProjectControl):
+        with workers() as repo:
+            return LifecycleService(repo).set_paused(project, False)
+
+    @worker_api.post("/projects/{project}/reconcile", response_model=ReconcileView, responses=worker_errors)
+    def reconcile_project(project: WorkerKey, _body: ProjectControl):
+        with workers() as repo:
+            return LifecycleService(repo).reconcile(project)
+
+    @worker_api.post("/jobs/{job_id}/cancel", response_model=CancelView, responses=worker_errors)
+    def cancel_job(job_id: JobId, body: CancelJob):
+        with workers() as repo:
+            return LifecycleService(repo).cancel(job_id, body.note)
 
     app.include_router(jobs)
     app.include_router(worker_api)

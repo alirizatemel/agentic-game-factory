@@ -130,12 +130,13 @@ def parse_plan(raw) -> ProjectPlan:
                        tuple(sorted(tasks, key=lambda t: t.key)))
 
 
-def readiness(tasks: list[dict]) -> list[dict]:
+def readiness(tasks: list[dict], *, paused: bool = False) -> list[dict]:
     """One consistent project snapshot; only COMPLETE releases dependencies."""
     states = {task["key"]: JobStatus(task["status"]) for task in tasks}
     result = []
     for task in tasks:
         unmet = [key for key in task["depends_on"] if states[key] != JobStatus.COMPLETE]
         result.append({**task, "unmet_dependencies": unmet,
-                       "ready": states[task["key"]] == JobStatus.QUEUED and not unmet})
+                       "ready": states[task["key"]] == JobStatus.QUEUED and not unmet
+                                and not paused and not task.get("retry_waiting", False)})
     return result

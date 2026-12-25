@@ -84,6 +84,12 @@ claim/heartbeat/result operations and a one-shot mock worker are documented in
 [worker lease quickstart](docs/backend-workers.md). No remote worker, paid
 provider, public hosting or autonomous polling is enabled.
 
+## Project task lifecycle (Phase 3 / Step 23)
+
+Migration v4 adds retry cooldown, absolute worker deadlines, terminal cancellation
+and persistent project pause/resume. See [lifecycle controls](docs/backend-lifecycle.md)
+for rules, local API and acceptance checks. Standalone Foundation retries remain immediate.
+
 ## Verify
 
 ```sh

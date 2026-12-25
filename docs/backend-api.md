@@ -105,4 +105,5 @@ python -c "import json; from pathlib import Path; from game_factory.api.app impo
 No paid API, hosted Actions or infrastructure is needed. Step 19 was owner-approved. Step 20 adds opt-in PostgreSQL with the same
 HTTP contract; see [PostgreSQL setup](backend-postgres.md). Step 22 extends
 that contract with local worker claim, heartbeat and result routes, documented
-in [worker leases](backend-workers.md).
+in [worker leases](backend-workers.md). Step 23 adds [lifecycle controls](backend-lifecycle.md)
+and an absolute timeout on worker attempts.

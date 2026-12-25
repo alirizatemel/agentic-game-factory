@@ -4,6 +4,7 @@ import json
 import sys
 
 from ..domain import WorkflowError
+from ..lifecycle.domain import validate_timeout
 from ..orchestration.domain import validate_key
 from .domain import mock_result, validate_duration
 
@@ -15,6 +16,7 @@ def main():
     parser.add_argument("worker")
     parser.add_argument("claim_key", help="unique key for this claim")
     parser.add_argument("--lease-seconds", type=int, default=60)
+    parser.add_argument("--timeout-seconds", type=int, default=300)
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
@@ -28,12 +30,14 @@ def main():
         for key in (args.project, args.agent, args.worker, args.claim_key):
             validate_key(key)
         validate_duration(args.lease_seconds)
+        validate_timeout(args.timeout_seconds)
         # No custom URL, proxies, redirects, credentials or external calls.
         with httpx.Client(base_url=f"http://127.0.0.1:{args.port}/api/v1",
                           trust_env=False, timeout=15, follow_redirects=False) as client:
             response = client.post("/workers/claim", json={
                 "project": args.project, "agent": args.agent, "worker": args.worker,
-                "claim_key": args.claim_key, "lease_seconds": args.lease_seconds})
+                "claim_key": args.claim_key, "lease_seconds": args.lease_seconds,
+                "timeout_seconds": args.timeout_seconds})
             response.raise_for_status()
             lease = response.json()["lease"]
             if lease is None:

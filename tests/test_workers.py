@@ -105,27 +105,51 @@ class WorkerPostgresTest(unittest.TestCase):
             db.execute("""UPDATE worker_attempts SET claimed_at=clock_timestamp()-interval '2 seconds',
                        expires_at=clock_timestamp()-interval '1 second' WHERE id=%s""", (attempt_id,))
 
+    def release_retry(self, job_id):
+        with self.connect() as db:
+            db.execute("UPDATE jobs SET retry_not_before=clock_timestamp()-interval '1 second' WHERE id=%s AND status='queued'", (job_id,))
+
     def test_upgrade_v2_preserves_project_job_artifact_and_audit(self):
         from game_factory.postgres_migrations import load_migrations
         initial = load_migrations()[:2]
         with patch("game_factory.postgres_migrations.load_migrations", return_value=initial):
             self.assertEqual(self.migrate()["newly_applied"], [1, 2])
+        # Seed historical v2 plans and artifacts using that schema's original fields.
+        from game_factory.orchestration.domain import parse_plan
+        parsed = parse_plan(plan())
         with patch("game_factory.postgres_repository.load_migrations", return_value=initial):
             with self.repo() as repo:
-                project = ProjectService(repo).apply(plan())
-                job = project["tasks"][0]["job_id"]
-                svc = WorkflowService(repo)
-                svc.run(job)
-                before = svc.show(job)
-                snapshot = ProjectService(repo).show("lease-demo")
+                with repo.transaction():
+                    project_id = repo.create_project(parsed.key, parsed.name, parsed.sha256)
+                    for agent in parsed.agents:
+                        repo.create_agent(project_id, agent)
+                    for task in parsed.tasks:
+                        job_id = repo.create_job("legacy-"+task.key, task.brief, task.fixture)
+                        repo.append_audit(job_id, "submitted")
+                        repo.create_task(project_id, task.key, task.agent, job_id)
+                        if task.key == "first":
+                            job = job_id
+                            _, artifact = mock_result(task.brief, task.fixture, 1)
+                            repo.insert_artifact(job, artifact)
+                            repo.db.execute("UPDATE jobs SET status='awaiting_review',attempts=1 WHERE id=%s", (job,))
+                            repo.append_audit(job, "attempt_started", "1")
+                            repo.append_audit(job, "artifact_created", artifact.sha256)
+                            repo.append_audit(job, "awaiting_review")
+                    for task in parsed.tasks:
+                        for parent in task.depends_on:
+                            repo.create_dependency(project_id, task.key, parent)
+                before = WorkflowService(repo).show(job)
         with self.assertRaises(MigrationError):
             with self.repo():
                 pass
-        self.assertEqual(self.migrate()["newly_applied"], [3])
+        self.assertEqual(self.migrate()["newly_applied"], [3, 4])
         self.assertEqual(self.migrate()["newly_applied"], [])
         with self.repo() as repo:
             self.assertEqual(WorkflowService(repo).show(job), before)
-            self.assertEqual(ProjectService(repo).show("lease-demo"), snapshot)
+            snapshot = ProjectService(repo).show("lease-demo")
+            self.assertEqual(snapshot["plan_sha256"], parsed.sha256)
+            self.assertEqual(len(snapshot["tasks"]), 2)
+            self.assertTrue(ProjectService(repo).apply(plan())["replayed"])
 
     def test_concurrent_exclusive_claim_and_manual_gate(self):
         self.setup_plan()
@@ -199,6 +223,8 @@ class WorkerPostgresTest(unittest.TestCase):
                 worker.heartbeat(first["attempt_id"], first["worker"], first["fence"])
             with self.assertRaises(ConflictError):
                 self.claim(worker)
+            self.assertIsNone(self.claim(worker, "worker-b", "claim-b"))
+            self.release_retry(first["job_id"])
             second = self.claim(worker, "worker-b", "claim-b")
             self.assertEqual(second["job_id"], first["job_id"])
             self.assertGreater(second["fence"], first["fence"])
@@ -219,6 +245,9 @@ class WorkerPostgresTest(unittest.TestCase):
         self.setup_plan()
         for i in range(3):
             with self.repo() as repo:
+                if i:
+                    self.assertIsNone(self.claim(WorkerService(repo), key=f"claim-{i}"))
+                    self.release_retry(lease["job_id"])
                 lease = self.claim(WorkerService(repo), key=f"claim-{i}")
                 self.assertEqual(lease["fence"], i+1)
             self.expire(lease["attempt_id"])
@@ -278,6 +307,8 @@ class WorkerPostgresTest(unittest.TestCase):
             first = self.claim(worker)
             result = send(worker, first)
             self.assertEqual(result["status"], "queued")
+            self.assertIsNone(self.claim(worker, key="claim-b"))
+            self.release_retry(first["job_id"])
             second = self.claim(worker, key="claim-b")
             self.assertEqual(second["fence"], 2)
             self.assertEqual(send(worker, first), {**result, "replayed": True})

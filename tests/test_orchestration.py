@@ -13,11 +13,12 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from game_factory.application import WorkflowService
-from game_factory.domain import ConflictError, JobNotFoundError, ValidationError
+from game_factory.domain import Artifact, ConflictError, JobNotFoundError, ValidationError
 from game_factory.orchestration.application import ProjectService
 from game_factory.orchestration.domain import parse_plan, readiness, topological_order
 from game_factory.orchestration.__main__ import read_plan
 from game_factory.persistence import MigrationError, StorageError
+from game_factory.mock_provider import MockProvider
 
 
 def example():
@@ -121,17 +122,23 @@ class DagPostgresTest(unittest.TestCase):
         initial = load_migrations()[:1]
         with patch("game_factory.postgres_migrations.load_migrations", return_value=initial):
             self.assertEqual(self.migrate()["newly_applied"], [1])
-        # Simulate the v1 application before dependency tables existed.
+        # Populate a genuine v1 schema independently of v4 write queries.
+        artifact = Artifact.from_output(MockProvider().generate("Hall", "success", 1))
+        with self.connect() as db, db.transaction():
+            key = db.execute("INSERT INTO jobs(request_key,brief,fixture,status,attempts) VALUES "
+                             "('legacy','Hall','success','awaiting_review',1) RETURNING id").fetchone()["id"]
+            db.execute("INSERT INTO artifacts(job_id,payload,sha256) VALUES (%s,%s,%s)",
+                       (key, artifact.payload, artifact.sha256))
+            for event, detail in (("submitted", None), ("attempt_started", "1"),
+                                  ("artifact_created", artifact.sha256), ("awaiting_review", None)):
+                db.execute("INSERT INTO audit(job_id,event,detail) VALUES (%s,%s,%s)", (key,event,detail))
         with patch("game_factory.postgres_repository.load_migrations", return_value=initial):
-            with self.repo() as repo, patch.object(repo, "has_unmet_dependencies", return_value=False):
-                svc = WorkflowService(repo)
-                key = svc.submit("legacy", "Hall")["id"]
-                svc.run(key)
-                before = svc.show(key)
+            with self.repo() as repo:
+                before = WorkflowService(repo).show(key)
         with self.assertRaises(MigrationError):
             with self.repo():
                 pass
-        self.assertEqual(self.migrate()["newly_applied"], [2, 3])
+        self.assertEqual(self.migrate()["newly_applied"], [2, 3, 4])
         with self.repo() as repo:
             self.assertEqual(WorkflowService(repo).show(key), before)
         self.assertEqual(self.migrate()["newly_applied"], [])
@@ -222,6 +229,8 @@ class DagPostgresTest(unittest.TestCase):
                 if fixture == "always-fail":
                     for _ in range(3):
                         svc.run(jobs["design"])
+                        # Advance cooldown only in this isolated test schema.
+                        repo.db.execute("UPDATE jobs SET retry_not_before=clock_timestamp()-interval '1 second' WHERE id=%s AND status='queued'", (jobs["design"],))
                 else:
                     svc.run(jobs["design"])
                     svc.review(jobs["design"], "reject", svc.show(jobs["design"])["artifact"]["sha256"], "No")
