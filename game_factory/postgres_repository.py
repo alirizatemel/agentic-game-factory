@@ -128,6 +128,32 @@ class PostgresWorkflowRepository:
                  "depends_on": sorted(dependencies[row["key"]])}
                 for row in sorted(rows, key=lambda row: row["key"])]
 
+    def event_window(self, project_id: int) -> dict:
+        from .persistence import StorageError
+        window = self.db.execute("SELECT last_seq,retained_through FROM project_event_streams WHERE project_id=%s",
+                                 (project_id,)).fetchone()
+        if window is None:
+            raise StorageError("project event stream is missing")
+        return window
+
+    def list_project_events(self, project_id: int, after: int, limit: int) -> list[dict]:
+        return [{**row, "occurred_at": row["occurred_at"].isoformat()}
+                for row in self.db.execute("""SELECT seq,schema_version,kind,task_key,agent_key,job_id,
+                        attempt_id,status,occurred_at,payload FROM project_events
+                        WHERE project_id=%s AND seq>%s ORDER BY seq LIMIT %s""",
+                        (project_id, after, limit))]
+
+    def list_snapshot_artifacts(self, project_id: int) -> list[dict]:
+        return self.db.execute("""SELECT a.job_id,a.sha256 FROM artifacts a JOIN tasks t
+                        ON a.job_id=t.job_id WHERE t.project_id=%s""", (project_id,)).fetchall()
+
+    def list_snapshot_leases(self, project_id: int) -> list[dict]:
+        return [{**row, "expires_at": row["expires_at"].isoformat(),
+                 "deadline_at": row["deadline_at"].isoformat()}
+                for row in self.db.execute("""SELECT a.job_id,a.id AS attempt_id,a.fence,a.expires_at,a.deadline_at
+                        FROM worker_attempts a JOIN tasks t ON a.job_id=t.job_id
+                        WHERE t.project_id=%s AND a.state='active' ORDER BY a.id""", (project_id,))]
+
     def database_now(self) -> datetime:
         return self.db.execute("SELECT clock_timestamp() AS now").fetchone()["now"]
 

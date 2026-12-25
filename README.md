@@ -90,6 +90,13 @@ Migration v4 adds retry cooldown, absolute worker deadlines, terminal cancellati
 and persistent project pause/resume. See [lifecycle controls](docs/backend-lifecycle.md)
 for rules, local API and acceptance checks. Standalone Foundation retries remain immediate.
 
+## Project events and snapshots (Phase 3 / Step 24)
+
+Migration v5 adds a transactional, ordered project event log, a consistent
+redacted snapshot, and JSON/SSE replay with cursor recovery. See
+[project events and SSE](docs/backend-events.md) for local acceptance checks
+and the consumer contract. Control Center integration remains Step 28.
+
 ## Verify
 
 ```sh

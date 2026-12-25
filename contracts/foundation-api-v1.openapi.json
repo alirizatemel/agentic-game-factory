@@ -201,6 +201,56 @@
         "title": "ErrorEnvelope",
         "type": "object"
       },
+      "EventPage": {
+        "properties": {
+          "cursor": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "title": "Cursor",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "high_watermark": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "title": "High Watermark",
+            "type": "string"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "retained_through": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "title": "Retained Through",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "project",
+          "events",
+          "cursor",
+          "high_watermark",
+          "retained_through",
+          "has_more"
+        ],
+        "title": "EventPage",
+        "type": "object"
+      },
       "Health": {
         "properties": {
           "api_version": {
@@ -481,6 +531,183 @@
         "title": "ProjectControl",
         "type": "object"
       },
+      "ProjectEvent": {
+        "properties": {
+          "agent_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Key"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 9.223372036854776e+18,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 9.223372036854776e+18,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "kind": {
+            "enum": [
+              "project.baseline",
+              "project.created",
+              "project.paused",
+              "project.resumed",
+              "agent.registered",
+              "task.registered",
+              "task.state_changed",
+              "attempt.claimed",
+              "attempt.renewed",
+              "attempt.closed",
+              "artifact.created"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurred_at": {
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Payload",
+            "type": "object"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "seq": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "title": "Seq",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Key"
+          }
+        },
+        "required": [
+          "schema_version",
+          "seq",
+          "project",
+          "kind",
+          "task_key",
+          "agent_key",
+          "job_id",
+          "attempt_id",
+          "status",
+          "occurred_at",
+          "payload"
+        ],
+        "title": "ProjectEvent",
+        "type": "object"
+      },
+      "ProjectSnapshot": {
+        "properties": {
+          "agents": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotAgent"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "cursor": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "title": "Cursor",
+            "type": "string"
+          },
+          "project": {
+            "$ref": "#/components/schemas/SnapshotProject"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schema_version",
+          "project",
+          "cursor",
+          "as_of",
+          "agents",
+          "tasks"
+        ],
+        "title": "ProjectSnapshot",
+        "type": "object"
+      },
       "ReconcileView": {
         "properties": {
           "expired": {
@@ -721,6 +948,181 @@
           "review_checklist"
         ],
         "title": "SceneBriefPayload",
+        "type": "object"
+      },
+      "SnapshotAgent": {
+        "properties": {
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "capabilities"
+        ],
+        "title": "SnapshotAgent",
+        "type": "object"
+      },
+      "SnapshotAttempt": {
+        "properties": {
+          "attempt_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Attempt Id",
+            "type": "integer"
+          },
+          "deadline_at": {
+            "title": "Deadline At",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "fence": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Fence",
+            "type": "integer"
+          },
+          "job_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Job Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_id",
+          "attempt_id",
+          "fence",
+          "expires_at",
+          "deadline_at"
+        ],
+        "title": "SnapshotAttempt",
+        "type": "object"
+      },
+      "SnapshotProject": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "paused"
+        ],
+        "title": "SnapshotProject",
+        "type": "object"
+      },
+      "SnapshotTask": {
+        "properties": {
+          "active_attempt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotAttempt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "title": "Agent",
+            "type": "string"
+          },
+          "artifact_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Sha256"
+          },
+          "attempts": {
+            "minimum": 0.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "job_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Job Id",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "retry_not_before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry Not Before"
+          },
+          "retry_waiting": {
+            "title": "Retry Waiting",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "unmet_dependencies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmet Dependencies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "agent",
+          "job_id",
+          "status",
+          "attempts",
+          "depends_on",
+          "unmet_dependencies",
+          "retry_not_before",
+          "retry_waiting",
+          "ready",
+          "artifact_sha256",
+          "active_attempt"
+        ],
+        "title": "SnapshotTask",
         "type": "object"
       },
       "SubmitJob": {
@@ -1470,6 +1872,225 @@
         ]
       }
     },
+    "/api/v1/projects/{project}/events": {
+      "get": {
+        "operationId": "read_events_api_v1_projects__project__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "maxLength": 19,
+              "title": "After",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 128,
+              "maximum": 128,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Workflow conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "summary": "Read Events",
+        "tags": [
+          "project events"
+        ]
+      }
+    },
+    "/api/v1/projects/{project}/events/stream": {
+      "get": {
+        "operationId": "stream_events_api_v1_projects__project__events_stream_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "maxLength": 19,
+              "title": "After",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 128,
+              "maximum": 128,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "follow",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Follow",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Last-Event-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 19,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Workflow conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "summary": "Stream Events",
+        "tags": [
+          "project events"
+        ]
+      }
+    },
     "/api/v1/projects/{project}/pause": {
       "post": {
         "operationId": "pause_project_api_v1_projects__project__pause_post",
@@ -1776,6 +2397,79 @@
         "summary": "Resume Project",
         "tags": [
           "local mock workers"
+        ]
+      }
+    },
+    "/api/v1/projects/{project}/snapshot": {
+      "get": {
+        "operationId": "read_snapshot_api_v1_projects__project__snapshot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Job not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Workflow conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Validation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Storage unavailable"
+          }
+        },
+        "summary": "Read Snapshot",
+        "tags": [
+          "project events"
         ]
       }
     },

@@ -318,7 +318,7 @@ class LifecyclePostgresTest(unittest.TestCase):
         with self.assertRaises(MigrationError):
             with self.repo():
                 pass
-        self.assertEqual(self.migrate()["newly_applied"], [4])
+        self.assertEqual(self.migrate()["newly_applied"], [4, 5])
         with self.repo() as repo:
             current = repo.find_attempt(old_row["id"])
             self.assertEqual({k:current[k] for k in old_row}, old_row)

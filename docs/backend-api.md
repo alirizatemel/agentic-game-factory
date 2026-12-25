@@ -107,3 +107,5 @@ HTTP contract; see [PostgreSQL setup](backend-postgres.md). Step 22 extends
 that contract with local worker claim, heartbeat and result routes, documented
 in [worker leases](backend-workers.md). Step 23 adds [lifecycle controls](backend-lifecycle.md)
 and an absolute timeout on worker attempts.
+
+Step 24 adds the PostgreSQL-only [project snapshot, event pages and SSE stream](backend-events.md). These redacted projections do not replace the existing job or director contracts.

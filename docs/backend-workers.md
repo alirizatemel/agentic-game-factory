@@ -95,8 +95,8 @@ git pull origin main
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Step 22 applied [3] to v2. With Step 23, current migration version is 4
-(fresh [1, 2, 3, 4], existing v3 [4], second apply []). Full suite requires explicit test DSN; tests create
+Step 22 applied [3] to v2. With Step 24, current migration version is 5
+(fresh [1, 2, 3, 4, 5], existing v4 [5], second apply []). Full suite requires explicit test DSN; tests create
 random test schemas and inject expiry only in those schemas.
 Never manipulate lease rows in an application database for testing.
 

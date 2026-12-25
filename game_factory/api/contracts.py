@@ -187,3 +187,74 @@ class ReconcileView(BaseModel):
     project: str
     expired: Annotated[int, Field(ge=0)]
     timed_out: Annotated[int, Field(ge=0)]
+
+
+EventCursor = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]{0,18})$")]
+
+
+class SnapshotProject(BaseModel):
+    key: str
+    paused: bool
+
+
+class SnapshotAgent(BaseModel):
+    key: str
+    capabilities: list[str]
+
+
+class SnapshotAttempt(BaseModel):
+    job_id: PositiveId
+    attempt_id: PositiveId
+    fence: PositiveId
+    expires_at: str
+    deadline_at: str
+
+
+class SnapshotTask(BaseModel):
+    key: str
+    agent: str
+    job_id: PositiveId
+    status: JobStatus
+    attempts: Annotated[int, Field(ge=0)]
+    depends_on: list[str]
+    unmet_dependencies: list[str]
+    retry_not_before: str | None
+    retry_waiting: bool
+    ready: bool
+    artifact_sha256: Digest | None
+    active_attempt: SnapshotAttempt | None
+
+
+class ProjectSnapshot(BaseModel):
+    schema_version: Literal[1]
+    project: SnapshotProject
+    cursor: EventCursor
+    as_of: str
+    agents: list[SnapshotAgent]
+    tasks: list[SnapshotTask]
+
+
+class ProjectEvent(BaseModel):
+    schema_version: Literal[1]
+    seq: EventCursor
+    project: str
+    kind: Literal["project.baseline", "project.created", "project.paused", "project.resumed",
+                  "agent.registered", "task.registered", "task.state_changed", "attempt.claimed",
+                  "attempt.renewed", "attempt.closed", "artifact.created"]
+    task_key: str | None
+    agent_key: str | None
+    job_id: PositiveId | None
+    attempt_id: PositiveId | None
+    status: JobStatus | None
+    occurred_at: str
+    payload: dict[str, str | int | bool | None]
+
+
+class EventPage(BaseModel):
+    schema_version: Literal[1]
+    project: str
+    events: list[ProjectEvent]
+    cursor: EventCursor
+    high_watermark: EventCursor
+    retained_through: EventCursor
+    has_more: bool

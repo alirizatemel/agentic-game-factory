@@ -54,8 +54,8 @@ git pull origin main
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-At Step 21 a v1 database applied `[2]`. With Step 23, see
-[lifecycle controls](backend-lifecycle.md) for migration version 4 and
+At Step 21 a v1 database applied `[2]`. With Step 24, see
+[project events](backend-events.md) for migration version 5 and
 [worker leases](backend-workers.md) for explicit local worker commands. All PostgreSQL tests
 use random test schemas under the explicit test DSN. Never point the test DSN
 at production. Install the optional dependencies and set both DSNs for the

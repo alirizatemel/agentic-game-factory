@@ -5,13 +5,18 @@ from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, FastAPI, Path as ApiPath, Request, Response
+from fastapi import APIRouter, FastAPI, Header, Path as ApiPath, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from ..application import WorkflowService
+from ..events.application import EventService
+from ..events.domain import CursorResetError
+from ..events.ports import EventRepository
+from .event_stream import stream_pages
 from ..workers.application import WorkerService
 from ..lifecycle.application import LifecycleService
 from ..workers.ports import WorkerRepository
@@ -21,7 +26,8 @@ from ..persistence import RepositoryFactory, StorageError
 from .contracts import (ApiError, ErrorEnvelope, Health, InputIssue, JobResult,
                         JobView, ReviewJob, RunJob, RunResult, SubmitJob, SubmitResult,
                         ClaimWorker, HeartbeatWorker, ResultWorker, LeaseView, ClaimView, ResultReceipt,
-                        ProjectControl, PauseView, CancelJob, CancelView, ReconcileView, WorkerKey)
+                        ProjectControl, PauseView, CancelJob, CancelView, ReconcileView, WorkerKey,
+                        ProjectSnapshot, EventPage)
 
 JobId = Annotated[int, ApiPath(gt=0, le=2**63 - 1)]
 ERRORS = {
@@ -87,6 +93,8 @@ def create_app(db_path: Path, *, repository_factory: RepositoryFactory | None = 
     async def workflow_error(_request: Request, exc: WorkflowError):
         if isinstance(exc, JobNotFoundError):
             return error_response(404, "job_not_found", str(exc))
+        if isinstance(exc, CursorResetError):
+            return error_response(409, "event_cursor_reset", str(exc))
         if isinstance(exc, ConflictError):
             return error_response(409, "workflow_conflict", str(exc))
         if isinstance(exc, ValidationError):
@@ -195,6 +203,50 @@ def create_app(db_path: Path, *, repository_factory: RepositoryFactory | None = 
         with workers() as repo:
             return LifecycleService(repo).cancel(job_id, body.note)
 
+    @contextmanager
+    def event_reader():
+        if repository_factory is None:
+            raise ConflictError("project events require PostgreSQL")
+        with repository() as repo:
+            if not isinstance(repo, EventRepository):
+                raise ConflictError("project events require PostgreSQL")
+            yield EventService(repo)
+
+    event_api = APIRouter(prefix="/api/v1/projects", tags=["project events"])
+    read_errors = error_contracts(404, 409, 422, 503)
+    CursorQuery = Annotated[str, Query(max_length=19)]
+    PageLimit = Annotated[int, Query(ge=1, le=128)]
+
+    @event_api.get("/{project}/snapshot", response_model=ProjectSnapshot, responses=read_errors)
+    def read_snapshot(project: WorkerKey):
+        with event_reader() as service:
+            return service.snapshot(project)
+
+    @event_api.get("/{project}/events", response_model=EventPage, responses=read_errors)
+    def read_events(project: WorkerKey, after: CursorQuery = "0", limit: PageLimit = 128):
+        with event_reader() as service:
+            return service.page(project, after, limit)
+
+    @event_api.get("/{project}/events/stream", response_class=StreamingResponse,
+                   responses={200: {"content": {"text/event-stream": {"schema": {"type": "string"}}}},
+                              **read_errors})
+    async def stream_events(project: WorkerKey, after: CursorQuery = "0", limit: PageLimit = 128,
+                            follow: bool = True,
+                            last_event_id: Annotated[str | None, Header(alias="Last-Event-ID", max_length=19)] = None):
+        # EventSource reconnect sends Last-Event-ID while retaining its URL.
+        # The header takes precedence over the original URL cursor.
+        start = last_event_id if last_event_id is not None else after
+
+        def read_page(cursor):
+            with event_reader() as service:
+                return service.page(project, cursor, limit)
+
+        first = await run_in_threadpool(read_page, start)
+        return StreamingResponse(stream_pages(read_page, first, follow=follow),
+                                 media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
     app.include_router(jobs)
     app.include_router(worker_api)
+    app.include_router(event_api)
     return app
