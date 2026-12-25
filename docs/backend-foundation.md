@@ -46,7 +46,11 @@ From repository root (Python 3.11+; standard library only):
 python -m unittest discover -s tests -v
 ```
 
-- Original seven end-to-end CLI tests preserved byte-for-byte.
+- Original seven end-to-end CLI test assertions preserved; the concurrent
+  test now explicitly closes its inspection connection for Windows cleanup.
+  The legacy-schema fixture also closes its connection after committing.
+  Python's SQLite connection context manager manages transactions, not
+  connection lifetime; use explicit closing for file-backed test fixtures.
 - Six pure domain checks cover all statuses, retry ceiling, canonical JSON
   and digest, review gate, submission/replay and note limits.
 - Three application checks with a test-only in-memory repository exercise

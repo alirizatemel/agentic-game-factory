@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -89,8 +90,10 @@ class FactoryCliTest(unittest.TestCase):
             self.cli("run", job_id)
             _, error = first.communicate(timeout=15)
             self.assertEqual(first.returncode, 0, error)
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn:
             self.assertEqual(conn.execute("SELECT count(*) FROM artifacts").fetchone()[0], 1)
+        with self.assertRaises(sqlite3.ProgrammingError):
+            conn.execute("SELECT 1")
 
     def test_conflicting_idempotency_key(self):
         self.submit()

@@ -1,4 +1,5 @@
 """Adapter-specific transaction and pre-refactor database compatibility gates."""
+from contextlib import closing
 import json
 import sqlite3
 from pathlib import Path
@@ -51,7 +52,7 @@ class SQLiteRepositoryTest(unittest.TestCase):
                   "schema_version": 1}
         payload = json.dumps(output, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         digest = "c622a66b5b4d7cda0aaeb2d8df1e5bb012675de49ba01e33d0075857d851d9e5"
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.executescript(LEGACY_SCHEMA)
             db.execute("INSERT INTO jobs VALUES (1,?,?,?,'awaiting_review',1)",
                        ("legacy", output["brief"], "success"))
@@ -59,6 +60,8 @@ class SQLiteRepositoryTest(unittest.TestCase):
             for event, detail in (("submitted", None), ("attempt_started", "1"),
                                   ("artifact_created", digest), ("awaiting_review", None)):
                 db.execute("INSERT INTO audit(job_id,event,detail) VALUES (1,?,?)", (event, detail))
+        with self.assertRaises(sqlite3.ProgrammingError):
+            db.execute("SELECT 1")
         with open_repository(self.path) as repo:
             service = WorkflowService(repo)
             before = service.show(1)
